@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { ANT_NEST_STAGE, MAYA_PET } from "../ro-survivors-frontend-2026-12-02/standalone-ant-hell.js";
+import * as erdi from "../ro-survivors-frontend-2026-12-02/standalone-erdi.js";
 
 const bundle = readFileSync(new URL(
   "../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", import.meta.url,
@@ -36,6 +37,8 @@ function fixture({ standalone = true, roll = 0, pets = {}, world = {} } = {}) {
   const drops = [];
   const context = {
     ...bonuses, MAYA_PET, Fo: [{ id: "another_secret", egg: 9999, secret: true }],
+    ERDI_MONSTER: erdi.ERDI_MONSTER, ERDI_STAGE: erdi.ERDI_STAGE, ERDI_SCRIPT: erdi.ERDI_SCRIPT,
+    ERDI_EGG: erdi.ERDI_EGG, ERDI_BONUSES: erdi.ERDI_BONUSES, ERDI_PET: erdi.ERDI_PET, Xe: {}, pt: {},
     isStandaloneGame: () => standalone,
     ge: () => { randomCalls++; return roll; }, Gn: 0,
     awardStandaloneShadowDyeForKill: () => false,
@@ -212,4 +215,20 @@ test("an uncollected snake egg also keeps its drop lock after resuming", () => {
   assert.deepEqual(f.drops, []);
   assert.equal(f.randomCalls(), 0);
   assert.deepEqual(f.state(), { pets: {} });
+});
+
+test("the 兔二弟 pet never drops from a kill; it is only granted by the trial", () => {
+  const { context, game, drops, kill } = fixture({ roll: 0 });
+  const pet = vm.runInContext("$n.erdi", context);
+  assert.equal(pet.egg, erdi.ERDI_EGG);
+  assert.equal(pet.canDrop(game, { def: { id: "erdi" } }), false);
+  for (let i = 0; i < 20; i++) kill("erdi");
+  assert.equal(drops.length, 0);
+  assert.equal(vm.runInContext("Xe.erdi", context), erdi.ERDI_MONSTER);
+  assert.equal(vm.runInContext("pt", context)[erdi.ERDI_STAGE], erdi.ERDI_SCRIPT);
+});
+
+test("the 兔二弟 pet is not registered outside standalone", () => {
+  const { context } = fixture({ standalone: false });
+  assert.equal(vm.runInContext("$n.erdi", context), undefined);
 });

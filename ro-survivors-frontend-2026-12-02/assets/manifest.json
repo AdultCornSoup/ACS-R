@@ -210,6 +210,9 @@
     "npc_librarian": "sprites/npc_librarian.json",
     "npc_postman": "sprites/npc_postman.json",
     "npc_lili": "sprites/npc_lili.json",
+    "npc_erdi": "sprites/npc_erdi.json",
+    "erdi": "sprites/erdi.json",
+    "erdi_pet": "sprites/erdi_pet.json",
     "npc_weapons": "sprites/npc_weapons.json",
     "chung_e": "sprites/chung_e.json",
     "iron_fist": "sprites/iron_fist.json",
@@ -11107,6 +11110,15 @@
       "icon": "items/9009.png",
       "description": [
         "Join a successful world boss hunt in Ant Hell to receive Maya’s egg at settlement if you do not own her yet.",
+        "Type: Monster Egg"
+      ]
+    },
+    "9150": {
+      "name": "兔二弟寵物蛋",
+      "slots": 0,
+      "icon": "items/9150.png",
+      "description": [
+        "通過噴泉廣場兔二弟的試煉，每個角色首次通關獲得。",
         "Type: Monster Egg"
       ]
     },
