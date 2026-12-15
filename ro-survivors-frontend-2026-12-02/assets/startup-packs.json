@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "manifestHash": "6d953f62ded7aac4d1dbd285739e801cfa3f4813cd12323cc5ac67ea334754a9",
+  "manifestHash": "ce9991e19698a5e5773b418e1acc310d2a808d875640727a290c39b3f61a5c91",
   "silentMaps": [
     "prt_fild08",
     "prontera",
@@ -383,8 +383,8 @@
     },
     "morePortraits": [
       {
-        "file": "packs/entry-faces-810317197f85a363.bin",
-        "sha256": "810317197f85a3639f50da4e2db0610182946b91c5c48a4e4d6e9d8a1d187965",
+        "file": "packs/entry-faces-6d32829cfc756596.bin",
+        "sha256": "6d32829cfc7565963e687416da7df5ebf639fda5d78b8ec34113f6d7d6136a56",
         "keys": [
           "abysmal_knight",
           "alarm",
@@ -426,6 +426,8 @@
           "drops_pet",
           "elder",
           "elder_willow",
+          "erdi",
+          "erdi_pet",
           "erend",
           "familiar",
           "familiar_pet",
@@ -483,17 +485,17 @@
           "mimic",
           "moonlight_pet",
           "mummy",
-          "munak",
-          "munak_acc",
-          "munak_pet",
-          "nightmare",
-          "nine_tail"
+          "munak"
         ]
       },
       {
-        "file": "packs/entry-faces-d81739beffcd8f27.bin",
-        "sha256": "d81739beffcd8f277e9ffd739e28720465b2ef3a24c3e88bbbaa4e48daadf132",
+        "file": "packs/entry-faces-87caa5ec57c1183f.bin",
+        "sha256": "87caa5ec57c1183f93effb3f789108a8f8442083b0aaf1724ddf14cd845e5a8a",
         "keys": [
+          "munak_acc",
+          "munak_pet",
+          "nightmare",
+          "nine_tail",
           "nine_tail_pet",
           "npc_bishop",
           "npc_butler",
@@ -505,6 +507,7 @@
           "npc_dead4",
           "npc_dead5",
           "npc_dead6",
+          "npc_erdi",
           "npc_guard",
           "npc_jester",
           "npc_jeweler",
@@ -591,7 +594,13 @@
           "stone_shooter",
           "strouf",
           "summon_mandragora",
-          "sword_fish",
+          "sword_fish"
+        ]
+      },
+      {
+        "file": "packs/entry-faces-204c204d168aa58a.bin",
+        "sha256": "204c204d168aa58ae56cdba26b3b796a102252cc2072a3a984e784c640b2be84",
+        "keys": [
           "t3_caster",
           "t3_totem",
           "tarou",
@@ -603,13 +612,7 @@
           "thief_bug_egg",
           "thief_bug_female",
           "vadon",
-          "vagabond_wolf"
-        ]
-      },
-      {
-        "file": "packs/entry-faces-f5b6deca73cb88ab.bin",
-        "sha256": "f5b6deca73cb88ab2cfc27f68945496cd1dfb505ed3471e16526b579b96c7be1",
-        "keys": [
+          "vagabond_wolf",
           "wanderer",
           "whikebain",
           "whisper",
@@ -639,8 +642,8 @@
       ]
     },
     "items": {
-      "file": "packs/entry-items-4670f9ceadeef345.bin",
-      "sha256": "4670f9ceadeef3457d8b7c9671edf712b49faabe391c49359ebe10073a1542b4",
+      "file": "packs/entry-items-89b0dc4b8e26b065.bin",
+      "sha256": "89b0dc4b8e26b065319b68af66ca3f612844b51d0b9beaf41f7a574de9f64f98",
       "keys": [
         "items/501.png",
         "items/502.png",
@@ -1033,6 +1036,7 @@
         "items/9112.png",
         "items/9138.png",
         "items/9148.png",
+        "items/9150.png",
         "items/10003.png",
         "items/10005.png",
         "items/10007.png",
@@ -1640,19 +1644,19 @@
     }
   },
   "startup": {
-    "entries": 352,
+    "entries": 356,
     "packs": [
       {
-        "file": "packs/startup-b818af992e868b11.bin",
-        "sha256": "b818af992e868b11eec5859787ece1ab52e495e76eddf3ddf113faf1274892b1"
+        "file": "packs/startup-407d13d84d2f7dce.bin",
+        "sha256": "407d13d84d2f7dce887d4b75bba79360ff03da7f38856100328b2f9ad8165307"
       },
       {
-        "file": "packs/startup-de98b8164dcd7114.bin",
-        "sha256": "de98b8164dcd7114edb2c42b3bbcc4fe0b8df60037aefa7f7acf987aaac15b28"
+        "file": "packs/startup-d91c7f49384daead.bin",
+        "sha256": "d91c7f49384daead40398e3df5a24ed8d9e4aeb51c7cf21a7e115f1d49e81323"
       },
       {
-        "file": "packs/startup-cf447b9de47d0f8b.bin",
-        "sha256": "cf447b9de47d0f8b27d0cb606f3228ac677723b01cb4b956e97c1813b8a0efff"
+        "file": "packs/startup-ad8feb14ae769d75.bin",
+        "sha256": "ad8feb14ae769d7506ff631602b2d6ed0195c94439d9b333b64838ba6ff28b0a"
       }
     ]
   },
