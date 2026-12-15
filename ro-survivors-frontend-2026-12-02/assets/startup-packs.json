@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "manifestHash": "5d299ad15ee9b922b6bbf287a496513356c697993118a3e2fcb73148394ecd9c",
+  "manifestHash": "6d953f62ded7aac4d1dbd285739e801cfa3f4813cd12323cc5ac67ea334754a9",
   "silentMaps": [
     "prt_fild08",
     "prontera",
@@ -491,8 +491,8 @@
         ]
       },
       {
-        "file": "packs/entry-faces-14eb55c707d062e2.bin",
-        "sha256": "14eb55c707d062e20229f7c83031ef85802c0373f64348be876ce7aee47b07e6",
+        "file": "packs/entry-faces-d81739beffcd8f27.bin",
+        "sha256": "d81739beffcd8f277e9ffd739e28720465b2ef3a24c3e88bbbaa4e48daadf132",
         "keys": [
           "nine_tail_pet",
           "npc_bishop",
@@ -517,6 +517,7 @@
           "npc_lady2",
           "npc_lantern_girl",
           "npc_librarian",
+          "npc_lili",
           "npc_maid",
           "npc_minister",
           "npc_minstrel",
@@ -1639,19 +1640,19 @@
     }
   },
   "startup": {
-    "entries": 350,
+    "entries": 352,
     "packs": [
       {
-        "file": "packs/startup-88ed85eece963d6d.bin",
-        "sha256": "88ed85eece963d6db12a7fb6c4e395bac482468df3e75b80d4bd776510290a2a"
+        "file": "packs/startup-b818af992e868b11.bin",
+        "sha256": "b818af992e868b11eec5859787ece1ab52e495e76eddf3ddf113faf1274892b1"
       },
       {
-        "file": "packs/startup-c069968e1c920cc1.bin",
-        "sha256": "c069968e1c920cc136585f8c6fa48766afec8d82509a39bdfd621b64cf622058"
+        "file": "packs/startup-de98b8164dcd7114.bin",
+        "sha256": "de98b8164dcd7114edb2c42b3bbcc4fe0b8df60037aefa7f7acf987aaac15b28"
       },
       {
-        "file": "packs/startup-a595971c12e310be.bin",
-        "sha256": "a595971c12e310bef5b81aa92bbd729a57ce4438a69378d18b38a6c3e8c6a751"
+        "file": "packs/startup-cf447b9de47d0f8b.bin",
+        "sha256": "cf447b9de47d0f8b27d0cb606f3228ac677723b01cb4b956e97c1813b8a0efff"
       }
     ]
   },
