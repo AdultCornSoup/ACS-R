@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { LILI_NPC, LILI_STATS, LILI_REWARD, rpsResult, liliStatBonus, grantLiliBonus, playLili, mountLili }
+import { LILI_NPC, LILI_STATS, LILI_REWARD, LILI_WEEKLY_WINS, rpsResult, liliStatBonus, grantLiliBonus, playLili, mountLili,
+  liliWeek, liliWinsThisWeek, liliCapped }
   from '../ro-survivors-frontend-2026-12-02/standalone-lili.js';
 
 const game = new URL('../ro-survivors-frontend-2026-12-02/', import.meta.url);
@@ -26,36 +27,75 @@ test('a win adds +10 to one random stat outside the allocated stats', () => {
   assert.equal(liliStatBonus({ liliBonus: { str: 'x' } }, 'str'), 0);
 });
 
-test('only a win saves the character', () => {
+test('weeks start on Monday 00:00 local time', () => {
+  assert.equal(liliWeek(new Date(2026, 11, 14, 0, 0)), '2026-12-14');   // Monday
+  assert.equal(liliWeek(new Date(2026, 11, 16, 4, 0)), '2026-12-14');   // Wednesday
+  assert.equal(liliWeek(new Date(2026, 11, 20, 23, 59)), '2026-12-14'); // Sunday night
+  assert.equal(liliWeek(new Date(2026, 11, 21, 0, 0)), '2026-12-21');   // next Monday
+  assert.equal(liliWeek(new Date(2027, 0, 2)), '2026-12-28');           // across the year
+});
+
+test('only a win saves the character and counts toward the weekly cap', () => {
   const saved = [];
+  const now = () => new Date(2026, 11, 16, 12);
   const character = { id: 'a', stats: {} };
-  const io = { getCharacter: () => character, saveCharacter: value => saved.push(structuredClone(value)) };
+  const io = { getCharacter: () => character, saveCharacter: value => saved.push(structuredClone(value)), now };
   // random() -> 0 makes Lili throw scissors.
   assert.equal(playLili({ hand: 'paper', random: () => 0, ...io }).result, 'lose');
   assert.equal(playLili({ hand: 'scissors', random: () => 0, ...io }).result, 'draw');
   assert.equal(saved.length, 0);
   const round = playLili({ hand: 'rock', random: () => 0, ...io });
-  assert.deepEqual(round, { hand: 'rock', npc: 'scissors', result: 'win', stat: 'str', total: LILI_REWARD });
-  assert.deepEqual(saved, [{ id: 'a', stats: {}, liliBonus: { str: 10 } }]);
+  assert.deepEqual(round, { hand: 'rock', npc: 'scissors', result: 'win', stat: 'str', total: LILI_REWARD, wins: 1 });
+  assert.deepEqual(saved, [{ id: 'a', stats: {}, liliBonus: { str: 10 }, liliWins: { week: '2026-12-14', count: 1 } }]);
+  for (let i = 2; i <= LILI_WEEKLY_WINS; i++) assert.equal(playLili({ hand: 'rock', random: () => 0, ...io }).wins, i);
+  assert.equal(liliCapped(character, now()), true);
+  assert.equal(character.liliBonus.str, 10 * LILI_WEEKLY_WINS);
+  const capped = playLili({ hand: 'rock', random: () => 0, ...io });
+  assert.equal(capped.result, 'capped');
+  assert.equal(character.liliBonus.str, 10 * LILI_WEEKLY_WINS);
+  assert.equal(saved.length, LILI_WEEKLY_WINS);
+  // Losses never count; next Monday the cap resets.
+  const monday = () => new Date(2026, 11, 21, 0, 0, 1);
+  assert.equal(liliWinsThisWeek(character, monday()), 0);
+  assert.deepEqual(playLili({ hand: 'rock', random: () => 0, ...io, now: monday }).wins, 1);
+  assert.deepEqual(character.liliWins, { week: '2026-12-21', count: 1 });
 });
 
-test('Lili stands on the plaza and opens the game in Traditional Chinese', () => {
+test('Lili says 決鬥!!, plays in Traditional Chinese and stops at the cap', () => {
   const npcs = [], dialogs = [];
   const lobby = { npcs, keys: new Set(), closeMenu() {},
     addNpc: (id, sheet, name, action, x, y, dir, talk) => npcs.push({ id, sheet, name, action, x, y, dir, talk }) };
   const character = { id: 'a', stats: {} };
+  let draw = 0;
+  const now = () => new Date(2026, 11, 16, 12);
   mountLili({ lobby, showDialog: (title, html, options) => dialogs.push({ title, html, options }),
-    getCharacter: () => character, saveCharacter() {}, random: () => 0 });
+    getCharacter: () => character, saveCharacter() {}, random: () => draw, now });
   assert.equal(npcs.length, 1);
   assert.deepEqual({ ...npcs[0], talk: undefined }, { id: 'lili', sheet: 'npc_lili', name: '力力', action: '跟力力猜拳',
     x: LILI_NPC.x, y: LILI_NPC.y, dir: 0, talk: undefined });
   npcs[0].talk();
   assert.equal(dialogs[0].title, '力力');
+  assert.match(dialogs[0].html, /決鬥!!/);
   assert.deepEqual(dialogs[0].options.map(option => option.label), ['✌️ 剪刀', '✊ 石頭', '✋ 布', '離開']);
-  dialogs[0].options[1].run();
-  assert.match(dialogs[1].html, /你贏了！/);
-  assert.match(dialogs[1].html, /STR \+10/);
+  dialogs[0].options[2].run(); // 布 against scissors
+  assert.match(dialogs.at(-1).html, /你很遜A/);
+  dialogs[0].options[0].run(); // 剪刀 against scissors
+  assert.match(dialogs.at(-1).html, /平手！/);
+  dialogs[0].options[1].run(); // 石頭 against scissors
+  assert.match(dialogs.at(-1).html, /你贏了!而我!輸了!!!/);
+  assert.match(dialogs.at(-1).html, /STR \+10/);
   assert.deepEqual(character.liliBonus, { str: 10 });
+  // The 10th win is allowed from an already open dialog; the 11th is not.
+  character.liliWins = { week: '2026-12-14', count: 9 };
+  const open = dialogs[0];
+  open.options[1].run();
+  assert.match(dialogs.at(-1).html, /你贏了!而我!輸了!!!/);
+  open.options[1].run();
+  assert.match(dialogs.at(-1).html, /下禮拜再回來吧 我要準備去找二弟論道了 啾咪~/);
+  assert.equal(character.liliBonus.str, 20);
+  npcs[0].talk();
+  assert.match(dialogs.at(-1).html, /下禮拜再回來吧 我要準備去找二弟論道了 啾咪~/);
+  assert.deepEqual(dialogs.at(-1).options.map(option => option.label), ['離開']);
 });
 
 test('the sheet is registered and every idle direction has frames', async () => {

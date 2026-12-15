@@ -9,10 +9,15 @@
 // bonus in the character panel, applies in battle, and survives a stat reset,
 // presets, save codes and JSON export/import. PvP builds keep their own fair
 // stats and do not use it.
+//
+// Each character can win at most LILI_WEEKLY_WINS times per calendar week
+// (Monday 00:00 local time). Wins are counted in character.liliWins
+// { week: "YYYY-MM-DD" of that Monday, count }; losses and draws are free.
 
 export const LILI_NPC = Object.freeze({ id: "lili", sheet: "npc_lili", x: 0, y: 275, dir: 0 });
 export const LILI_STATS = Object.freeze(["str", "agi", "vit", "int", "dex", "luk"]);
 export const LILI_REWARD = 10;
+export const LILI_WEEKLY_WINS = 10;
 export const LILI_HANDS = Object.freeze(["scissors", "rock", "paper"]);
 const BEATS = Object.freeze({ scissors: "paper", rock: "scissors", paper: "rock" });
 const MAX_BONUS = 1e6;
@@ -26,6 +31,24 @@ export function rpsResult(player, npc) {
 export function liliStatBonus(character, stat) {
   const value = Math.floor(Number(character?.liliBonus?.[stat]));
   return Number.isFinite(value) && value > 0 ? Math.min(value, MAX_BONUS) : 0;
+}
+
+// The local Monday that starts the week of date, as "YYYY-MM-DD".
+export function liliWeek(date = new Date()) {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - (date.getDay() + 6) % 7);
+  const pad = value => String(value).padStart(2, "0");
+  return monday.getFullYear() + "-" + pad(monday.getMonth() + 1) + "-" + pad(monday.getDate());
+}
+
+export function liliWinsThisWeek(character, now = new Date()) {
+  const wins = character?.liliWins;
+  if (!wins || wins.week !== liliWeek(now)) return 0;
+  const count = Math.floor(Number(wins.count));
+  return Number.isFinite(count) && count > 0 ? count : 0;
+}
+
+export function liliCapped(character, now = new Date()) {
+  return liliWinsThisWeek(character, now) >= LILI_WEEKLY_WINS;
 }
 
 const pick = (list, random) => list[Math.min(list.length - 1, Math.max(0, Math.floor(random() * list.length)))];
@@ -43,25 +66,29 @@ export function grantLiliBonus(character, random = Math.random) {
   return stat;
 }
 
-// One round. On a win the character is re-read, rewarded and saved.
-export function playLili({ hand, getCharacter, saveCharacter, random = Math.random }) {
+// One round. The character is re-read first: a character that already won
+// LILI_WEEKLY_WINS times this week gets "capped" and plays nothing, even if the
+// dialog was opened before the last win. A win is rewarded, counted and saved.
+export function playLili({ hand, getCharacter, saveCharacter, random = Math.random, now = () => new Date() }) {
+  const date = now();
+  const character = getCharacter();
+  if (liliCapped(character, date)) return { hand, npc: null, result: "capped", stat: null, total: 0, wins: liliWinsThisWeek(character, date) };
   const npc = pick(LILI_HANDS, random);
   const result = rpsResult(hand, npc);
-  let stat = null, total = 0;
-  if (result === "win") {
-    const character = getCharacter();
-    if (character) {
-      stat = grantLiliBonus(character, random);
-      total = liliStatBonus(character, stat);
-      saveCharacter(character);
-    }
+  let stat = null, total = 0, wins = liliWinsThisWeek(character, date);
+  if (result === "win" && character) {
+    stat = grantLiliBonus(character, random);
+    total = liliStatBonus(character, stat);
+    wins += 1;
+    character.liliWins = { week: liliWeek(date), count: wins };
+    saveCharacter(character);
   }
-  return { hand, npc, result, stat, total };
+  return { hand, npc, result, stat, total, wins };
 }
 
 // translate(es, en, zh-TW, pt-BR, ja) is the game's S() helper.
 export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, translate = (es, en, zh) => zh,
-  random = () => Math.random(), position = LILI_NPC }) {
+  random = () => Math.random(), now = () => new Date(), position = LILI_NPC }) {
   const t = translate;
   const name = t("Lili", "Lili", "力力", "Lili", "リリ");
   const hands = {
@@ -78,28 +105,42 @@ export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, tran
     lobby.talkTo = null;
     lobby.closeMenu?.();
   };
+  const capText = () => t("Vuelve la semana que viene. Me voy a debatir con mi hermano segundo. ¡Chu~!",
+    "Come back next week. I'm off to debate with my second brother. Smooch~",
+    "下禮拜再回來吧 我要準備去找二弟論道了 啾咪~", "Volte semana que vem. Vou debater com meu segundo irmão. Chu~",
+    "また来週おいで。次兄と論道しに行くんだ。チュッ～");
+  function showCapped() {
+    showDialog(name, '<div class="lili-rps lili-rps-capped" data-lili-result="capped"><p>' + capText() + "</p></div>", [leave()]);
+  }
   function open() {
     if (destroyed) return;
     stop();
-    showDialog(name, '<div class="lili-rps">' +
-      "<p>" + t("¡Guau! ¿Jugamos a piedra, papel o tijera?", "Woof! Want to play rock, paper, scissors?",
-        "汪！要不要跟力力猜拳？", "Au! Vamos jogar pedra, papel e tesoura?", "ワン！じゃんけんしよう？") + "</p>" +
+    if (liliCapped(getCharacter(), now())) return showCapped();
+    const left = LILI_WEEKLY_WINS - liliWinsThisWeek(getCharacter(), now());
+    showDialog(name, '<div class="lili-rps lili-rps-duel">' +
+      '<p class="lili-duel"><b>' + t("¡¡Duelo!!", "Duel!!", "決鬥!!", "Duelo!!", "決闘!!") + "</b></p>" +
       "<p>" + t("Si me ganas, sumo +10 a uno de tus atributos al azar.", "Beat me and one random stat of yours gets +10.",
         "猜贏的話，隨機一項素質 +10！", "Se me vencer, um atributo aleatório ganha +10.", "勝ったら、ランダムなステータスが +10！") + "</p>" +
+      "<p>" + t("Victorias que quedan esta semana: {n}", "Wins left this week: {n}", "本週還能贏 {n} 次",
+        "Vitórias restantes nesta semana: {n}", "今週あと {n} 回勝てる").replace("{n}", String(left)) + "</p>" +
       "<p>" + t("Elige tu mano:", "Pick your hand:", "請出拳：", "Escolha sua mão:", "手を選んでね：") + "</p></div>",
       [...LILI_HANDS.map(id => ({ label: handText(id), primary: id === "rock", run: () => play(id) })), leave()]);
   }
   function play(hand) {
     if (destroyed) return;
-    const round = playLili({ hand, getCharacter, saveCharacter, random });
+    const round = playLili({ hand, getCharacter, saveCharacter, random, now });
+    if (round.result === "capped") return showCapped();
     const line = "<p>" + t("Tú", "You", "你", "Você", "あなた") + "：<b>" + handText(round.hand) + "</b>　" +
       name + "：<b>" + handText(round.npc) + "</b></p>";
     let text;
     if (round.result === "win" && round.stat) {
       const stat = round.stat.toUpperCase();
-      text = "<p><b>" + t("¡Ganaste!", "You win!", "你贏了！", "Você venceu!", "あなたの勝ち！") + "</b> " + stat + " +" + LILI_REWARD +
+      text = "<p><b>" + t("¡Ganaste! ¡Y yo! ¡¡¡Perdí!!!", "You won! And I! Lost!!!", "你贏了!而我!輸了!!!",
+        "Você venceu! E eu! Perdi!!!", "君の勝ち！そして僕は！負けた！！！") + "</b></p><p>" + stat + " +" + LILI_REWARD +
         "</p><p>" + t("Bonus de Lili en {stat}: +{total}", "Lili's {stat} bonus: +{total}", "力力給的 {stat} 加成累計：+{total}",
-          "Bônus de Lili em {stat}: +{total}", "リリの{stat}ボーナス合計：+{total}").replace("{stat}", stat).replace("{total}", String(round.total)) + "</p>";
+          "Bônus de Lili em {stat}: +{total}", "リリの{stat}ボーナス合計：+{total}").replace("{stat}", stat).replace("{total}", String(round.total)) + "</p>" +
+        "<p>" + t("Victorias esta semana: {n} / {max}", "Wins this week: {n} / {max}", "本週已贏 {n} / {max} 次",
+          "Vitórias nesta semana: {n} / {max}", "今週の勝利：{n} / {max}").replace("{n}", String(round.wins)).replace("{max}", String(LILI_WEEKLY_WINS)) + "</p>";
     } else if (round.result === "win") {
       text = "<p>" + t("¡Ganaste! Pero no encontré tu personaje.", "You win! But your character could not be found.",
         "你贏了！但找不到角色存檔，這次沒有加成。", "Você venceu! Mas o personagem não foi encontrado.", "勝ったけど、キャラクターが見つかりませんでした。") + "</p>";
@@ -107,8 +148,7 @@ export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, tran
       text = "<p><b>" + t("¡Empate!", "It's a draw!", "平手！", "Empate!", "あいこ！") + "</b> " +
         t("Otra vez.", "Again!", "再來一次吧。", "De novo!", "もう一回！") + "</p>";
     } else {
-      text = "<p><b>" + t("¡Gané yo!", "I win!", "力力贏了！", "Eu ganhei!", "リリの勝ち！") + "</b> " +
-        t("¿La revancha?", "Rematch?", "要再挑戰嗎？", "Revanche?", "もう一回やる？") + "</p>";
+      text = "<p><b>" + t("¡Qué malo eres, eh!", "You're so lame, huh!", "你很遜A", "Você é muito ruim, hein!", "弱っちいなぁ") + "</b></p>";
     }
     showDialog(name, '<div class="lili-rps lili-rps-' + round.result + '" data-lili-result="' + round.result + '">' + line + text + "</div>", [
       { label: t("Otra vez", "Play again", "再猜一次", "De novo", "もう一回"), primary: true, run: open },
