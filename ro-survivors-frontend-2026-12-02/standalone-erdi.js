@@ -57,9 +57,15 @@ export function erdiPetText(mult) {
       "每場可滿血復活 2 次", "Revive com vida cheia 2 vezes por partida", "1回の出撃で2回HP全快復活")
     : t("Revives una vez por partida con toda la vida", "Revive with full HP once per run",
       "每場可滿血復活 1 次", "Revive com vida cheia 1 vez por partida", "1回の出撃で1回HP全快復活");
+  const skill = t("Habilidad activa (R / botón) «¡Siempre hay plebeyos que quieren hacerme daño!»: empuja y aturde a los enemigos cercanos, −30% de daño recibido; recarga {c} s",
+    "Active skill (R / button) “There's always some peasant out to get Us!”: knocks back and stuns nearby enemies, 30% less damage taken; cooldown {c} s",
+    "主動技能（R 鍵／觸控按鈕）「總有刁民想害朕！」：震退並暈眩周圍敵人、受到傷害 -30%；冷卻 {c} 秒",
+    "Habilidade ativa (R / botão) “Sempre tem plebeu querendo me fazer mal!”: empurra e atordoa inimigos próximos, −30% de dano recebido; recarga {c} s",
+    "アクティブスキル（R／ボタン）「朕を害そうとする刁民が絶えぬ！」：周囲の敵をノックバック＆スタン、被ダメージ-30%；再使用{c}秒")
+    .replace("{c}", String(isMax(mult) ? 45 : 60));
   const extra = isMax(mult) ? [t("Todos los atributos +20", "All stats +20", "全屬性 +20", "Todos os atributos +20", "全ステータス+20"),
     t("+20% de HP máximo", "+20% max HP", "最大 HP +20%", "+20% de HP máximo", "最大HP+20%")] : [];
-  return [guard, ...extra, revive].join(" · ");
+  return [guard, ...extra, revive, skill].join(" · ");
 }
 
 export function applyErdiPet(stats, mult) {
@@ -103,9 +109,19 @@ export function erdiPetAllowed(character, petId) {
   return !trialLaunching && !character?.pvpPets && !character?.pvpWeapon && !character?.pvpShield;
 }
 
+// The 「總有刁民想害朕！」 skill's guard (standalone-erdi-skill.js): the buff
+// value is the share of damage it takes off.
+export const ERDI_ROAR_BUFF = "erdiRoar";
+export function erdiRoarDamage(game, damage) {
+  const cut = game?.buffValue?.(ERDI_ROAR_BUFF) ?? 0;
+  if (!(cut > 0) || !(damage > 0) || game.stageId === ERDI_STAGE || game.pvp) return damage;
+  return Math.max(1, Math.round(damage * (1 - Math.min(.9, cut))));
+}
+
 // Called by hurtPlayer just before the damage is taken from HP. Returns the
 // damage to take.
 export function erdiGuard(game, damage) {
+  damage = erdiRoarDamage(game, damage);
   const level = game?.stats?.ext?.erdiGuard ?? 0;
   if (!level || game.stageId === ERDI_STAGE || game.pvp || !(damage >= game.hp) || game.hp <= ERDI_GUARD.hp) return damage;
   const rule = level >= 2 ? ERDI_GUARD.max : ERDI_GUARD.base;

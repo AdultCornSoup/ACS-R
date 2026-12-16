@@ -314,6 +314,7 @@
     "chung_e_pet": "sprites/chung_e_pet.json"
   },
   "icons": {
+    "erdi_roar": "icons/erdi_roar.png",
     "job_knight": "icons/job_knight.png",
     "job_priest": "icons/job_priest.png",
     "job_wizard": "icons/job_wizard.png",
