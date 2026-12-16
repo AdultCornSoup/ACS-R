@@ -43,7 +43,7 @@ const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Conte
 let browser;
 const report = { errors: [] };
 async function participant(name, mobile = false, gender = "m", skew = 0, jitter = false, fromSplash = false) {
-  const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 }, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block" });
+  const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 }, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block", locale: "zh-TW" });
   if (skew) await context.addInitScript(offset => { const clock = Date.now.bind(Date); Date.now = () => clock() + offset; }, skew);
   const page = await context.newPage();
   if (jitter) {
@@ -174,7 +174,9 @@ try {
     const l=window.__townHarness.lobby(),p=l.player,size=window.__townHarness.cellSize;
     for(const [dx,dy] of [[8,0],[-8,0],[0,8],[0,-8]]){
       const x=p.x+dx*size,y=p.y+dy*size;
-      if(l.walk.lineClear(p.x,p.y,x,y)){l.moveTo(x,y);break;}
+      // Walking into a service NPC would open its window; pick a path that stays clear of them.
+      const nearNpc=l.npcs.some(n=>{const vx=x-p.x,vy=y-p.y,t=Math.max(0,Math.min(1,((n.x-p.x)*vx+(n.y-p.y)*vy)/(vx*vx+vy*vy)));return Math.hypot(n.x-(p.x+vx*t),n.y-(p.y+vy*t))<4*size;});
+      if(!nearNpc&&l.walk.lineClear(p.x,p.y,x,y)){l.moveTo(x,y);break;}
     }
     return {id:l.myId,speed:l.classDef.speed};
   });

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "manifestHash": "ce9991e19698a5e5773b418e1acc310d2a808d875640727a290c39b3f61a5c91",
+  "manifestHash": "fa1704635517dcc37a4160737f585b49faa720bb8eab34dc8ea710dab29611be",
   "silentMaps": [
     "prt_fild08",
     "prontera",
@@ -383,8 +383,8 @@
     },
     "morePortraits": [
       {
-        "file": "packs/entry-faces-6d32829cfc756596.bin",
-        "sha256": "6d32829cfc7565963e687416da7df5ebf639fda5d78b8ec34113f6d7d6136a56",
+        "file": "packs/entry-faces-80e68cbb28359170.bin",
+        "sha256": "80e68cbb2835917062e8de72bf43ae1251b5ea855197dd7c02dadefb9460c408",
         "keys": [
           "abysmal_knight",
           "alarm",
@@ -407,6 +407,7 @@
           "cat_o_nine_tail_pet",
           "chonchon",
           "chung_e",
+          "chung_e_pet",
           "clock",
           "coco",
           "cornutus",
@@ -484,14 +485,14 @@
           "merman",
           "mimic",
           "moonlight_pet",
-          "mummy",
-          "munak"
+          "mummy"
         ]
       },
       {
-        "file": "packs/entry-faces-87caa5ec57c1183f.bin",
-        "sha256": "87caa5ec57c1183f93effb3f789108a8f8442083b0aaf1724ddf14cd845e5a8a",
+        "file": "packs/entry-faces-b435261bac675f83.bin",
+        "sha256": "b435261bac675f838e93c618044d75fbe8ac074acccd24e0eed5db597161551f",
         "keys": [
+          "munak",
           "munak_acc",
           "munak_pet",
           "nightmare",
@@ -642,8 +643,8 @@
       ]
     },
     "items": {
-      "file": "packs/entry-items-89b0dc4b8e26b065.bin",
-      "sha256": "89b0dc4b8e26b065319b68af66ca3f612844b51d0b9beaf41f7a574de9f64f98",
+      "file": "packs/entry-items-5b31ffa007ad5ff9.bin",
+      "sha256": "5b31ffa007ad5ff9f06b2d5f95846321dc8410d4c2c1d35c4fb4d8dee53d6b6a",
       "keys": [
         "items/501.png",
         "items/502.png",
@@ -1037,6 +1038,7 @@
         "items/9138.png",
         "items/9148.png",
         "items/9150.png",
+        "items/9151.png",
         "items/10003.png",
         "items/10005.png",
         "items/10007.png",
@@ -1644,19 +1646,19 @@
     }
   },
   "startup": {
-    "entries": 356,
+    "entries": 357,
     "packs": [
       {
-        "file": "packs/startup-407d13d84d2f7dce.bin",
-        "sha256": "407d13d84d2f7dce887d4b75bba79360ff03da7f38856100328b2f9ad8165307"
+        "file": "packs/startup-80c3e8266ff433dc.bin",
+        "sha256": "80c3e8266ff433dcbb0ea9440764c59672acc1a58d8e89a1614def4dfa61aac6"
       },
       {
-        "file": "packs/startup-d91c7f49384daead.bin",
-        "sha256": "d91c7f49384daead40398e3df5a24ed8d9e4aeb51c7cf21a7e115f1d49e81323"
+        "file": "packs/startup-3b9305d4d8366911.bin",
+        "sha256": "3b9305d4d8366911b64bb20b43ffc7b1436af4097d3fca4a7215935e3156515a"
       },
       {
-        "file": "packs/startup-ad8feb14ae769d75.bin",
-        "sha256": "ad8feb14ae769d7506ff631602b2d6ed0195c94439d9b333b64838ba6ff28b0a"
+        "file": "packs/startup-0ad9f28903b5ca70.bin",
+        "sha256": "0ad9f28903b5ca70af7908d2faf0b95ccc7be4db67f6256c2a4fa4fa197cb60e"
       }
     ]
   },

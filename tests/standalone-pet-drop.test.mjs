@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { ANT_NEST_STAGE, MAYA_PET } from "../ro-survivors-frontend-2026-12-02/standalone-ant-hell.js";
 import * as erdi from "../ro-survivors-frontend-2026-12-02/standalone-erdi.js";
+import * as chungE from "../ro-survivors-frontend-2026-12-02/standalone-chung-e-pet.js";
 
 const bundle = readFileSync(new URL(
   "../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", import.meta.url,
@@ -39,6 +40,8 @@ function fixture({ standalone = true, roll = 0, pets = {}, world = {} } = {}) {
     ...bonuses, MAYA_PET, Fo: [{ id: "another_secret", egg: 9999, secret: true }],
     ERDI_MONSTER: erdi.ERDI_MONSTER, ERDI_STAGE: erdi.ERDI_STAGE, ERDI_SCRIPT: erdi.ERDI_SCRIPT,
     ERDI_EGG: erdi.ERDI_EGG, ERDI_BONUSES: erdi.ERDI_BONUSES, ERDI_PET: erdi.ERDI_PET, Xe: {}, pt: {},
+    CHUNG_E_ID: chungE.CHUNG_E_ID, CHUNG_E_EGG: chungE.CHUNG_E_EGG, CHUNG_E_PET: chungE.CHUNG_E_PET,
+    chungEBonuses: chungE.chungEBonuses, isChungEPet: chungE.isChungEPet, d: key => key,
     isStandaloneGame: () => standalone,
     ge: () => { randomCalls++; return roll; }, Gn: 0,
     awardStandaloneShadowDyeForKill: () => false,
@@ -231,4 +234,33 @@ test("the 兔二弟 pet never drops from a kill; it is only granted by the trial
 test("the 兔二弟 pet is not registered outside standalone", () => {
   const { context } = fixture({ standalone: false });
   assert.equal(vm.runInContext("$n.erdi", context), undefined);
+});
+
+test("小青 drops its own egg only in the local Lantern Festival, at the ordinary 0.1% mob rate", () => {
+  const f = fixture({ roll: .000999 });
+  assert.equal(f.eggMap[9151], "chung_e");
+  f.kill("chung_e", { boss: null });
+  assert.deepEqual(f.drops, [["egg", 24, 24, 0, 9151, 0]]);
+  assert.equal(f.state().pets.chung_e, undefined, "the egg is picked up, not granted");
+  const miss = fixture({ roll: .001 }); miss.kill("chung_e", { boss: null });
+  assert.deepEqual(miss.drops, []);
+  for (const options of [{ standalone: false }, { world: { localStageLoot: false } }, { world: { stageId: "prontera" } }]) {
+    const other = fixture({ ...options, roll: 0 }); other.kill("chung_e", { boss: null });
+    assert.deepEqual(other.drops, [], JSON.stringify(options));
+  }
+  const regular = fixture({ world: { stageId: "prontera", script: {} }, roll: 0 });
+  regular.kill("chung_e", { boss: null });
+  assert.equal(regular.drops[0][4], 9151, "an ordinary stage would drop it as well");
+  const owned = fixture({ pets: { chung_e: { intimacy: 400, at: 1 } }, roll: 0 });
+  owned.kill("chung_e", { boss: null });
+  assert.deepEqual(owned.drops, []);
+});
+
+test("hatching the 小青 egg creates the pet at the usual starting intimacy", () => {
+  const f = fixture({ pets: { poring: { intimacy: 800 } } });
+  f.settle([9151]);
+  assert.equal(f.state().pets.chung_e.intimacy, 250);
+  assert.deepEqual(f.state().pets.poring, { intimacy: 800 });
+  const online = fixture({ standalone: false }); online.settle([9151]);
+  assert.equal(online.state().pets.chung_e, undefined);
 });
