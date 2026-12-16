@@ -12829,6 +12829,21 @@
         "牠的蛋由小青掉落。",
         "Type: Monster Egg"
       ]
+    },
+    "1199": {
+      "name": "二弟的閻魔刀",
+      "slots": 0,
+      "icon": "items/1199.png",
+      "art": "items/1199_art.png",
+      "description": [
+        "二弟從The☆Crystal兔那裏偷來的武器，具有斬裂次元之能",
+        "_______________________",
+        "Type: Two-Handed Sword",
+        "Weapon Level: 4",
+        "_______________________",
+        "Requirement:",
+        "Swordman classes"
+      ]
     }
   },
   "cards": {
@@ -15224,7 +15239,8 @@
           "1508": "parts/equip/wpn_swordsman_m_mace.json",
           "13030": "parts/equip/wpn_swordsman_m_dagger.json",
           "13420": "parts/equip/wpn_swordsman_m_sword.json",
-          "13435": "parts/equip/wpn_swordsman_m_sword.json"
+          "13435": "parts/equip/wpn_swordsman_m_sword.json",
+          "1199": "parts/equip/wpn_swordsman_m_1199.json"
         },
         "f": {
           "1101": "parts/equip/wpn_swordsman_f_sword.json",
@@ -15274,7 +15290,8 @@
           "1508": "parts/equip/wpn_swordsman_f_mace.json",
           "13030": "parts/equip/wpn_swordsman_f_dagger.json",
           "13420": "parts/equip/wpn_swordsman_f_sword.json",
-          "13435": "parts/equip/wpn_swordsman_f_sword.json"
+          "13435": "parts/equip/wpn_swordsman_f_sword.json",
+          "1199": "parts/equip/wpn_swordsman_f_1199.json"
         }
       },
       "knight": {
@@ -15326,7 +15343,8 @@
           "1508": "parts/equip/wpn_knight_m_mace.json",
           "13030": "parts/equip/wpn_knight_m_dagger.json",
           "13420": "parts/equip/wpn_knight_m_sword.json",
-          "13435": "parts/equip/wpn_knight_m_sword.json"
+          "13435": "parts/equip/wpn_knight_m_sword.json",
+          "1199": "parts/equip/wpn_knight_m_1199.json"
         },
         "f": {
           "1101": "parts/equip/wpn_knight_f_sword.json",
@@ -15376,7 +15394,8 @@
           "1508": "parts/equip/wpn_knight_f_mace.json",
           "13030": "parts/equip/wpn_knight_f_dagger.json",
           "13420": "parts/equip/wpn_knight_f_sword.json",
-          "13435": "parts/equip/wpn_knight_f_sword.json"
+          "13435": "parts/equip/wpn_knight_f_sword.json",
+          "1199": "parts/equip/wpn_knight_f_1199.json"
         }
       },
       "knight_peco": {
@@ -15428,7 +15447,8 @@
           "1508": "parts/equip/wpn_knight_peco_m_mace.json",
           "13030": "parts/equip/wpn_knight_peco_m_dagger.json",
           "13420": "parts/equip/wpn_knight_peco_m_sword.json",
-          "13435": "parts/equip/wpn_knight_peco_m_sword.json"
+          "13435": "parts/equip/wpn_knight_peco_m_sword.json",
+          "1199": "parts/equip/wpn_knight_peco_m_1199.json"
         },
         "f": {
           "1101": "parts/equip/wpn_knight_peco_f_sword.json",
@@ -15478,7 +15498,8 @@
           "1508": "parts/equip/wpn_knight_peco_f_mace.json",
           "13030": "parts/equip/wpn_knight_peco_f_dagger.json",
           "13420": "parts/equip/wpn_knight_peco_f_sword.json",
-          "13435": "parts/equip/wpn_knight_peco_f_sword.json"
+          "13435": "parts/equip/wpn_knight_peco_f_sword.json",
+          "1199": "parts/equip/wpn_knight_peco_f_1199.json"
         }
       },
       "crusader": {
@@ -15530,7 +15551,8 @@
           "1508": "parts/equip/wpn_crusader_m_mace.json",
           "13030": "parts/equip/wpn_crusader_m_dagger.json",
           "13420": "parts/equip/wpn_crusader_m_sword.json",
-          "13435": "parts/equip/wpn_crusader_m_sword.json"
+          "13435": "parts/equip/wpn_crusader_m_sword.json",
+          "1199": "parts/equip/wpn_crusader_m_1199.json"
         },
         "f": {
           "1101": "parts/equip/wpn_crusader_f_sword.json",
@@ -15580,7 +15602,8 @@
           "1508": "parts/equip/wpn_crusader_f_mace.json",
           "13030": "parts/equip/wpn_crusader_f_dagger.json",
           "13420": "parts/equip/wpn_crusader_f_sword.json",
-          "13435": "parts/equip/wpn_crusader_f_sword.json"
+          "13435": "parts/equip/wpn_crusader_f_sword.json",
+          "1199": "parts/equip/wpn_crusader_f_1199.json"
         }
       },
       "crusader_peco": {
@@ -15632,7 +15655,8 @@
           "1508": "parts/equip/wpn_crusader_peco_m_mace.json",
           "13030": "parts/equip/wpn_crusader_peco_m_dagger.json",
           "13420": "parts/equip/wpn_crusader_peco_m_sword.json",
-          "13435": "parts/equip/wpn_crusader_peco_m_sword.json"
+          "13435": "parts/equip/wpn_crusader_peco_m_sword.json",
+          "1199": "parts/equip/wpn_crusader_peco_m_1199.json"
         },
         "f": {
           "1101": "parts/equip/wpn_crusader_peco_f_sword.json",
@@ -15682,7 +15706,8 @@
           "1508": "parts/equip/wpn_crusader_peco_f_mace.json",
           "13030": "parts/equip/wpn_crusader_peco_f_dagger.json",
           "13420": "parts/equip/wpn_crusader_peco_f_sword.json",
-          "13435": "parts/equip/wpn_crusader_peco_f_sword.json"
+          "13435": "parts/equip/wpn_crusader_peco_f_sword.json",
+          "1199": "parts/equip/wpn_crusader_peco_f_1199.json"
         }
       },
       "merchant": {
@@ -16726,7 +16751,8 @@
           "1502": "parts/equip/wpn_paladin_m_mace.json",
           "1505": "parts/equip/wpn_paladin_m_1505.json",
           "1506": "parts/equip/wpn_paladin_m_1505.json",
-          "13435": "parts/equip/wpn_paladin_m_sword.json"
+          "13435": "parts/equip/wpn_paladin_m_sword.json",
+          "1199": "parts/equip/wpn_paladin_m_1199.json"
         },
         "f": {
           "1101": "parts/equip/wpn_paladin_f_sword.json",
@@ -16764,7 +16790,8 @@
           "1502": "parts/equip/wpn_paladin_f_mace.json",
           "1505": "parts/equip/wpn_paladin_f_1505.json",
           "1506": "parts/equip/wpn_paladin_f_1505.json",
-          "13435": "parts/equip/wpn_paladin_f_sword.json"
+          "13435": "parts/equip/wpn_paladin_f_sword.json",
+          "1199": "parts/equip/wpn_paladin_f_1199.json"
         }
       },
       "professor": {
@@ -16936,7 +16963,8 @@
           "1508": "parts/equip/wpn_knight_m_mace.json",
           "13030": "parts/equip/wpn_knight_m_dagger.json",
           "13420": "parts/equip/wpn_knight_m_sword.json",
-          "13435": "parts/equip/wpn_knight_m_sword.json"
+          "13435": "parts/equip/wpn_knight_m_sword.json",
+          "1199": "parts/equip/wpn_knight_m_1199.json"
         },
         "f": {
           "1101": "parts/equip/wpn_knight_f_sword.json",
@@ -16986,7 +17014,8 @@
           "1508": "parts/equip/wpn_knight_f_mace.json",
           "13030": "parts/equip/wpn_knight_f_dagger.json",
           "13420": "parts/equip/wpn_knight_f_sword.json",
-          "13435": "parts/equip/wpn_knight_f_sword.json"
+          "13435": "parts/equip/wpn_knight_f_sword.json",
+          "1199": "parts/equip/wpn_knight_f_1199.json"
         }
       },
       "lord_knight_peco": {
@@ -17038,7 +17067,8 @@
           "1508": "parts/equip/wpn_knight_peco_m_mace.json",
           "13030": "parts/equip/wpn_knight_peco_m_dagger.json",
           "13420": "parts/equip/wpn_knight_peco_m_sword.json",
-          "13435": "parts/equip/wpn_knight_peco_m_sword.json"
+          "13435": "parts/equip/wpn_knight_peco_m_sword.json",
+          "1199": "parts/equip/wpn_knight_peco_m_1199.json"
         },
         "f": {
           "1101": "parts/equip/wpn_knight_peco_f_sword.json",
@@ -17088,7 +17118,8 @@
           "1508": "parts/equip/wpn_knight_peco_f_mace.json",
           "13030": "parts/equip/wpn_knight_peco_f_dagger.json",
           "13420": "parts/equip/wpn_knight_peco_f_sword.json",
-          "13435": "parts/equip/wpn_knight_peco_f_sword.json"
+          "13435": "parts/equip/wpn_knight_peco_f_sword.json",
+          "1199": "parts/equip/wpn_knight_peco_f_1199.json"
         }
       },
       "paladin_peco": {
@@ -17140,7 +17171,8 @@
           "1508": "parts/equip/wpn_crusader_peco_m_mace.json",
           "13030": "parts/equip/wpn_crusader_peco_m_dagger.json",
           "13420": "parts/equip/wpn_crusader_peco_m_sword.json",
-          "13435": "parts/equip/wpn_crusader_peco_m_sword.json"
+          "13435": "parts/equip/wpn_crusader_peco_m_sword.json",
+          "1199": "parts/equip/wpn_crusader_peco_m_1199.json"
         },
         "f": {
           "1101": "parts/equip/wpn_crusader_peco_f_sword.json",
@@ -17190,7 +17222,8 @@
           "1508": "parts/equip/wpn_crusader_peco_f_mace.json",
           "13030": "parts/equip/wpn_crusader_peco_f_dagger.json",
           "13420": "parts/equip/wpn_crusader_peco_f_sword.json",
-          "13435": "parts/equip/wpn_crusader_peco_f_sword.json"
+          "13435": "parts/equip/wpn_crusader_peco_f_sword.json",
+          "1199": "parts/equip/wpn_crusader_peco_f_1199.json"
         }
       },
       "high_wizard": {

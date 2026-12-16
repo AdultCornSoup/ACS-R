@@ -17,11 +17,25 @@
 //                      max HP +20%; 2 full-HP revives per run.
 // Pet effects are left out inside the trial and in PvP (erdiPetAllowed,
 // erdiGuard).
+//
+// 地獄試煉 (hell trial): unlocked once the character has cleared the pet trial
+// above (the BRO title). Same stage and length, but every skill comes in its
+// second-half (harder, faster) form from the first second, and a single touch
+// by 二弟 or any of his attacks fails the run at once, with a taunt. A clear
+// lends the character 「二弟的閻魔刀」 (standalone-enma.js) the first time.
+//
+// On the plaza he has a back view too: when the camera is turned round to
+// look at him from behind, the lying sprite fades to the back art.
 
 export const ERDI_NPC = Object.freeze({ id: "erdi", sheet: "npc_erdi", x: 280, y: 45, dir: 0 });
 export const ERDI_STAGE = "erdi_trial";
 export const ERDI_EGG = 9150;
-export const ERDI_TRIAL = Object.freeze({ seconds: 30, maxHits: 10, hitShare: .1, invulnerable: .6, exitDelay: 2600 });
+export const ERDI_TRIAL = Object.freeze({ seconds: 30, maxHits: 6, hitShare: .1, invulnerable: .6, exitDelay: 2600 });
+// Hell trial: one touch and you are out; body contact counts within touch px.
+export const ERDI_HELL = Object.freeze({ seconds: 30, maxHits: 1, touch: 18 });
+// The plaza sheet's back-view action and the camera turn (degrees off the
+// default view) past which it shows; hysteresis keeps it from flickering.
+export const ERDI_BACK = Object.freeze({ action: "back", show: 100, hide: 80, fade: .22 });
 export const ERDI_GUARD = Object.freeze({
   base: { charges: 2, window: 120 }, // below Leal: twice per rolling 2 minutes
   max: { charges: 1, window: 60 },   // Leal: once per 60 seconds
@@ -32,6 +46,17 @@ const STATS = ["str", "agi", "vit", "int", "dex", "luk"];
 let translate = (es, en, zh) => zh;
 const t = (...args) => translate(...args);
 export const erdiName = () => t("Conejo Erdi", "Bunny Erdi", "兔二弟", "Coelho Erdi", "ウサギ二弟");
+export const erdiHellName = () => t("Prueba infernal", "Hell trial", "地獄試煉", "Prova infernal", "地獄の試練");
+export const erdiHellLine = () => t("¡Eres un BRO de verdad! Parece que necesitas más POWER, te presto esta arma divina.",
+  "A true BRO! Looks like you need more POWER, so I'll lend you this divine weapon.",
+  "不愧是BRO看來你需要更多的POWER就把這把神器借你用用吧",
+  "Um BRO de verdade! Parece que você precisa de mais POWER, te empresto esta arma divina.",
+  "さすがBRO！もっとPOWERが要るようだな、この神器を貸してやろう。");
+export const erdiHellTaunt = () => t("¡Pfff! ¿Ni un pelo de conejo puedes esquivar y quieres el arma divina? Vuelve a entrenar cien años, bro novato~",
+  "Pfft! Can't even dodge one bunny hair and you want the divine weapon? Go train for another hundred years, rookie bro~",
+  "噗哈哈！連朕的一根兔毛都躲不掉，還想拿神器？回去再練一百年吧，菜BRO～",
+  "Pfff! Nem um pelo de coelho você desvia e quer a arma divina? Vai treinar mais cem anos, bro novato~",
+  "ぷはは！ウサギの毛一本もかわせないのに神器が欲しいだと？あと百年修行してこい、新米BRO～");
 export const erdiTitle = () => t("Bro aprobado por Erdi", "Erdi-approved BRO", "二弟認可的BRO", "BRO aprovado por Erdi", "二弟公認のBRO");
 
 // ---- pet -----------------------------------------------------------------
@@ -157,7 +182,7 @@ export function erdiTrialHit(state, hitShare = ERDI_TRIAL.hitShare) {
   if (state.done || state.time < state.safeUntil) return null;
   state.hits += 1;
   state.safeUntil = state.time + ERDI_TRIAL.invulnerable;
-  if (state.hits >= ERDI_TRIAL.maxHits) state.done = "fail";
+  if (state.hits >= (state.maxHits ?? ERDI_TRIAL.maxHits)) state.done = "fail";
   return { hits: state.hits, share: hitShare, fail: state.done === "fail" };
 }
 
@@ -188,6 +213,30 @@ export function grantErdiClear(character, pets, now = Date.now()) {
 }
 
 export const hasErdiTitle = character => !!character?.erdiBro;
+// The hell trial opens after the pet trial has been cleared once.
+export const erdiHellUnlocked = character => hasErdiTitle(character);
+
+// Rewards for a hell clear: the clear is logged every time; the weapon (built
+// by makeWeapon(character)) is lent once per character.
+export function grantErdiHell(character, makeWeapon, now = Date.now()) {
+  const prev = character.erdiHell && typeof character.erdiHell === "object" ? character.erdiHell : null;
+  character.erdiHell = { at: prev?.at ?? now, last: now, clears: (prev?.clears ?? 0) + 1 };
+  if (character.erdiEnma) return { weapon: false, item: null };
+  const item = makeWeapon?.(character) ?? null;
+  if (!item) return { weapon: false, item: null };
+  character.inventory = Array.isArray(character.inventory) ? character.inventory : [];
+  character.inventory.push(item);
+  character.erdiEnma = now;
+  return { weapon: true, item };
+}
+
+// True when a camera turned yaw radians off the default view should show his
+// back; wasBack is the current state (for the hysteresis).
+export function erdiBackVisible(yaw, wasBack = false) {
+  if (!Number.isFinite(yaw)) return false;
+  const turn = Math.abs(((yaw % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) * 180 / Math.PI;
+  return wasBack ? turn > ERDI_BACK.hide : turn > ERDI_BACK.show;
+}
 
 let session = null; // { charId, getCharacter, saveCharacter, pets, endBattle, showDialog }
 
@@ -199,8 +248,7 @@ function hud() {
     el.style.cssText = "position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:40;pointer-events:none;" +
       "display:flex;gap:14px;align-items:center;padding:6px 16px;border-radius:12px;background:rgba(40,12,40,.78);" +
       "border:2px solid #ff9ccf;color:#fff;font:700 18px/1.2 sans-serif;text-shadow:0 1px 2px #000";
-    el.innerHTML = '<span>' + t("Prueba de Erdi", "Erdi's trial", "二弟的試煉", "Prova do Erdi", "二弟の試練") +
-      '</span><span data-erdi-time></span><span data-erdi-hits></span>';
+    el.innerHTML = '<span data-erdi-title></span><span data-erdi-time></span><span data-erdi-hits></span>';
     document.body.append(el);
   }
   return el;
@@ -209,11 +257,19 @@ const removeHud = () => { if (typeof document !== "undefined") document.getEleme
 
 function drawHud(state) {
   const el = hud();
-  const left = Math.max(0, ERDI_TRIAL.seconds - state.time);
+  const max = state.maxHits ?? ERDI_TRIAL.maxHits;
+  el.dataset.mode = state.hell ? "hell" : "pet";
+  el.style.borderColor = state.hell ? "#ff4d4d" : "#ff9ccf";
+  el.style.background = state.hell ? "rgba(60,6,10,.85)" : "rgba(40,12,40,.78)";
+  el.querySelector("[data-erdi-title]").textContent = state.hell ? "🔥 " + erdiHellName()
+    : t("Prueba de Erdi", "Erdi's trial", "二弟的試煉", "Prova do Erdi", "二弟の試練");
+  const left = Math.max(0, (state.seconds ?? ERDI_TRIAL.seconds) - state.time);
   el.querySelector("[data-erdi-time]").textContent = "⏱ " + left.toFixed(1) + "s";
   const hits = el.querySelector("[data-erdi-hits]");
-  hits.textContent = t("Golpes", "Hits", "被擊中", "Golpes", "被弾") + " " + state.hits + "/" + ERDI_TRIAL.maxHits;
-  hits.style.color = state.hits >= 7 ? "#ff6b6b" : "#fff";
+  hits.textContent = state.hell
+    ? (state.hits ? t("¡Tocado!", "Touched!", "被碰到了！", "Tocado!", "被弾！") : t("Un toque y fuera", "One touch and you're out", "碰到一次即失敗", "Um toque e fora", "一度でも触れたら失敗"))
+    : t("Golpes", "Hits", "被擊中", "Golpes", "被弾") + " " + state.hits + "/" + max;
+  hits.style.color = state.hell || state.hits >= max - 2 ? "#ff6b6b" : "#fff";
 }
 
 const rnd = () => Math.random();
@@ -274,7 +330,7 @@ function projectile(game, kit, x, y, angle, speed, range) {
 // Casts one skill; returns its length in seconds (the next starts after it).
 function cast(game, kit, index) {
   const state = game.erdi, boss = state.boss, p = game.player;
-  const hard = state.time >= 15; // second half: more and faster
+  const hard = state.hell || state.time >= 15; // second half (and hell): more and faster
   // He does not walk: like Baphomet he blinks back next to a player who ran off.
   if (Math.hypot(p.x - boss.x, p.y - boss.y) > 300) {
     const a = rnd() * Math.PI * 2;
@@ -340,10 +396,15 @@ function start(game, kit) {
   boss.hpFloor = boss.maxHp;          // hits land but never lower his HP
   boss.guard = 1; boss.guardUntil = Infinity; // and only ever show 1
   boss.tierFury = true;
-  const state = { game, boss, time: 0, hits: 0, safeUntil: 0, next: 1.2, skill: 0, done: null, charId: session?.charId ?? null };
+  const hell = !!session?.hell;
+  const state = { game, boss, time: 0, hits: 0, safeUntil: 0, next: hell ? 1 : 1.2, skill: 0, done: null, charId: session?.charId ?? null,
+    hell, maxHits: hell ? ERDI_HELL.maxHits : ERDI_TRIAL.maxHits, seconds: hell ? ERDI_HELL.seconds : ERDI_TRIAL.seconds };
   game.erdi = state;
-  game.events.onAnnounce?.(erdiName() + "：" + t("¡Siempre hay alguien que quiere hacerme daño!", "There's always someone out to get me!",
-    "總有刁民想害朕!", "Sempre tem alguém querendo me fazer mal!", "朕を害そうとする者が絶えぬ！"));
+  game.events.onAnnounce?.(erdiName() + "：" + (hell
+    ? t("¡Prueba infernal! Si te toco una sola vez, se acabó.", "Hell trial! If I touch you even once, you're done.",
+      "地獄試煉！被朕碰到一下就出局！", "Prova infernal! Se eu te tocar uma vez, acabou.", "地獄の試練！一度でも触れたら終わりだ！")
+    : t("¡Siempre hay alguien que quiere hacerme daño!", "There's always someone out to get me!",
+      "總有刁民想害朕!", "Sempre tem alguém querendo me fazer mal!", "朕を害そうとする者が絶えぬ！")));
   drawHud(state);
   state.watch = setInterval(() => {
     if (game.state === "over" || game.erdi !== state || state.left) { clearInterval(state.watch); removeHud(); }
@@ -361,9 +422,15 @@ export function erdiTick(game, dt, kit = {}) {
   if (game.hp < 1) game.hp = 1;
   if (state.done) { if (state.done === "clear" && boss) boss.speed = 0; return; }
   state.time += dt;
-  if (state.time >= ERDI_TRIAL.seconds) return clear(game, kit);
+  if (state.time >= (state.seconds ?? ERDI_TRIAL.seconds)) return clear(game, kit);
+  // Hell: touching 二弟 himself counts too.
+  const p = game.player;
+  if (state.hell && boss && p && Math.hypot(p.x - boss.x, p.y - boss.y) < (ERDI_MONSTER.radius + ERDI_HELL.touch)) {
+    hitPlayer(game, kit);
+    if (state.done) return;
+  }
   if (state.time >= state.next) {
-    state.next = state.time + cast(game, kit, state.skill++) * (state.time >= 15 ? .85 : 1);
+    state.next = state.time + cast(game, kit, state.skill++) * (state.hell || state.time >= 15 ? .85 : 1);
   }
   drawHud(state);
 }
@@ -387,6 +454,18 @@ function fail(game, kit) {
   const state = game.erdi;
   state.done = "fail";
   drawHud(state);
+  if (state.hell) {
+    const taunt = erdiHellTaunt();
+    state.boss?.setState?.("attack");
+    game.events.onAnnounce?.(erdiName() + "：" + taunt);
+    leave(game, s => s?.showDialog?.(erdiName(),
+      '<div class="erdi-result erdi-fail erdi-hell" data-erdi-result="hell-fail"><p><b>' + taunt + "</b></p><p>" +
+      t("Prueba infernal fallida: te tocó una vez. Vuelve cuando quieras.", "Hell trial failed: he touched you once. Come back any time.",
+        "地獄試煉失敗：被二弟碰到了一次，被送回了城鎮。隨時可以再來挑戰！", "Prova infernal falhou: ele te tocou uma vez. Volte quando quiser.",
+        "地獄の試練失敗：一度触れられた。いつでも再挑戦できる。") + "</p></div>",
+      [{ label: t("Vale", "OK", "確定", "OK", "OK"), primary: true }]));
+    return;
+  }
   const text = t("¡¡Descalificado como bro de Erdi!!", "Disqualified as Erdi's BRO!!", "二弟認證的BRO失格!!",
     "Desclassificado como BRO do Erdi!!", "二弟認定のBRO失格！！");
   game.events.onAnnounce?.(text);
@@ -410,6 +489,7 @@ function clear(game, kit) {
     game.camFocus = { x: (boss.x + p.x) / 2, y: (boss.y + p.y) / 2 + 40 };
   }
   drawHud(state);
+  if (state.hell) return clearHell(game, state);
   game.events.onAnnounce?.(erdiName() + "：" + t("¡Vale, vale! Eres un BRO de verdad.", "Fine, fine! You're a qualified BRO.",
     "好啦好啦！你是個合格的BRO！", "Tá bom! Você é um BRO de verdade.", "参った！君は合格のBROだ！"));
   let reward = null;
@@ -434,13 +514,66 @@ function clear(game, kit) {
     "</div>", [{ label: t("Vale", "OK", "確定", "OK", "OK"), primary: true }]));
 }
 
+function clearHell(game, state) {
+  let reward = null;
+  const s = session;
+  if (s) {
+    const character = s.getCharacter();
+    if (character) {
+      reward = grantErdiHell(character, s.makeEnma);
+      s.saveCharacter(character);
+    }
+  }
+  const line = reward?.weapon ? erdiHellLine()
+    : t("¡Eres un BRO de verdad! El arma divina ya está en tus manos, úsala bien.", "A true BRO! The divine weapon is already yours, use it well.",
+      "不愧是BRO！神器已經在你手上了，好好用它吧！", "Um BRO de verdade! A arma divina já é sua, use bem.", "さすがBRO！神器はもう君の手にある、上手く使え！");
+  game.events.onAnnounce?.(erdiName() + "：" + line);
+  const weapon = s?.enmaName?.() ?? t("Enma de Erdi", "Erdi's Enma", "二弟的閻魔刀", "Enma do Erdi", "二弟の閻魔刀");
+  leave(game, after => after?.showDialog?.(erdiName(), '<div class="erdi-result erdi-clear erdi-hell" data-erdi-result="hell-clear"><p><b>' +
+    line + "</b></p>" + (reward?.weapon
+      ? "<p>" + t("Recibes", "You receive", "獲得", "Você recebe", "獲得") + "：<b>「" + weapon + "」</b>" +
+        t(" (en tu inventario).", " (in your inventory).", "（已放進背包）", " (no inventário).", "（インベントリへ）") + "</p>"
+      : "") + "</div>", [{ label: t("Vale", "OK", "確定", "OK", "OK"), primary: true }]));
+}
+
+// The plaza NPC's back view: a second sprite on the "back" action of the same
+// sheet, cross-faded in while the camera looks at him from behind.
+function watchBack(npc, cameraYaw, win = globalThis) {
+  const view = npc?.view;
+  const sprite = view?.children?.find?.(child => child?.sheet && typeof child.play === "function");
+  if (!view || !sprite || typeof cameraYaw !== "function" || typeof win.requestAnimationFrame !== "function") return null;
+  let back;
+  try {
+    if (!sprite.sheet.action?.(ERDI_BACK.action)) return null;
+    back = new sprite.constructor(sprite.sheet, ERDI_BACK.action);
+  } catch { return null; }
+  back.dir = sprite.dir;
+  back.alpha = 0;
+  view.addChild(back);
+  let showing = false, last = 0, stopped = false;
+  const step = now => {
+    if (stopped || view.destroyed || !view.parent) return;
+    const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
+    last = now;
+    let yaw = 0;
+    try { yaw = Number(cameraYaw()) || 0; } catch {}
+    showing = erdiBackVisible(yaw, showing);
+    const k = ERDI_BACK.fade > 0 ? dt / ERDI_BACK.fade : 1;
+    back.alpha = Math.max(0, Math.min(1, back.alpha + (showing ? k : -k)));
+    sprite.alpha = 1 - back.alpha;
+    win.requestAnimationFrame(step);
+  };
+  win.requestAnimationFrame(step);
+  return { back, stop() { stopped = true; }, get showing() { return showing; } };
+}
+
 // ---- plaza ---------------------------------------------------------------
 
 // translate(es, en, zh-TW, pt-BR, ja) is the game's S() helper.
 // launch() leaves the plaza and starts the ERDI_STAGE battle; endBattle()
 // closes the battle and returns to the plaza; pets read/write the pet store.
 export function mountErdi({ lobby, showDialog, getCharacter, saveCharacter, translate: tr, launch, endBattle,
-  pets, pendingRun, dropRun, position = ERDI_NPC }) {
+  pets, pendingRun, dropRun, makeEnma, enmaName, cameraYaw, position = ERDI_NPC }) {
   if (tr) translate = tr;
   trialLaunching = false;
   removeHud();
@@ -454,10 +587,11 @@ export function mountErdi({ lobby, showDialog, getCharacter, saveCharacter, tran
     lobby.talkTo = null;
     lobby.closeMenu?.();
   };
-  function begin() {
+  function begin(hell = false) {
     const character = getCharacter();
     if (destroyed || !character || !launch) return;
-    session = { charId: character.id, getCharacter, saveCharacter, pets, endBattle, showDialog };
+    if (hell && !erdiHellUnlocked(character)) return;
+    session = { charId: character.id, getCharacter, saveCharacter, pets, endBattle, showDialog, hell: !!hell, makeEnma, enmaName };
     trialLaunching = true;
     Promise.resolve(launch()).catch(error => { trialLaunching = false; console.error("[erdi]", error); });
   }
@@ -477,13 +611,51 @@ export function mountErdi({ lobby, showDialog, getCharacter, saveCharacter, tran
         "Solo trial: last {s} s. {n} skill hits and you're out.",
         "單人試煉：撐過 {s} 秒；被技能擊中 {n} 次即失敗。", "Prova solo: aguente {s} s. {n} golpes e você está fora.",
         "ソロ試練：{s}秒耐える。{n}回被弾で失敗。").replace("{s}", String(ERDI_TRIAL.seconds)).replace("{n}", String(ERDI_TRIAL.maxHits)) + "</p>" +
-      title + "</div>", [
+      title + hellNote(character) + "</div>", [
       { label: t("Cancelar", "Cancel", "取消", "Cancelar", "キャンセル") },
-      { label: t("Aceptar", "OK", "確定", "OK", "OK"), primary: true, run: begin },
+      { label: (erdiHellUnlocked(character) ? "🔥 " : "🔒 ") + erdiHellName(), run: () => hellAsk() },
+      { label: t("Aceptar", "OK", "確定", "OK", "OK"), primary: true, run: () => begin(false) },
+    ]);
+  }
+  function hellNote(character) {
+    return '<p class="erdi-hell-note" data-erdi-hell="' + (erdiHellUnlocked(character) ? "open" : "locked") + '">' + (erdiHellUnlocked(character)
+      ? t("🔥 Prueba infernal: un solo toque de Erdi o de sus ataques y fuera. Supérala para que te preste un arma divina.",
+        "🔥 Hell trial: one touch from Erdi or his attacks and you're out. Clear it and he lends you a divine weapon.",
+        "🔥 地獄試煉：被二弟或他的攻擊碰到一次就失敗；通過的話二弟會借你一把神器。",
+        "🔥 Prova infernal: um toque do Erdi ou dos ataques dele e você está fora. Supere-a e ele te empresta uma arma divina.",
+        "🔥 地獄の試練：二弟や攻撃に一度でも触れたら失敗。突破すると神器を貸してくれる。")
+      : t("🔒 Prueba infernal: supera primero la prueba de Erdi.", "🔒 Hell trial: clear Erdi's trial first.",
+        "🔒 地獄試煉：需先通過二弟的試煉才能挑戰。", "🔒 Prova infernal: supere primeiro a prova do Erdi.", "🔒 地獄の試練：先に二弟の試練を突破しよう。")) + "</p>";
+  }
+  function hellAsk() {
+    if (destroyed) return;
+    const character = getCharacter();
+    if (!erdiHellUnlocked(character)) {
+      showDialog(name, '<div class="erdi-talk erdi-hell-locked" data-erdi-hell="locked"><p><b>' +
+        t("¿La prueba infernal? Primero demuestra que eres un BRO: supera mi prueba normal.",
+          "The hell trial? Prove you're a BRO first: clear my normal trial.",
+          "地獄試煉？先通過朕的普通試煉、證明你是個BRO再說！",
+          "A prova infernal? Primeiro prove que é um BRO: supere minha prova normal.",
+          "地獄の試練？まずは普通の試練を突破してBROだと証明しろ！") + "</b></p></div>", [
+        { label: t("Volver", "Back", "返回", "Voltar", "戻る"), run: open },
+      ]);
+      return;
+    }
+    showDialog(name, '<div class="erdi-talk erdi-hell-ask" data-erdi-hell="ask"><p><b>' +
+      t("¿Te atreves? Esta vez, si te toco una sola vez, se acabó.", "You dare? This time, if I touch you even once, it's over.",
+        "敢來？這次只要被朕碰到一下就出局！", "Você ousa? Desta vez, se eu te tocar uma vez, acabou.", "挑むか？今回は一度でも触れたら終わりだ！") + "</b></p><p>" +
+      t("Aguanta {s} s sin que te toque nada. Todas sus habilidades salen en su forma más dura desde el principio.",
+        "Last {s} s without being touched. Every skill comes in its hardest form from the start.",
+        "撐過 {s} 秒且完全不被碰到；所有技能一開始就是最強形態。",
+        "Aguente {s} s sem ser tocado. Todas as habilidades vêm na forma mais difícil desde o início.",
+        "{s}秒間一度も触れられずに耐えろ。全スキルが最初から最強形態。").replace("{s}", String(ERDI_HELL.seconds)) + "</p></div>", [
+      { label: t("Cancelar", "Cancel", "取消", "Cancelar", "キャンセル") },
+      { label: "🔥 " + t("Desafiar", "Challenge", "挑戰", "Desafiar", "挑戦"), primary: true, run: () => begin(true) },
     ]);
   }
   lobby.addNpc(position.id, position.sheet, name, t("Hablar con Erdi", "Talk to Erdi", "跟兔二弟說話", "Falar com Erdi", "二弟と話す"),
     position.x, position.y, position.dir, open);
   const npc = lobby.npcs?.find(value => value.id === position.id) ?? null;
-  return { npc, open, begin, destroy() { destroyed = true; } };
+  const backView = watchBack(npc, cameraYaw);
+  return { npc, open, begin, hellAsk, backView, destroy() { destroyed = true; backView?.stop(); } };
 }

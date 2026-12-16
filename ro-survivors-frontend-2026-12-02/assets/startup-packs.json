@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "manifestHash": "c3bef2af333a1b3e7532d109b2bc4c8515f6304f587f85a5aedbe6ab31741e15",
+  "manifestHash": "82176acda7683438ea7fe6eee975c55e9b55b860823bc819a0888a2f39d8a9d1",
   "silentMaps": [
     "prt_fild08",
     "prontera",
@@ -489,8 +489,8 @@
         ]
       },
       {
-        "file": "packs/entry-faces-b435261bac675f83.bin",
-        "sha256": "b435261bac675f838e93c618044d75fbe8ac074acccd24e0eed5db597161551f",
+        "file": "packs/entry-faces-5d8177326ecd46a4.bin",
+        "sha256": "5d8177326ecd46a40480af5c321c3eea2e82a356d22d7ab2ed72db40aababeac",
         "keys": [
           "munak",
           "munak_acc",
@@ -643,8 +643,8 @@
       ]
     },
     "items": {
-      "file": "packs/entry-items-5b31ffa007ad5ff9.bin",
-      "sha256": "5b31ffa007ad5ff9f06b2d5f95846321dc8410d4c2c1d35c4fb4d8dee53d6b6a",
+      "file": "packs/entry-items-67cee6ed13e5e701.bin",
+      "sha256": "67cee6ed13e5e701df5947e7325d05c8b9da760e27bc367dd2d02a3b25c522c9",
       "keys": [
         "items/501.png",
         "items/502.png",
@@ -693,6 +693,7 @@
         "items/1163.png",
         "items/1166.png",
         "items/1189.png",
+        "items/1199.png",
         "items/1201.png",
         "items/1202.png",
         "items/1207.png",
@@ -1398,15 +1399,15 @@
           ]
         },
         "crusader": {
-          "file": "packs/entry-pose-4db975b39a9dbcd2.bin",
-          "sha256": "4db975b39a9dbcd281901d86e14006f38f94aac68e1676dc810c4a94907183d8",
+          "file": "packs/entry-pose-a153d7792cf3691c.bin",
+          "sha256": "a153d7792cf3691c43bc57ccbc2d435c722af78386181c03d51770d056ff2f83",
           "keys": [
             "parts"
           ]
         },
         "crusader_peco": {
-          "file": "packs/entry-pose-77241102a4a4f5d9.bin",
-          "sha256": "77241102a4a4f5d93528a4efb311f7a024c467ab64e6f94bce0c6b6bf3be1d80",
+          "file": "packs/entry-pose-0ed2422cc3805e6c.bin",
+          "sha256": "0ed2422cc3805e6c5d31334ab9dd5a80f5f0701ebc4ca48ae9d521ac555f95d7",
           "keys": [
             "parts"
           ]
@@ -1447,15 +1448,15 @@
           ]
         },
         "knight": {
-          "file": "packs/entry-pose-ed85e51303605fd5.bin",
-          "sha256": "ed85e51303605fd5841fb50fe74764aa4156bb813e70f60ffab50c517f1ff9fa",
+          "file": "packs/entry-pose-b4e8408708991a68.bin",
+          "sha256": "b4e8408708991a688184cc50b06bff669daa26e8c865c259e00374618063a429",
           "keys": [
             "parts"
           ]
         },
         "knight_peco": {
-          "file": "packs/entry-pose-6da367569a31bb4b.bin",
-          "sha256": "6da367569a31bb4bc0ce4071b62df92c9da66b469b26b5f1009c5c2d307972ea",
+          "file": "packs/entry-pose-ce126abc3c703c1c.bin",
+          "sha256": "ce126abc3c703c1c90e9c011a3ee5b33cbae93918c7ed82b2cda4e0122ba2edd",
           "keys": [
             "parts"
           ]
@@ -1503,8 +1504,8 @@
           ]
         },
         "paladin": {
-          "file": "packs/entry-pose-53046f980d6984f0.bin",
-          "sha256": "53046f980d6984f053ca4f0463e669431ac0af77f06887c1a741e037046994c7",
+          "file": "packs/entry-pose-c8af7fef862f98a2.bin",
+          "sha256": "c8af7fef862f98a2751ac77681359a4ef2304cd8630e780200aa36e591f03a5e",
           "keys": [
             "parts"
           ]
@@ -1573,8 +1574,8 @@
           ]
         },
         "swordsman": {
-          "file": "packs/entry-pose-a296f4c0f0b651da.bin",
-          "sha256": "a296f4c0f0b651da52542403e6630017eb6adf91f5b946913536fcd525aa79de",
+          "file": "packs/entry-pose-bb57b772565306f6.bin",
+          "sha256": "bb57b772565306f6f91900c0b7bebeda1a417412f8e186d995ea7d08d7f22d03",
           "keys": [
             "parts"
           ]
@@ -1653,12 +1654,12 @@
         "sha256": "80c3e8266ff433dcbb0ea9440764c59672acc1a58d8e89a1614def4dfa61aac6"
       },
       {
-        "file": "packs/startup-3b9305d4d8366911.bin",
-        "sha256": "3b9305d4d8366911b64bb20b43ffc7b1436af4097d3fca4a7215935e3156515a"
+        "file": "packs/startup-cdd124b096764d32.bin",
+        "sha256": "cdd124b096764d32b367d3fb767b66a76dfcfac632b2da350c8361e90336ec14"
       },
       {
-        "file": "packs/startup-0ad9f28903b5ca70.bin",
-        "sha256": "0ad9f28903b5ca70af7908d2faf0b95ccc7be4db67f6256c2a4fa4fa197cb60e"
+        "file": "packs/startup-af119bd281a51416.bin",
+        "sha256": "af119bd281a51416c614edb808238be17e0a295a63e0cc426f0b9443f784ad66"
       }
     ]
   },

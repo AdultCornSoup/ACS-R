@@ -4,6 +4,8 @@
 Usage: python3 scripts/build-erdi-sprites.py path/to/erdi_source_folder
 
 Sources (1254x1254 RGBA): erdi_lying.png (plaza NPC and the fallen boss),
+erdi_lying_back.png (the plaza NPC seen from behind: the "back" action, shown
+when the camera is turned round),
 erdi_battle_1..3.png (boss stance), erdi_pet_{front,back,left,right}.png
 (2 rows x 4 columns of walk frames) and erdi_egg.png (pet egg).
 
@@ -67,11 +69,16 @@ def main(src):
     battle = [clean(Image.open(src / f"erdi_battle_{i}.png")) for i in (1, 2, 3)]
 
     # Plaza NPC: the lying pose, feet (bottom centre) on the spot.
-    npc = fit(lying, NPC_WIDTH / lying.crop(lying.getbbox()).width)
-    # Every action is the same frame: the trial boss is reskinned to it when he falls.
+    npc_scale = NPC_WIDTH / lying.crop(lying.getbbox()).width
+    npc = fit(lying, npc_scale)
+    # The back view, drawn at the same size on the same canvas: same scale and
+    # anchor, so it sits on the same spot of the flower bed.
+    back = fit(clean(Image.open(src / "erdi_lying_back.png")), npc_scale)
+    # Every engine action is the front frame: the trial boss is reskinned to it
+    # when he falls. Only the plaza uses "back" (standalone-erdi.js).
     lie = same([0], 1000)
-    pack([(npc, npc.width / 2, npc.height - 4)], "npc_erdi",
-         {"idle": lie, "walk": lie, "attack": lie, "hurt": lie, "die": lie})
+    pack([(npc, npc.width / 2, npc.height - 4), (back, back.width / 2, back.height - 4)], "npc_erdi",
+         {"idle": lie, "walk": lie, "attack": lie, "hurt": lie, "die": lie, "back": same([1], 1000)})
 
     # Trial boss: three stance frames; "die" is the lying pose at the same scale.
     scale = BOSS_HEIGHT / max(b.crop(b.getbbox()).height for b in battle)

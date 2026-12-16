@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   ERDI_NPC, ERDI_STAGE, ERDI_EGG, ERDI_TRIAL, ERDI_GUARD, ERDI_PET, ERDI_BONUSES, ERDI_SCRIPT, ERDI_MONSTER, ERDI_SKILLS,
-  applyErdiPet, erdiPetText, erdiPetAllowed, erdiGuard, erdiBlocksHurt, erdiTrialHit, erdiHitHp, grantErdiClear,
-  hasErdiTitle, mountErdi, erdiTick,
+  ERDI_HELL, ERDI_BACK, applyErdiPet, erdiPetText, erdiPetAllowed, erdiGuard, erdiBlocksHurt, erdiTrialHit, erdiHitHp, grantErdiClear,
+  hasErdiTitle, mountErdi, erdiTick, erdiHellUnlocked, grantErdiHell, erdiBackVisible, erdiHellTaunt,
 } from "../ro-survivors-frontend-2026-12-02/standalone-erdi.js";
 
 const front = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
@@ -100,6 +100,13 @@ test("no guard in the trial, in PvP or without the pet", () => {
   assert.equal(erdiGuard(guardGame(0), 99), 99);
 });
 
+test("the pet trial now fails at 6 hits (was 10)", () => {
+  assert.equal(ERDI_TRIAL.maxHits, 6);
+  const state = { time: 0, hits: 0, safeUntil: 0, done: null };
+  for (let i = 1; i <= 5; i++) { assert.equal(erdiTrialHit(state).fail, false); state.time += 1; }
+  assert.equal(erdiTrialHit(state).fail, true, "the 6th hit fails");
+});
+
 test("trial: every engine hit is ignored; the fail is counted in hits", () => {
   assert.equal(erdiBlocksHurt({ stageId: ERDI_STAGE }), true);
   assert.equal(erdiBlocksHurt({ stageId: "prontera" }), false);
@@ -146,7 +153,7 @@ test("rewards: title every clear, egg and pet only on a character's first clear"
   assert.equal(pets.pets.erdi.intimacy, 900);
 });
 
-test("the plaza dialog offers 確定 / 取消; 取消 closes, 確定 launches the trial", () => {
+test("the plaza dialog offers 取消 / 地獄試煉 / 確定; 取消 closes, 確定 launches the trial", () => {
   const npcs = [];
   const dialogs = [];
   let launched = 0;
@@ -162,9 +169,11 @@ test("the plaza dialog offers 確定 / 取消; 取消 closes, 確定 launches th
   npcs[0].onTalk();
   const d = dialogs[0];
   assert.match(d.html, /總有刁民想害朕! 如果你能通過我的考驗二弟我就承認你是個BRO!/);
-  assert.deepEqual(d.buttons.map(b => b.label), ["取消", "確定"]);
+  assert.deepEqual(d.buttons.map(b => b.label), ["取消", "🔒 地獄試煉", "確定"]);
+  assert.match(d.html, /被技能擊中 6 次即失敗/);
+  assert.match(d.html, /data-erdi-hell="locked"/);
   assert.equal(d.buttons[0].run, undefined);
-  d.buttons[1].run();
+  d.buttons[2].run();
   assert.equal(launched, 1);
   assert.equal(erdiPetAllowed({}, "erdi"), false, "pet effects are off while the trial runs");
   character.erdiBro = { at: 1, last: 1, clears: 1 };
@@ -173,6 +182,148 @@ test("the plaza dialog offers 確定 / 取消; 取消 closes, 確定 launches th
   // Back on the plaza the pet works again.
   mountErdi({ lobby: { npcs: [], addNpc() {} }, showDialog() {}, getCharacter: () => character, saveCharacter() {} });
   assert.equal(erdiPetAllowed({}, "erdi"), true);
+});
+
+test("hell trial: locked until the pet trial is cleared, then launches in hell mode", () => {
+  const npcs = [], dialogs = [];
+  let launched = 0;
+  const lobby = { npcs, addNpc: (id, sheet, name, action, x, y, dir, onTalk) => npcs.push({ id, sheet, name, action, x, y, dir, onTalk }) };
+  const character = { id: "c2" };
+  const handle = mountErdi({ lobby, showDialog: (title, html, buttons) => dialogs.push({ title, html, buttons }),
+    getCharacter: () => character, saveCharacter() {}, launch: () => { launched++; } });
+  assert.equal(erdiHellUnlocked(character), false);
+  handle.open();
+  dialogs.at(-1).buttons[1].run();                      // 🔒 地獄試煉
+  assert.match(dialogs.at(-1).html, /data-erdi-hell="locked"/);
+  assert.match(dialogs.at(-1).html, /先通過朕的普通試煉/);
+  assert.deepEqual(dialogs.at(-1).buttons.map(b => b.label), ["返回"]);
+  handle.begin(true);
+  assert.equal(launched, 0, "begin(true) refuses while locked");
+  character.erdiBro = { at: 1, last: 1, clears: 1 };
+  assert.equal(erdiHellUnlocked(character), true);
+  handle.open();
+  assert.equal(dialogs.at(-1).buttons[1].label, "🔥 地獄試煉");
+  assert.match(dialogs.at(-1).html, /data-erdi-hell="open"/);
+  dialogs.at(-1).buttons[1].run();
+  const ask = dialogs.at(-1);
+  assert.match(ask.html, /只要被朕碰到一下就出局/);
+  assert.deepEqual(ask.buttons.map(b => b.label), ["取消", "🔥 挑戰"]);
+  ask.buttons[1].run();
+  assert.equal(launched, 1);
+  mountErdi({ lobby: { npcs: [], addNpc() {} }, showDialog() {}, getCharacter: () => character, saveCharacter() {} });
+});
+
+test("hell rewards: the clear is logged every time, the weapon is lent once per character", () => {
+  const character = { id: "c3", inventory: [{ uid: "x", itemId: 1101 }] };
+  let made = 0;
+  const make = c => ({ uid: "enma" + (++made), itemId: 1199, owner: c.id });
+  const first = grantErdiHell(character, make, 1000);
+  assert.equal(first.weapon, true);
+  assert.equal(character.inventory.length, 2);
+  assert.deepEqual(character.inventory[1], { uid: "enma1", itemId: 1199, owner: "c3" });
+  assert.equal(character.erdiEnma, 1000);
+  const again = grantErdiHell(character, make, 2000);
+  assert.equal(again.weapon, false);
+  assert.equal(character.inventory.length, 2, "no second weapon");
+  assert.deepEqual(character.erdiHell, { at: 1000, last: 2000, clears: 2 });
+  assert.equal(made, 1);
+});
+
+test("the back view shows only when the camera looks at him from behind", () => {
+  assert.equal(erdiBackVisible(0), false);
+  assert.equal(erdiBackVisible(Math.PI / 2), false, "a side view keeps the front art");
+  assert.equal(erdiBackVisible(Math.PI), true);
+  assert.equal(erdiBackVisible(-Math.PI * .9), true);
+  assert.equal(erdiBackVisible(3 * Math.PI), true, "full turns wrap");
+  const at = deg => deg * Math.PI / 180;
+  assert.equal(erdiBackVisible(at(90), false), false);
+  assert.equal(erdiBackVisible(at(90), true), true, "hysteresis: stays on the back between 80° and 100°");
+  assert.equal(erdiBackVisible(at(75), true), false);
+  const sheet = JSON.parse(readFileSync(new URL("assets/sprites/npc_erdi.json", front)));
+  assert.deepEqual(sheet.actions[ERDI_BACK.action].dirs, Array.from({ length: 8 }, () => [1]));
+  assert.deepEqual(sheet.actions.idle.dirs, Array.from({ length: 8 }, () => [0]), "the engine's actions keep the front frame");
+  const [front0, back] = sheet.frames;
+  assert.ok(Math.abs(front0[2] - back[2]) <= 2 && Math.abs(front0[3] - back[3]) <= 2, "same size as the lying sprite");
+  assert.ok(Math.abs(front0[4] - back[4]) <= 1 && Math.abs(front0[5] - back[5]) <= 1, "same anchor on the flower bed");
+});
+
+// A tiny DOM for the trial HUD (one element with a few spans).
+function fakeDocument() {
+  const elements = new Map();
+  const node = () => {
+    const parts = new Map();
+    const el = { style: {}, dataset: {}, textContent: "", innerHTML: "",
+      querySelector: sel => parts.get(sel) ?? (parts.set(sel, node()), parts.get(sel)),
+      remove: () => { if (el.id) elements.delete(el.id); } };
+    return el;
+  };
+  return { createElement: () => node(), getElementById: id => elements.get(id) ?? null,
+    body: { append: el => elements.set(el.id, el) } };
+}
+
+// A small battle double for the trial: enough of the engine for erdiTick.
+function trialGame() {
+  globalThis.document ??= fakeDocument();
+  const announces = [], scheduled = [];
+  const boss = { x: 0, y: -190, maxHp: 1e9, hp: 1e9, setState() {}, reskin() {}, view: { position: { set() {} } } };
+  const game = {
+    stageId: ERDI_STAGE, state: "playing", time: 0, hp: 1000, stats: { maxHp: 1000 }, player: { x: 0, y: 0 },
+    events: { onAnnounce: text => announces.push(text) }, bossBrains: new Set(),
+    spawnBoss: (id, x, y) => Object.assign(boss, { x, y }),
+    schedule: (delay, fn) => scheduled.push({ at: game.time + delay, fn }),
+    groundWarning() {}, addFx() {}, addNumber() {}, shake() {},
+  };
+  return { game, boss, announces };
+}
+
+test("hell trial: the first touch fails at once and 二弟 taunts", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  const dialogs = [];
+  const character = { id: "c4", erdiBro: { at: 1, last: 1, clears: 1 } };
+  let ended = 0;
+  const handle = mountErdi({ lobby: { npcs: [], addNpc() {} }, showDialog: (title, html, buttons) => dialogs.push({ title, html, buttons }),
+    getCharacter: () => character, saveCharacter() {}, launch() {}, endBattle: () => { ended++; } });
+  handle.begin(true);
+  const { game, boss, announces } = trialGame();
+  erdiTick(game, 1 / 60);
+  assert.equal(game.erdi.hell, true);
+  assert.equal(game.erdi.maxHits, ERDI_HELL.maxHits);
+  assert.match(announces[0], /地獄試煉/);
+  game.player.x = boss.x + 10; game.player.y = boss.y;  // walk into him
+  erdiTick(game, 1 / 60);
+  assert.equal(game.erdi.done, "fail");
+  assert.equal(game.erdi.hits, 1);
+  assert.ok(announces.some(text => text.includes(erdiHellTaunt())));
+  t.mock.timers.tick(ERDI_TRIAL.exitDelay + 10);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(ended, 1);
+  assert.match(dialogs.at(-1).html, /data-erdi-result="hell-fail"/);
+  assert.match(dialogs.at(-1).html, /連朕的一根兔毛都躲不掉/);
+  assert.equal(character.erdiEnma, undefined);
+});
+
+test("hell trial: lasting untouched lends the weapon once, with 二弟's line", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  const dialogs = [];
+  const character = { id: "c5", erdiBro: { at: 1, last: 1, clears: 1 }, inventory: [] };
+  let saved = 0;
+  const handle = mountErdi({ lobby: { npcs: [], addNpc() {} }, showDialog: (title, html, buttons) => dialogs.push({ title, html, buttons }),
+    getCharacter: () => character, saveCharacter() { saved++; }, launch() {}, endBattle() {},
+    makeEnma: c => ({ uid: "e1", itemId: 1199, owner: c.id }), enmaName: () => "二弟的閻魔刀" });
+  handle.begin(true);
+  const { game, announces } = trialGame();
+  game.player.x = 5000; // far away: nothing he casts (scheduled, never run here) reaches
+  for (let i = 0; i < ERDI_HELL.seconds * 10 + 5; i++) { game.time += .1; erdiTick(game, .1); }
+  assert.equal(game.erdi.done, "clear");
+  assert.equal(saved, 1);
+  assert.deepEqual(character.inventory, [{ uid: "e1", itemId: 1199, owner: "c5" }]);
+  assert.ok(announces.some(text => text.includes("不愧是BRO看來你需要更多的POWER就把這把神器借你用用吧")));
+  t.mock.timers.tick(ERDI_TRIAL.exitDelay + 10);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(dialogs.at(-1).html, /data-erdi-result="hell-clear"/);
+  assert.match(dialogs.at(-1).html, /不愧是BRO看來你需要更多的POWER就把這把神器借你用用吧/);
+  assert.match(dialogs.at(-1).html, /二弟的閻魔刀/);
+  assert.equal(character.erdiBro.clears, 1, "the pet trial's rewards are untouched");
 });
 
 test("erdiTick does nothing outside the trial stage", () => {
