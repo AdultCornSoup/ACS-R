@@ -310,7 +310,8 @@
     "lab_wizard": "sprites/biolab_b1/lab_wizard.json",
     "lab_blacksmith": "sprites/biolab_b1/lab_blacksmith.json",
     "lab_hunter": "sprites/biolab_b1/lab_hunter.json",
-    "npc_lab_director": "sprites/biolab_b1/npc_lab_director.json"
+    "npc_lab_director": "sprites/biolab_b1/npc_lab_director.json",
+    "chung_e_pet": "sprites/chung_e_pet.json"
   },
   "icons": {
     "job_knight": "icons/job_knight.png",
@@ -12817,6 +12818,15 @@
         "_______________________",
         "Requirement:",
         "Base Level 20"
+      ]
+    },
+    "9151": {
+      "name": "小青寵物蛋",
+      "slots": 0,
+      "icon": "items/9151.png",
+      "description": [
+        "牠的蛋由小青掉落。",
+        "Type: Monster Egg"
       ]
     }
   },
