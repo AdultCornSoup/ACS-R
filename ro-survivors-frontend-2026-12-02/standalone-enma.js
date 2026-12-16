@@ -2,8 +2,9 @@
 // his hell trial (standalone-erdi.js). Lore: 二弟從The☆Crystal兔那裏偷來的武器，
 // 具有斬裂次元之能.
 //
-// A two-handed sword for the swordsman line (the katana look: its sprites
-// are the Katana's, recoloured sakura pink). While it is the equipped weapon
+// A two-handed sword any job can equip (the katana look: its sprites are the
+// Katana's for the swordsman line, and each other job's own sword or dagger
+// sprites, recoloured sakura pink). While it is the equipped weapon
 // the normal attack becomes 「次元斬」 (Dimension Slash):
 //   - a fan of ENMA.angle degrees in front of the player, reach ENMA.rangeMult
 //     times the two-handed sword's; every enemy inside takes the full normal
@@ -23,11 +24,11 @@ export const ENMA_ID = 1199;
 export const ENMA = Object.freeze({
   id: ENMA_ID,
   wtype: "양손검",          // two-handed sword: the katana family
-  jobs: Object.freeze(["swordsman"]), // the only job line with katana sprites
+  jobs: null,              // every job can equip it
   look: 1117,              // sprites borrowed from the Katana, recoloured
   quality: 5,              // Relic (the Maya last-hit quality)
   tier: 4, ilvl: 60,
-  angle: 120,              // fan width in degrees
+  angle: 180,              // fan width in degrees: a half-circle in front
   rangeMult: 1.35,         // 110 → ~150 before reach bonuses (+30 px body)
   pct: 1,                  // every enemy in the fan takes 100% of the hit
   release: 100,            // releases per 次元斬絕
@@ -71,7 +72,7 @@ export function enmaGearDefinition() {
   const lines = () => enmaText();
   return {
     id: ENMA_ID, slot: "weapon", cardSlots: 0, rare: true, enma: true,
-    wtype: ENMA.wtype, jobs: [...ENMA.jobs],
+    wtype: ENMA.wtype, ...(ENMA.jobs ? { jobs: [...ENMA.jobs] } : {}),
     base: { atk: 150, matk: 0, def: 0, wlv: 4, elv: 1 },
     bonuses: [0, 1].map(i => ({ apply() {}, text: () => "★ " + lines()[i] })),
   };
