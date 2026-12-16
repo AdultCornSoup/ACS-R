@@ -54,10 +54,10 @@ try {
   page.on("pageerror", error => { errors.push(error.message); console.error("Page error:", error.message); });
   const main = await readFile(new URL("../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", import.meta.url), "utf8");
   // Force only the egg roll in this test response, leaving all other RNG alone.
-  const eggRoll = "ge()<un(!!e.def.boss)*c";
+  const eggRoll = "ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,un(!!e.def.boss)*c):un(!!e.def.boss)*c)";
   assert.equal(main.split(eggRoll).length, 2);
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
-    contentType: "text/javascript", body: main.replace(eggRoll, "0<un(!!e.def.boss)*c") + hook,
+    contentType: "text/javascript", body: main.replace(eggRoll, "0<(typeof erdiDropRate===\"function\"?erdiDropRate(this,un(!!e.def.boss)*c):un(!!e.def.boss)*c)") + hook,
   }));
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.__antTest && !document.querySelector("#sp-play").disabled, undefined, { timeout: 120000 });

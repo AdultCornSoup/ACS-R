@@ -533,3 +533,16 @@ body:has(#wb-hud) #announce { top: auto; bottom: 24%; font-size: var(--fs-xl); }
 #jw-content .jw-preview > div {
   min-width: 0;
 }
+
+/* The expanded 本局傷害 (DPS) panel sat at right: 180px, the same right edge as the
+   speed / 自動 strip (#battle-controls), so the strip covered its right side.
+   Put the panel fully left of that strip: minimap inset + minimap width + 8px gap
+   + 56px strip + 8px gap. Its top follows the strip's top (touch screens move the
+   strip down 52px), so the two line up. The toggle button stays on the minimap. */
+#dps {
+  right: calc(var(--col-r, 12px) + var(--col-w, 160px) + 72px);
+  top: var(--col-t, 12px);
+}
+@media (pointer: coarse) {
+  #dps { top: calc(var(--col-t, 12px) + 52px); }
+}

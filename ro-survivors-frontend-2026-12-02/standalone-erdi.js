@@ -89,7 +89,14 @@ export function erdiPetText(mult) {
     "アクティブスキル（R／ボタン）「朕を害そうとする刁民が絶えぬ！」：周囲の敵をノックバック＆スタン、被ダメージ-30%；再使用{c}秒")
     .replace("{c}", String(isMax(mult) ? 45 : 60));
   const extra = isMax(mult) ? [t("Todos los atributos +20", "All stats +20", "全屬性 +20", "Todos os atributos +20", "全ステータス+20"),
-    t("+20% de HP máximo", "+20% max HP", "最大 HP +20%", "+20% de HP máximo", "最大HP+20%")] : [];
+    t("+20% de HP máximo", "+20% max HP", "最大 HP +20%", "+20% de HP máximo", "最大HP+20%"),
+    t("EXP base y de job al terminar la misión ×2", "Base and job EXP at mission settlement ×2",
+      "任務結算獲得的 BASE 與 JOB 經驗值 ×2", "EXP base e de classe ao terminar a missão ×2", "任務精算時のBase・Job経験値×2"),
+    t("Probabilidad de botín de monstruos y jefes ×2 (objetos, cartas y huevos de pet, máx. 100%)",
+      "Drop rate from monsters and bosses ×2 (items, cards and pet eggs, up to 100%)",
+      "怪物與 BOSS 掉寶率 ×2（物品、卡片與寵物蛋，最高 100%）",
+      "Chance de drop de monstros e chefes ×2 (itens, cartas e ovos de pet, até 100%)",
+      "モンスターとボスのドロップ率×2（アイテム・カード・ペットの卵、最大100%）")] : [];
   return [guard, ...extra, revive, skill].join(" · ");
 }
 
@@ -658,4 +665,25 @@ export function mountErdi({ lobby, showDialog, getCharacter, saveCharacter, tran
   const npc = lobby.npcs?.find(value => value.id === position.id) ?? null;
   const backView = watchBack(npc, cameraYaw);
   return { npc, open, begin, hellAsk, backView, destroy() { destroyed = true; backView?.stop(); } };
+}
+
+// Loyal (忠誠, MAX intimacy) 二弟 bonuses, only while 二弟 is the active pet:
+// settlement base / job EXP x2, and monster / boss drop chances x2 (capped at 100%).
+export const ERDI_LOYAL_INTIMACY = 910; // tl Leal minimum in the bundle
+
+// character: the character being settled; store: the pet store ({ pets: { erdi: { intimacy } } }).
+export function erdiLoyalPetActive(character, store) {
+  if (!character || character.pet !== "erdi" || !erdiPetAllowed(character, "erdi")) return false;
+  const pet = (character.pvpPets ?? store)?.pets?.erdi;
+  return !!pet && Number(pet.intimacy) >= ERDI_LOYAL_INTIMACY;
+}
+
+export function erdiSettlementExpMult(character, store) {
+  return erdiLoyalPetActive(character, store) ? 2 : 1;
+}
+
+// game.stats.ext.erdiGuard is 2 only while the erdi pet is out and loyal (applyErdiPet).
+export function erdiDropRate(game, chance) {
+  if (!(chance > 0)) return chance;
+  return (game?.stats?.ext?.erdiGuard ?? 0) >= 2 ? Math.min(1, chance * 2) : chance;
 }
