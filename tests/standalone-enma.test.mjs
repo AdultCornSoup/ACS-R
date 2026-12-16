@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   ENMA, ENMA_ID, enmaGearDefinition, registerEnmaGear, makeEnmaItem, isEnmaWeapon, armEnma, enmaRelease,
-  enmaCut, enmaTick, enmaTargets, releaseEnma, enmaText, enmaLore, enmaName,
+  enmaCut, enmaTick, enmaTargets, releaseEnma, enmaText, enmaLore, enmaName, spawnHitFx, pruneHitFx,
 } from "../ro-survivors-frontend-2026-12-02/standalone-enma.js";
 
 const front = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
@@ -24,7 +24,7 @@ test("二弟的閻魔刀 is a two-handed sword every job can equip, with its lor
   assert.doesNotMatch(lines[0], /120°/);
   assert.match(lines[1], /次元斬絕/);
   assert.match(lines[1], /緩速 50%、造成傷害 -30%、每秒流血 1% 最大HP，持續 5 秒/);
-  assert.equal(enmaText().length, 2);
+  assert.equal(enmaText().length, 3);
   const gear = {};
   assert.equal(registerEnmaGear(gear), gear[ENMA_ID]);
   assert.equal(registerEnmaGear(gear), gear[ENMA_ID], "registering twice keeps one entry");
@@ -186,4 +186,88 @@ test("the bundle registers the gear, arms the basic attack and wires the hell re
   ]) assert.equal(bundle.split(needle).length, 2, needle);
   const index = readFileSync(new URL("index.html", front), "utf8");
   assert.match(index, /modulepreload" crossorigin href="\.\/standalone-enma\.js"/);
+});
+
+// ---- 斬痕: slash marks on the enemies a 次元斬 hits ----------------------------
+
+function armedWithHit(prevHit) {
+  const { game, kit } = battle();
+  const weapon = basicAttack();
+  if (prevHit) weapon.cfg.hit = prevHit;
+  armEnma(game, weapon, { itemId: ENMA_ID }, kit);
+  return { game, weapon, opts: weapon.cfg.hit(1, weapon) };
+}
+
+test("斬痕: every enemy a 次元斬 hits gets one slash mark, through the attack's afterHit", () => {
+  const { game, opts } = armedWithHit();
+  assert.equal(typeof opts.afterHit, "function", "the armed attack reports its hits");
+  const mobs = [enemy("poring", 40, 100), enemy("poring", 60, 100), enemy("orc_warrior", 80, 100)];
+  for (const m of mobs) opts.afterHit(game, m, 120, {});
+  assert.equal(game.enma.hitFx.length, 3, "one mark per enemy hit");
+  assert.equal(game.enma.hitFxSpawned, 3);
+  assert.deepEqual(game.enma.hitFx.map(m => m.enemy), mobs);
+  opts.afterHit(game, mobs[0], 120, {});
+  assert.equal(game.enma.hitFx.length, 3, "a second hit on the same enemy restarts its mark instead of adding one");
+  assert.equal(game.enma.hitFxSpawned, 3);
+});
+
+test("斬痕: a swing that hits nothing (or only starts its cooldown) spawns no mark", () => {
+  const { game, weapon } = armedWithHit();
+  weapon.startCooldown(game);
+  enmaRelease(game);
+  assert.equal(game.enma.hitFx?.length ?? 0, 0);
+  assert.equal(game.enma.hitFxSpawned ?? 0, 0);
+});
+
+test("斬痕: the attack's own hit options and afterHit are kept", () => {
+  const calls = [];
+  const { game, opts } = armedWithHit(() => ({ knock: 40, afterHit: (g, e) => calls.push(e.def.id) }));
+  assert.equal(opts.knock, 40);
+  const m = enemy("poring", 40, 100);
+  opts.afterHit(game, m, 10, {});
+  assert.deepEqual(calls, ["poring"]);
+  assert.equal(game.enma.hitFx.length, 1);
+});
+
+test("斬痕: at most ENMA.hitFx.cap marks at once, the oldest goes first", () => {
+  const { game, opts } = armedWithHit();
+  const mobs = Array.from({ length: ENMA.hitFx.cap + 8 }, (_, i) => enemy("m" + i, i, 100));
+  for (const m of mobs) opts.afterHit(game, m, 10, {});
+  assert.equal(game.enma.hitFx.length, ENMA.hitFx.cap);
+  assert.equal(game.enma.hitFx[0].enemy, mobs[8], "the oldest marks were dropped");
+  assert.equal(game.enma.hitFx.at(-1).enemy, mobs.at(-1));
+});
+
+test("斬痕: marks expire after ENMA.hitFx.ms", () => {
+  const { game } = armedWithHit();
+  const m = enemy("poring", 40, 100);
+  const mark = spawnHitFx(game, m, 1000);
+  assert.equal(mark.born, 1000);
+  assert.equal(pruneHitFx(game, 1000 + ENMA.hitFx.ms - 1).length, 1);
+  assert.equal(pruneHitFx(game, 1000 + ENMA.hitFx.ms).length, 0);
+  assert.ok(ENMA.hitFx.ms <= 600, "short and snappy");
+});
+
+test("斬痕: the mark scales with the enemy (sprite height)", () => {
+  const { game } = armedWithHit();
+  const small = { ...enemy("poring", 0, 10), sprite: { height: 31 } };
+  const big = { ...enemy("orc_warrior", 50, 10), sprite: { height: 96 } };
+  assert.ok(spawnHitFx(game, big).size > spawnHitFx(game, small).size * 2);
+});
+
+test("斬痕: marks are not added in PvP or for another weapon", () => {
+  const { game, kit } = battle();
+  const weapon = basicAttack();
+  armEnma(game, weapon, { itemId: 1117 }, kit);
+  assert.equal(weapon.cfg.hit, undefined);
+  const duel = battle().game; duel.duel = {};
+  const w2 = basicAttack();
+  armEnma(duel, w2, { itemId: ENMA_ID }, kit);
+  assert.equal(w2.cfg.hit, undefined);
+  assert.equal(spawnHitFx({}, enemy("poring", 0, 1)), null, "no armed weapon: nothing");
+});
+
+test("斬痕: the engine calls hit.afterHit for every landed hit", () => {
+  const bundle = readFileSync(new URL("build/main-B5fPZH1M.js", front), "utf8");
+  assert.equal(bundle.split("($=s.afterHit)==null||$.call(s,this,e,y,s)").length, 2);
 });

@@ -17,6 +17,9 @@
 // full-screen slash that kills every non-boss enemy on screen once. Bosses and
 // MVPs on screen are instead slowed 50%, deal 30% less damage (the engine's
 // weakUntil / weak) and bleed 1% of max HP per second, all for 5 s.
+// Every enemy a 次元斬 actually damages gets a 「斬痕」 (slash mark): three
+// crossing slash arcs that wrap the enemy, drawn procedurally (no new assets)
+// on one canvas over the game. See ENMA.hitFx.
 // Nothing changes in PvP (duels, PvP fighters): the attack stays a plain
 // two-handed swing.
 
@@ -35,6 +38,11 @@ export const ENMA = Object.freeze({
   boss: Object.freeze({ slow: .5, weak: .3, bleed: .01, seconds: 5 }),
   color: 0xff5fa8,
   delay: .55,              // seconds from the cut-in to the cut
+  hitFx: Object.freeze({
+    ms: 400,               // a slash mark lasts 0.4 s
+    cap: 32,               // slash marks on screen at once; past it the oldest goes
+    slashes: 3,            // crossing arcs per mark
+  }),
 });
 
 let translate = (es, en, zh) => zh;
@@ -63,6 +71,11 @@ export function enmaText() {
       "A cada {n} ataques: “Corte dimensional supremo” mata todo inimigo na tela exceto chefes; chefes: −50% de velocidade, −30% de dano e sangramento de 1% do HP/s por {s} s",
       "{n}回攻撃ごとに「次元斬・絶」：ボス以外の画面内の敵を即死；ボスは{s}秒間 速度-50%・与ダメ-30%・毎秒最大HP1%の出血")
       .replace("{n}", String(ENMA.release)).replace("{s}", String(ENMA.boss.seconds)),
+    t("Equipada, cuenta como cualquier tipo de arma para los talentos pasivos y skills que exigen un arma concreta, en todas las clases",
+      "While equipped, it counts as every weapon type for weapon-restricted passive talents and skills of every class",
+      "裝備時視為符合所有武器類型，可發動各職業限定武器種類的被動天賦與技能",
+      "Equipada, conta como qualquer tipo de arma para talentos passivos e habilidades que exigem uma arma específica, em todas as classes",
+      "装備中はすべての武器タイプとして扱われ、各職業の武器限定のパッシブ才能とスキルを発動できる"),
   ];
 }
 
@@ -74,7 +87,7 @@ export function enmaGearDefinition() {
     id: ENMA_ID, slot: "weapon", cardSlots: 0, rare: true, enma: true,
     wtype: ENMA.wtype, ...(ENMA.jobs ? { jobs: [...ENMA.jobs] } : {}),
     base: { atk: 150, matk: 0, def: 0, wlv: 4, elv: 1 },
-    bonuses: [0, 1].map(i => ({ apply() {}, text: () => "★ " + lines()[i] })),
+    bonuses: [0, 1, 2].map(i => ({ apply() {}, text: () => "★ " + lines()[i] })),
   };
 }
 
@@ -113,6 +126,7 @@ export function armEnma(game, weapon, loadoutWeapon, kit = {}) {
     cone: { pct: ENMA.pct, angle: ENMA.angle, fx: (g, x, y, angle, reach, half) => slashFx(g, kit, x, y, angle, reach, half) },
     coneByReach: true,
   };
+  armHitFx(game, weapon);
   const startCooldown = weapon.startCooldown;
   weapon.startCooldown = function (g, ...rest) {
     const out = startCooldown?.call(this, g, ...rest);
@@ -268,6 +282,181 @@ export function releaseEnma(game) {
   state.marks = [];
 }
 
+// ---- 斬痕: the slash mark on every enemy a 次元斬 hits ------------------------
+
+// The engine calls hit.afterHit(game, enemy, damage, opts) for every hit of
+// the attack that lands (the main target and every other enemy in the fan),
+// so the mark appears exactly on the enemies that were hit, never on a miss.
+function armHitFx(game, weapon) {
+  const prev = weapon.cfg.hit;
+  weapon.cfg = {
+    ...weapon.cfg,
+    hit: (level, self) => {
+      let base = {};
+      try { base = (typeof prev === "function" ? prev(level, self) : prev) ?? {}; } catch {}
+      const prevAfter = base.afterHit;
+      return {
+        ...base,
+        afterHit(g, enemy, amount, opts) {
+          try { prevAfter?.call(base, g, enemy, amount, opts); } catch {}
+          spawnHitFx(g ?? game, enemy);
+        },
+      };
+    },
+  };
+}
+
+// Enemy size in world units: its sprite height, else its collision radius.
+function enemySize(enemy) {
+  const h = enemy?.sprite?.height, r = enemy?.radius ?? enemy?.def?.radius;
+  const scale = enemy?.def?.scale ?? 1;
+  if (h > 0) return Math.max(28, Math.min(260, h));
+  if (r > 0) return Math.max(28, Math.min(260, r * 2.6));
+  return 64 * scale;
+}
+
+// Starts (or restarts) the slash mark on one enemy. Returns the mark.
+export function spawnHitFx(game, enemy, now = performance.now()) {
+  const state = game?.enma;
+  if (!state || !enemy || !Number.isFinite(enemy.x) || !Number.isFinite(enemy.y)) return null;
+  const list = state.hitFx ?? (state.hitFx = []);
+  let mark = list.find(m => m.enemy === enemy);
+  if (mark) list.splice(list.indexOf(mark), 1);
+  else { mark = { enemy, seed: Math.random() * Math.PI * 2 }; state.hitFxSpawned = (state.hitFxSpawned ?? 0) + 1; }
+  Object.assign(mark, { born: now, x: enemy.x, y: enemy.y, size: enemySize(enemy) });
+  list.push(mark);
+  while (list.length > ENMA.hitFx.cap) list.shift();
+  startHitFxLoop(game);
+  return mark;
+}
+
+// Drops marks older than ENMA.hitFx.ms. Returns the live marks.
+export function pruneHitFx(game, now = performance.now()) {
+  const state = game?.enma;
+  if (!state?.hitFx?.length) return [];
+  state.hitFx = state.hitFx.filter(m => now - m.born < ENMA.hitFx.ms && now >= m.born - 1);
+  return state.hitFx;
+}
+
+let fxCanvas = null, fxLoop = 0, fxGame = null;
+function startHitFxLoop(game, doc = globalThis.document, win = globalThis.window) {
+  fxGame = game;
+  if (!doc?.body || !win?.requestAnimationFrame || fxLoop) return;
+  const step = () => {
+    fxLoop = 0;
+    const g = fxGame, live = pruneHitFx(g);
+    const over = !g || g.state === "over" || g.destroyed;
+    drawHitFx(g, over ? [] : live, doc, win);
+    if (live.length && !over) fxLoop = win.requestAnimationFrame(step);
+    else if (over) { fxCanvas?.remove(); fxCanvas = null; }
+  };
+  fxLoop = win.requestAnimationFrame(step);
+}
+
+// Screen position of a world point (CSS px of the window).
+function projector(game) {
+  if (typeof game?.screenPos === "function") return (x, y, lift = 0) => game.screenPos(x, y, lift);
+  const w = game?.world3d;
+  if (w && typeof w.project === "function") return (x, y) => w.project(x, y);
+  return null;
+}
+
+function drawHitFx(game, live, doc, win) {
+  if (!live.length) { if (fxCanvas) fxCanvas.style.display = "none"; return; }
+  const project = projector(game);
+  if (!project) return;
+  if (!fxCanvas || !fxCanvas.isConnected) {
+    fxCanvas = doc.getElementById("enma-hitfx") ?? doc.createElement("canvas");
+    fxCanvas.id = "enma-hitfx";
+    if (!fxCanvas.isConnected) doc.body.append(fxCanvas);
+  }
+  const dpr = Math.min(2, win.devicePixelRatio || 1), W = win.innerWidth, H = win.innerHeight;
+  if (fxCanvas.width !== Math.round(W * dpr) || fxCanvas.height !== Math.round(H * dpr)) {
+    fxCanvas.width = Math.round(W * dpr); fxCanvas.height = Math.round(H * dpr);
+    fxCanvas.style.width = W + "px"; fxCanvas.style.height = H + "px";
+  }
+  fxCanvas.style.display = "block";
+  const ctx = fxCanvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const now = performance.now();
+  for (const m of live) {
+    const e = m.enemy;
+    if (e && !e.removed && Number.isFinite(e.x)) { m.x = e.x; m.y = e.y; }
+    const foot = project(m.x, m.y, 0);
+    if (!foot || foot.x < -1e4) continue;
+    let scale = 1;
+    try { scale = game.pixelScale?.(m.x, m.y) ?? 1; } catch {}
+    if (!(scale > 0)) { const q = project(m.x + 20, m.y, 0); scale = Math.hypot(q.x - foot.x, q.y - foot.y) / 20 || 1; }
+    const cx = foot.x, cy = foot.y - m.size * .48 * scale;
+    if (cx < -200 || cy < -200 || cx > W + 200 || cy > H + 200) continue;
+    drawMark(ctx, cx, cy, m.size * scale, (now - m.born) / ENMA.hitFx.ms, m.seed);
+  }
+}
+
+// One slash: a straight cut of length len along angle, thick in the middle
+// and pointed at both ends, swept in from its start. (cx, cy) is its middle,
+// shifted by off sideways.
+function bladeCut(ctx, cx, cy, angle, len, thick, off, k) {
+  const n = 12, dx = Math.cos(angle), dy = Math.sin(angle), nx = -dy, ny = dx;
+  const x0 = cx + nx * off - dx * len / 2, y0 = cy + ny * off - dy * len / 2;
+  const L = len * Math.max(.02, k);
+  const top = [], bot = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, w = thick * Math.sin(Math.PI * u) ** .7 / 2;
+    const px = x0 + dx * L * u, py = y0 + dy * L * u;
+    top.push([px + nx * w, py + ny * w]); bot.push([px - nx * w, py - ny * w]);
+  }
+  ctx.beginPath();
+  top.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  for (let i = bot.length - 1; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]);
+  ctx.closePath();
+}
+
+const MARK_COLORS = ["#ff5fa8", "#7ad7ff", "#ffb3d9"];
+
+// The cuts of one mark: [angle offset, sideways offset, length factor, colour].
+const MARK_CUTS = [[-.62, -.16, 2.3, 0], [.7, .14, 2.3, 1], [1.45, 0, 1.9, 2]];
+
+// t: 0..1 of the mark's life. Three crossing cuts wrap the enemy like a cage.
+function drawMark(ctx, cx, cy, size, t, seed) {
+  if (t < 0 || t >= 1) return;
+  const R = Math.max(12, size * .5);
+  ctx.save();
+  ctx.lineJoin = "round";
+  // a brief white flash when the cuts land
+  const flash = Math.max(0, 1 - t / .25);
+  if (flash > 0) {
+    ctx.globalAlpha = .35 * flash;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .9);
+    g.addColorStop(0, "rgba(255,255,255,.8)"); g.addColorStop(.45, "rgba(255,200,230,.3)"); g.addColorStop(1, "rgba(255,120,190,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * .9, 0, Math.PI * 2); ctx.fill();
+  }
+  const tilt = Math.sin(seed) * .18;
+  MARK_CUTS.slice(0, ENMA.hitFx.slashes).forEach(([ang, off, lf, ci], i) => {
+    const delay = i * .06;
+    const lt = (t - delay) / (1 - delay);
+    if (lt <= 0) return;
+    const k = Math.min(1, lt / .18);                       // the sweep of the cut
+    const a = lt < .5 ? 1 : Math.max(0, 1 - (lt - .5) / .5); // then fade
+    const grow = 1 + .1 * lt;
+    const col = MARK_COLORS[ci];
+    const angle = ang + tilt, len = R * lf * grow, thick = R * .3;
+    // coloured glow
+    ctx.globalAlpha = .9 * a;
+    ctx.shadowColor = col; ctx.shadowBlur = Math.max(5, R * .35);
+    ctx.fillStyle = col;
+    bladeCut(ctx, cx, cy, angle, len, thick, off * R, k); ctx.fill();
+    ctx.shadowBlur = 0;
+    // white core
+    ctx.globalAlpha = a;
+    ctx.fillStyle = "#fff";
+    bladeCut(ctx, cx, cy, angle, len * .97, thick * .42, off * R, k); ctx.fill();
+  });
+  ctx.restore();
+}
+
 // ---- HUD --------------------------------------------------------------------
 
 const STYLE = `
@@ -280,6 +469,7 @@ const STYLE = `
 #enma-counter.fire{animation:enma-pop .6s ease-out}
 @keyframes enma-pop{0%{transform:translate(-50%,-100%) scale(1.6);box-shadow:0 0 18px #fff}100%{transform:translate(-50%,-100%) scale(1)}}
 #enma-zetsu{position:fixed;inset:0;z-index:5;pointer-events:none}
+#enma-hitfx{position:fixed;inset:0;z-index:4;pointer-events:none}
 `;
 
 let watch = 0;
