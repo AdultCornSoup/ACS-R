@@ -9,17 +9,19 @@ import {
 const front = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("assets/manifest.json", front)));
 
-test("二弟的閻魔刀 is a two-handed sword for the swordsman line with its lore and rules", () => {
+test("二弟的閻魔刀 is a two-handed sword every job can equip, with its lore and rules", () => {
   assert.equal(ENMA_ID, 1199);
   const def = enmaGearDefinition();
   assert.equal(def.slot, "weapon");
   assert.equal(def.wtype, "양손검");
-  assert.deepEqual(def.jobs, ["swordsman"]);
+  assert.equal(def.jobs, undefined, "no job list: every job can equip it");
+  assert.equal("jobs" in def, false);
   assert.equal(enmaName(), "二弟的閻魔刀");
   assert.equal(enmaLore(), "二弟從The☆Crystal兔那裏偷來的武器，具有斬裂次元之能");
   const lines = def.bonuses.map(b => b.text(1));
   assert.match(lines[0], /次元斬/);
-  assert.match(lines[0], /120°/);
+  assert.match(lines[0], /180°/);
+  assert.doesNotMatch(lines[0], /120°/);
   assert.match(lines[1], /次元斬絕/);
   assert.match(lines[1], /緩速 50%、造成傷害 -30%、每秒流血 1% 最大HP，持續 5 秒/);
   assert.equal(enmaText().length, 2);
@@ -34,13 +36,23 @@ test("the manifest has the item, its icon and art, and the sakura katana sprites
   assert.equal(item.icon, "items/1199.png");
   assert.equal(item.art, "items/1199_art.png");
   assert.equal(item.description[0], "二弟從The☆Crystal兔那裏偷來的武器，具有斬裂次元之能");
+  assert.equal(item.description.at(-1), "All classes", "the item lists no job requirement");
   const png = readFileSync(new URL("assets/items/1199.png", front));
   assert.equal(png.readUInt32BE(16), 24, "24 px wide like the other item icons");
   assert.equal(png.readUInt32BE(20), 24);
-  let sheets = 0;
+  let sheets = 0, borrowed = 0;
   for (const [job, genders] of Object.entries(manifest.equipment.weapons))
     for (const table of Object.values(genders)) {
-      if (!table["1117"]) { assert.equal(table["1199"], undefined, job); continue; }
+      if (!table["1117"]) {
+        assert.ok(table["1199"], job + ": every job that draws a held weapon has the 閻魔刀");
+        const sheet = JSON.parse(readFileSync(new URL("assets/" + table["1199"], front)));
+        const source = Object.entries(table).filter(([k]) => k !== "1199").map(([, v]) => JSON.parse(readFileSync(new URL("assets/" + v, front))));
+        assert.ok(source.some(s => s.image === sheet.image), job + ": borrows one of the job's own weapon images");
+        assert.ok(!source.some(s => s.palette === sheet.palette), "only the palette changes");
+        readFileSync(new URL("assets/parts/equip/" + sheet.palette, front));
+        borrowed++;
+        continue;
+      }
       const sheet = JSON.parse(readFileSync(new URL("assets/" + table["1199"], front)));
       const katana = JSON.parse(readFileSync(new URL("assets/" + table["1117"], front)));
       assert.equal(sheet.image, katana.image, "the Katana's indexed image is shared");
@@ -49,6 +61,9 @@ test("the manifest has the item, its icon and art, and the sakura katana sprites
       sheets++;
     }
   assert.equal(sheets, 18);
+  assert.equal(borrowed, 56, "every other job/gender weapon table");
+  const bodies = Object.keys(manifest.characters.bodies).filter(j => !manifest.equipment.weapons[j]);
+  assert.deepEqual(bodies.sort(), ["star_gladiator", "taekwon"], "these jobs never draw a held weapon");
 });
 
 test("the lent item is a Relic T4 piece bound to its character", () => {
@@ -74,14 +89,14 @@ function battle(enemies = []) {
 }
 const enemy = (id, x, hp, boss) => ({ def: { id, ...(boss ? { boss } : {}) }, x, y: 0, hp, maxHp: hp, speedMult: 1 });
 
-test("次元斬: the basic attack becomes a 120° fan at 1.35x reach, full damage to all in it", () => {
+test("次元斬: the basic attack becomes a 180° fan at 1.35x reach, full damage to all in it", () => {
   const { game, kit } = battle();
   const weapon = basicAttack();
   assert.equal(armEnma(game, weapon, { itemId: 1117 }, kit), null, "another weapon: untouched");
   assert.equal(weapon.cfg.cone, undefined);
   const state = armEnma(game, weapon, { itemId: ENMA_ID, wtype: "양손검" }, kit);
   assert.ok(state);
-  assert.equal(weapon.cfg.cone.angle, 120);
+  assert.equal(weapon.cfg.cone.angle, 180);
   assert.equal(weapon.cfg.cone.pct, 1);
   assert.equal(weapon.cfg.coneByReach, true);
   assert.ok(Math.abs(weapon.cfg.range(1) - 148.5) < 1e-9);

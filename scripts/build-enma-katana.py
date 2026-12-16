@@ -99,13 +99,31 @@ def sakura(rgb):
     return tuple(round(x * 255) for x in (r, g, b))
 
 
+# Jobs without Katana sprites borrow their own blade sprites (a sword, else a
+# dagger), else whatever they hold (mace, rod, pistol...), recoloured sakura.
+BORROW = ["sword", "dagger", "mace", "rod", "pistol"]
+
+
+def borrowed(job, gender, table):
+    names = {k: Path(v).name for k, v in table.items() if k != str(ID)}
+    for kind in BORROW:
+        for k, n in names.items():
+            if n.endswith(f"_{kind}.json"):
+                return table[k]
+    return next(iter(table.values()), None)
+
+
 def sprites(manifest):
     made = 0
+    borrowed_made = []
     for job, genders in manifest["equipment"]["weapons"].items():
         for gender, table in genders.items():
             src = table.get(str(LOOK))
             if not src:
-                continue
+                src = borrowed(job, gender, table)
+                if not src:
+                    continue
+                borrowed_made.append(f"{job}_{gender}<-{Path(src).name}")
             data = json.loads((FRONT / src).read_text())
             pal_src = FRONT / Path(src).parent / data["palette"]
             pal = Image.open(pal_src).convert("RGBA")
@@ -113,12 +131,15 @@ def sprites(manifest):
             for i in range(pal.width):
                 r, g, b, a = pal.getpixel((i, 0))
                 out.putpixel((i, 0), (sakura((r, g, b)) + (a,)) if i else (r, g, b, a))
-            name = Path(src).name.replace(f"_{LOOK}.json", f"_{ID}")
+            # Keep the source sheet's own name (lord knight shares the knight's
+            # Katana sheet), so shared sheets stay shared.
+            name = Path(src).name.replace(f"_{LOOK}.json", f"_{ID}") if table.get(str(LOOK)) else f"wpn_{job}_{gender}_{ID}"
             out.save(EQUIP / f"{name}.pal.png", optimize=True)
             data["palette"] = f"{name}.pal.png"
             (EQUIP / f"{name}.json").write_text(json.dumps(data, separators=(",", ":")))
             table[str(ID)] = f"parts/equip/{name}.json"
             made += 1
+    print("borrowed", len(borrowed_made), " ".join(borrowed_made))
     return made
 
 
@@ -131,7 +152,7 @@ def main():
         "name": "二弟的閻魔刀", "slots": 0, "icon": f"items/{ID}.png", "art": f"items/{ID}_art.png",
         "description": ["二弟從The☆Crystal兔那裏偷來的武器，具有斬裂次元之能", "_______________________",
                         "Type: Two-Handed Sword", "Weapon Level: 4", "_______________________",
-                        "Requirement:", "Swordman classes"],
+                        "Requirement:", "All classes"],
     }
     print("sprites", sprites(manifest))
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
