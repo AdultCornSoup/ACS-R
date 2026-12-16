@@ -56,7 +56,7 @@ try {
   const bundle = await readFile(new URL("ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", root), "utf8");
   // Control only the two gear checks and the weighted pick in this browser fixture.
   const source = bundle
-    .replace("ge() < bossChance", "(window.labTest?.gearCheck?.() ?? ge()) < bossChance")
+    .replace("ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,bossChance):bossChance)", "(window.labTest?.gearCheck?.() ?? ge()) < (typeof erdiDropRate===\"function\"?erdiDropRate(this,bossChance):bossChance)")
     .replace("bP(ge(), weights)", "bP(window.labTest?.gearPick ?? ge(), weights)");
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source + `

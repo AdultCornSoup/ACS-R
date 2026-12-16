@@ -38,9 +38,9 @@ try {
   });
   const main = await readFile(new URL("ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", repo), "utf8");
   const rolls = [
-    ["ge() < bossChance", "(window.glastGearRoll ?? ge()) < bossChance"],
-    ["ge() < ry(id, rate, false)", "(window.glastGearRoll ?? ge()) < ry(id, rate, false)"],
-    ["o&&ge()<u&&", "o&&(window.glastCardDropRoll??ge())<u&&"],
+    ["ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,bossChance):bossChance)", "(window.glastGearRoll ?? ge()) < (typeof erdiDropRate===\"function\"?erdiDropRate(this,bossChance):bossChance)"],
+    ["ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,ry(id, rate, false) * multiplier * 2):ry(id, rate, false) * multiplier * 2)", "(window.glastGearRoll ?? ge()) < (typeof erdiDropRate===\"function\"?erdiDropRate(this,ry(id, rate, false) * multiplier * 2):ry(id, rate, false) * multiplier * 2)"],
+    ["o&&ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&", "o&&(window.glastCardDropRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&"],
     ["chance <= 0 || ge() >= chance", "chance <= 0 || (window.glastMeteorRoll??ge()) >= chance"],
     ["t.stun&&ge()<(t.stunChance??1)", "t.stun&&(window.glastStunRoll??ge())<(t.stunChance??1)"],
   ];

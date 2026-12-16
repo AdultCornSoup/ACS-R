@@ -84,13 +84,13 @@ try {
   const errors = [];
   page.on("pageerror", error => { errors.push(error.message); console.error("Page error:",error.message); });
   const main = await readFile(new URL("../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", import.meta.url), "utf8");
-  const petRoll="ge()<un(!!e.def.boss)*c";
+  const petRoll="ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,un(!!e.def.boss)*c):un(!!e.def.boss)*c)";
   assert.equal(main.split(petRoll).length-1,1);
   // Deterministically exercise both RNG outcomes without changing production
   // randomness or writing any test controls into the shipped bundle.
-  const bossRoll = "ge() < bossChance", mobRoll = "ge() < ry(id, rate, false)", gearPick = "bP(ge(), weights)";
+  const bossRoll = "ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,bossChance):bossChance)", mobRoll = "ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,ry(id, rate, false) * multiplier * 2):ry(id, rate, false) * multiplier * 2)", gearPick = "bP(ge(), weights)";
   for (const roll of [bossRoll, mobRoll, gearPick]) assert.equal(main.split(roll).length-1,1);
-  const cardRoll="o&&ge()<u&&";
+  const cardRoll="o&&ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&";
   assert.equal(main.split(cardRoll).length-1,1);
   const curseRoll="if (ge() >= chance) return;";
   assert.equal(main.split(curseRoll).length-1,1);
@@ -98,12 +98,12 @@ try {
   assert.equal(main.split(gemRoll).length-1,1);
   const pullRoll="const i=ge()*Math.PI*2,r=ge()*s*.18;";
   assert.equal(main.split(pullRoll).length-1,1);
-  const instrumented=main.replace(petRoll,"(window.__roPetDropRoll??ge())<un(!!e.def.boss)*c")
-    .replace(cardRoll,"o&&(window.__roCardDropRoll??ge())<u&&")
+  const instrumented=main.replace(petRoll,"(window.__roPetDropRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,un(!!e.def.boss)*c):un(!!e.def.boss)*c)")
+    .replace(cardRoll,"o&&(window.__roCardDropRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&")
     .replace(curseRoll,"if ((window.__roCurseRoll ?? ge()) >= chance) return;")
     .replace(gemRoll,"(window.__roExtraGemRoll??ge()) < chance ? E(M) : 0")
-    .replace(bossRoll, "(window.__roGearDropRoll ?? ge()) < bossChance")
-    .replace(mobRoll, "(window.__roGearDropRoll ?? ge()) < ry(id, rate, false)")
+    .replace(bossRoll, "(window.__roGearDropRoll ?? ge()) < (typeof erdiDropRate===\"function\"?erdiDropRate(this,bossChance):bossChance)")
+    .replace(mobRoll, "(window.__roGearDropRoll ?? ge()) < (typeof erdiDropRate===\"function\"?erdiDropRate(this,ry(id, rate, false) * multiplier * 2):ry(id, rate, false) * multiplier * 2)")
     .replace(gearPick, "bP(window.__roGearPick ?? ge(), weights)")
     .replace(pullRoll,"const i=(window.__roPullRoll??ge())*Math.PI*2,r=(window.__roPullRoll??ge())*s*.18;");
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({ contentType: "text/javascript", body: instrumented + hook }));
