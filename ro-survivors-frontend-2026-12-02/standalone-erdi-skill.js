@@ -9,6 +9,8 @@
 //   - the player takes 30% less damage for 4 s (the "erdiRoar" buff, shown in
 //     the buff row; erdiRoarDamage in standalone-erdi.js applies it);
 //   - no damage. Cooldown 45 s at Leal (忠誠, MAX intimacy), otherwise 60 s.
+//   - at Leal the range is the whole screen: every enemy on screen is hit,
+//     and the dust shockwave is spread over the screen.
 // Q would be the obvious key but Q / E already turn the battle camera, so the
 // skill uses R, the next free key on that row.
 // Like the other pet effects it is off in the erdi trial and in PvP.
@@ -20,6 +22,7 @@ export const ERDI_SKILL = Object.freeze({
   icon: "erdi_roar",
   key: "r",
   radius: 200,       // the revive shockwave's radius (perkRevive knocks back within 200)
+  screenBursts: 9,   // at Leal: dust bursts spread around the player, over the screen
   knock: 320,        // the Enlarge Weight brace push
   stun: 1.5,
   bossSlow: .3,      // bosses and MVPs: 30% slower instead of a stun
@@ -39,11 +42,11 @@ export const erdiSkillName = () => t("¡Siempre hay plebeyos que quieren hacerme
 
 export function erdiSkillText(level = 1) {
   const cd = erdiSkillCooldown(level);
-  return t("Empuja y aturde {s} s a los enemigos cercanos (jefes y MVP: −30% de velocidad), y recibes −30% de daño {g} s. Sin daño. Recarga {c} s.",
-    "Knocks back and stuns nearby enemies for {s} s (bosses and MVPs: 30% slower), and you take 30% less damage for {g} s. No damage. Cooldown {c} s.",
-    "震退周圍敵人並暈眩 {s} 秒（BOSS／MVP 改為減速 30%），自身受到傷害 -30% 持續 {g} 秒；不造成傷害。冷卻 {c} 秒。",
-    "Empurra e atordoa inimigos próximos por {s} s (chefes e MVPs: 30% mais lentos), e você recebe 30% menos dano por {g} s. Sem dano. Recarga {c} s.",
-    "周囲の敵をノックバックし{s}秒スタン（ボス・MVPは30%減速）、自分の被ダメージ-30%を{g}秒。ダメージなし。再使用{c}秒。")
+  return t(`Empuja y aturde {s} s a ${level >= 2 ? "todos los enemigos en pantalla" : "los enemigos cercanos"} (jefes y MVP: −30% de velocidad), y recibes −30% de daño {g} s. Sin daño. Recarga {c} s.`,
+    `Knocks back and stuns ${level >= 2 ? "every enemy on screen" : "nearby enemies"} for {s} s (bosses and MVPs: 30% slower), and you take 30% less damage for {g} s. No damage. Cooldown {c} s.`,
+    (level >= 2 ? "震退全畫面敵人" : "震退周圍敵人") + "並暈眩 {s} 秒（BOSS／MVP 改為減速 30%），自身受到傷害 -30% 持續 {g} 秒；不造成傷害。冷卻 {c} 秒。",
+    `Empurra e atordoa ${level >= 2 ? "todos os inimigos na tela" : "inimigos próximos"} por {s} s (chefes e MVPs: 30% mais lentos), e você recebe 30% menos dano por {g} s. Sem dano. Recarga {c} s.`,
+    `${level >= 2 ? "画面全体の敵" : "周囲の敵"}をノックバックし{s}秒スタン（ボス・MVPは30%減速）、自分の被ダメージ-30%を{g}秒。ダメージなし。再使用{c}秒。`)
     .replace("{s}", String(ERDI_SKILL.stun)).replace("{g}", String(ERDI_SKILL.guardTime)).replace("{c}", String(cd));
 }
 
@@ -94,11 +97,40 @@ export function releaseErdiSlows(game, all = false) {
 
 // One str_dust burst, the shockwave of his trial's 兔兔震地波 (radius 230
 // there), plus its screen shake. More bursts would hide the whole screen.
-function shockwave(game, kit, x, y) {
-  const fx = kit.strFx?.("str_dust", x, y);
+function shockwave(game, kit, x, y, fullScreen = false) {
+  const fx = kit.strFx?.("str_dust", x, y, fullScreen ? 2.2 : 1);
   if (fx) game.addFx?.(fx);
+  if (fullScreen) screenBursts(game, kit, x, y);
   game.shake?.(.3, 7);
   try { kit.audio?.play?.("ef_magnumbreak", .45, 2); } catch {}
+}
+
+// Extra dust bursts spread over the visible area around the player (Leal).
+function screenBursts(game, kit, x, y) {
+  if (!kit.strFx) return;
+  const reach = 260;
+  for (let i = 0; i < ERDI_SKILL.screenBursts - 1; i++) {
+    const a = i / (ERDI_SKILL.screenBursts - 1) * Math.PI * 2;
+    const r = reach * (i % 2 ? .55 : 1);
+    try {
+      const fx = kit.strFx("str_dust", x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r, 1.3);
+      if (fx) game.addFx?.(fx);
+    } catch {}
+  }
+}
+
+const onScreen = (game, enemy) => {
+  try { if (typeof game.onScreen === "function") return game.onScreen(enemy.x, enemy.y); } catch {}
+  return true;
+};
+
+// The enemies the roar reaches: within ERDI_SKILL.radius, or at Leal (level 2)
+// every enemy on screen.
+export function erdiSkillTargets(game, level = erdiSkillLevel(game)) {
+  const p = game.player;
+  if (level >= 2) return (game.enemies ?? []).filter(e => e && !e.dead && !e.removed && !(e.hiddenUntil > game.time) && onScreen(game, e));
+  return (game.enemiesInRadius?.(p.x, p.y, ERDI_SKILL.radius) ?? [])
+    .filter(enemy => !enemy.dead && !(Math.hypot(enemy.x - p.x, enemy.y - p.y) > ERDI_SKILL.radius + (enemy.def?.radius ?? 0)));
 }
 
 // Casts the skill. Returns null when it is not ready, else what it hit.
@@ -111,9 +143,9 @@ export function castErdiSkill(game, kit = {}) {
   state.readyAt = game.time + total;
   const p = game.player;
   const result = { stunned: 0, slowed: 0, level, cooldown: total };
-  const near = game.enemiesInRadius?.(p.x, p.y, ERDI_SKILL.radius) ?? [];
+  const near = erdiSkillTargets(game, level);
+  result.fullScreen = level >= 2;
   for (const enemy of near) {
-    if (enemy.dead || Math.hypot(enemy.x - p.x, enemy.y - p.y) > ERDI_SKILL.radius + (enemy.def?.radius ?? 0)) continue;
     if (enemy.def?.boss) {
       if (!(enemy.erdiSlowUntil > game.time)) {
         enemy.speedMult = (enemy.speedMult ?? 1) * (1 - ERDI_SKILL.bossSlow);
@@ -131,7 +163,7 @@ export function castErdiSkill(game, kit = {}) {
     result.stunned++;
   }
   game.addBuff?.(ERDI_ROAR_BUFF, ERDI_SKILL.reduction, ERDI_SKILL.guardTime, ERDI_SKILL.id);
-  shockwave(game, kit, p.x, p.y);
+  shockwave(game, kit, p.x, p.y, level >= 2);
   const line = erdiSkillName();
   if (game.petTalk && !game.petTalk.off) game.petTalk.say([line], ERDI_SKILL.emote);
   else game.events?.onAnnounce?.(line);
