@@ -31,3 +31,49 @@ test("閻魔刀外觀不受裝備武器種類限制，並使用各職業自己�
   assert.equal(weapons.taekwon, undefined);
   assert.equal(weapons.star_gladiator, undefined);
 });
+
+// 每個有武器圖層的職業，1199 都必須是劍士那把櫻粉武士刀的造型，而不是把該職業
+// 原本的武器（釘錘、魔杖、短劍、手槍…）改色。
+import { PNG } from "pngjs";
+const equip = p => new URL(`assets/parts/equip/${p}`, front);
+const png = p => PNG.sync.read(readFileSync(equip(p)));
+function tiles(name) {
+  const d = JSON.parse(readFileSync(equip(`${name}.json`), "utf8"));
+  const img = png(d.image), pal = png(d.palette);
+  return d.frames.map(([x0, y0, w, h]) => {
+    const px = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = ((y0 + y) * img.width + x0 + x) * 4;
+      const idx = img.data[i + 3] ? img.data[i] : 0;
+      const c = idx ? [pal.data[idx * 4], pal.data[idx * 4 + 1], pal.data[idx * 4 + 2], pal.data[idx * 4 + 3]] : [0, 0, 0, 0];
+      px.push(c[3] ? c.join(",") : "");
+    }
+    return `${w}x${h}|` + px.join(";");
+  });
+}
+
+test("每個職業的二弟的閻魔刀都是劍士那把武士刀的造型", () => {
+  const swordsman = Object.fromEntries(["m", "f"].map(g => [g, new Set(tiles(`wpn_swordsman_${g}_1199`))]));
+  const jobs = Object.entries(manifest.equipment.weapons).filter(([, gs]) => Object.values(gs).some(t => t["1199"]));
+  let checked = 0;
+  const bad = [];
+  for (const [job, gs] of jobs) for (const [g, t] of Object.entries(gs)) {
+    if (!t["1199"]) continue;
+    const name = t["1199"].replace(/^parts\/equip\//, "").replace(/\.json$/, "");
+    if (t["1117"]) {
+      // 本來就有武士刀（1117）圖的職業：1199 直接沿用 1117 的刀身圖，只換櫻粉調色盤。
+      const k = JSON.parse(readFileSync(equip(`${name}.json`), "utf8"));
+      const src = JSON.parse(readFileSync(new URL("assets/" + t["1117"], front), "utf8"));
+      checked++;
+      if (k.image !== src.image || JSON.stringify(k.frames) !== JSON.stringify(src.frames)) bad.push(`${job}_${g}: not the 1117 katana sheet`);
+      continue;
+    }
+    const other = g === "m" ? "f" : "m";
+    const fr = tiles(name).filter(f => !f.split("|")[1].split(";").every(p => !p));
+    const miss = fr.filter(f => !swordsman[g].has(f) && !swordsman[other].has(f)).length;
+    checked++;
+    if (miss) bad.push(`${job}_${g}: ${miss}/${fr.length} frames not from swordsman katana`);
+  }
+  assert.ok(checked >= 70, `checked ${checked}`);
+  assert.deepEqual(bad, []);
+});

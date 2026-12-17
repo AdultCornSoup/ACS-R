@@ -46,9 +46,13 @@ test("the manifest has the item, its icon and art, and the sakura katana sprites
       if (!table["1117"]) {
         assert.ok(table["1199"], job + ": every job that draws a held weapon has the 閻魔刀");
         const sheet = JSON.parse(readFileSync(new URL("assets/" + table["1199"], front)));
+        // Jobs without Katana sprites used to borrow their own weapon image (mace,
+        // rod, dagger, pistol...), which kept that weapon's shape. They now get
+        // their own sheet cut from the swordsman's sakura katana.
+        assert.equal(sheet.image, table["1199"].split("/").pop().replace(/\.json$/, ".png"), job + ": has its own katana sheet");
         const source = Object.entries(table).filter(([k]) => k !== "1199").map(([, v]) => JSON.parse(readFileSync(new URL("assets/" + v, front))));
-        assert.ok(source.some(s => s.image === sheet.image), job + ": borrows one of the job's own weapon images");
-        assert.ok(!source.some(s => s.palette === sheet.palette), "only the palette changes");
+        assert.ok(!source.some(s => s.image === sheet.image), job + ": no longer borrows the job's own weapon image");
+        readFileSync(new URL("assets/parts/equip/" + sheet.image, front));
         readFileSync(new URL("assets/parts/equip/" + sheet.palette, front));
         borrowed++;
         continue;
