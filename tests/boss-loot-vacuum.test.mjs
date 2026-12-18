@@ -48,7 +48,9 @@ test("repeated activation is safe and non-loot pickups are unaffected", () => {
   const magnet = pickup("magnet");
   const game = { pickups: [card, magnet] };
   assert.equal(vacuumBossLoot(game), 1);
+  updateBossLootVacuumVisual(card, 80);
   assert.equal(vacuumBossLoot(game), 1);
+  assert.equal(card.vacuumScaleX, 1, "repeated activation preserves the original visual scale");
   assert.equal(magnet.vacuum, false);
   updateBossLootVacuumVisual(magnet, 10);
   assert.equal(magnet.sprite.alpha, 1);

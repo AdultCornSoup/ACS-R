@@ -6,9 +6,11 @@ export function vacuumBossLoot(game) {
   let count = 0;
   for (const pickup of game.pickups) {
     if (pickup.dead || (pickup.kind !== "loot" && pickup.kind !== "card")) continue;
-    pickup.vacuumScaleX = pickup.sprite?.scale?.x ?? 1;
-    pickup.vacuumScaleY = pickup.sprite?.scale?.y ?? pickup.vacuumScaleX;
-    pickup.vacuumAlpha = pickup.sprite?.alpha ?? 1;
+    if (pickup.vacuumScaleX === undefined) {
+      pickup.vacuumScaleX = pickup.sprite?.scale?.x ?? 1;
+      pickup.vacuumScaleY = pickup.sprite?.scale?.y ?? pickup.vacuumScaleX;
+      pickup.vacuumAlpha = pickup.sprite?.alpha ?? 1;
+    }
     pickup.magnet = true;
     pickup.vacuum = true;
     count++;
