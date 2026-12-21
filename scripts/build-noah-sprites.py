@@ -5,7 +5,8 @@ and cropped bunny head job icons from /workspace/noah-sprites/.
 Outputs:
   ro-survivors-frontend-2026-12-02/assets/parts/body_noah_m.{json,png,pal.png}       (unarmed / bare)
   ro-survivors-frontend-2026-12-02/assets/parts/body_noah_bag_m.{json,png,pal.png}   (melee / pink briefcase)
-  ro-survivors-frontend-2026-12-02/assets/parts/body_noah_ball_m.{json,png,pal.png}  (ranged / basketball)
+  ro-survivors-frontend-2026-12-02/assets/parts/body_noah_ball_m.{json,png,pal.png}  (ranged / pink basketball)
+  ro-survivors-frontend-2026-12-02/assets/noah_basketball.png                       (8-frame thrown pink basketball strip)
   ro-survivors-frontend-2026-12-02/assets/icons/job_noah.png
   ro-survivors-frontend-2026-12-02/assets/icons/job_rabbit_walker.png
 """
@@ -84,48 +85,71 @@ def normalize_frame(img, scale, y_shift=0):
     return resized, (ox, oy)
 
 
-def draw_basketball(size=18):
-    """Render a crisp pixel-art orange basketball with highlight and dark seams."""
-    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    px = im.load()
-    r = (size - 1) / 2.0
-    cx = cy = r
-    for y in range(size):
-        for x in range(size):
-            dx = x - cx
-            dy = y - cy
-            d = math.hypot(dx, dy)
-            if d > r + 0.15:
-                continue
-            # Outline
-            if d >= r - 1.05:
-                px[x, y] = (74, 28, 8, 255)
-                continue
-            # Shading (light from top-left)
-            lx = (dx + r * 0.35) / r
-            ly = (dy + r * 0.35) / r
-            shade = max(0.0, min(1.0, 1.0 - 0.55 * math.hypot(lx, ly)))
-            R = int(200 + 55 * shade)
-            G = int(85 + 75 * shade)
-            B = int(16 + 32 * shade)
-            # Basketball seams: horizontal equator, vertical meridian, curved side ribs
-            nx = dx / r
-            ny = dy / r
-            seam = (
-                abs(ny) < 0.11
-                or abs(nx) < 0.11
-                or abs((nx - 0.55) ** 2 + (ny * 0.72) ** 2 - 0.28) < 0.055
-                or abs((nx + 0.55) ** 2 + (ny * 0.72) ** 2 - 0.28) < 0.055
-            )
-            if seam:
-                px[x, y] = (86, 34, 10, 255)
-            else:
-                # Specular dot
-                if math.hypot(dx + r * 0.35, dy + r * 0.35) < r * 0.22:
-                    px[x, y] = (255, 210, 145, 255)
-                else:
-                    px[x, y] = (min(255, R), min(255, G), min(255, B), 255)
-    return im
+PINK_BALL_SHEET = "15_pink_basketball_8frames.png"
+PINK_BALL_HELD_H = 24  # held ball height in game pixels (bunny stands ~74 px)
+PINK_BALL_PROJECTILE_H = 32  # projectile strip frame height
+_pink_ball_cache = {}
+
+
+def load_pink_basketball_frames(src_dir):
+    """Cut the 8 rotation frames of the user's pink lace winged-heart basketball
+    (4x2 grid) and remove the background AND the dark, semi-transparent ground-shadow
+    ellipse under each ball. Returns 8 RGBA frames on one shared canvas, each ball
+    centred, so rotation does not jitter."""
+    key = str(src_dir)
+    if key in _pink_ball_cache:
+        return _pink_ball_cache[key]
+    sheet = Image.open(Path(src_dir) / PINK_BALL_SHEET).convert("RGBA")
+    arr = np.array(sheet).astype(np.int32)
+    alpha = arr[:, :, 3]
+    rgb = arr[:, :, :3]
+    # Ball pixels are (almost) opaque; the ground shadow is dark grey with alpha ~60..150.
+    # Soft pink edge pixels of the ball itself are kept when they are clearly pink.
+    pink_edge = (rgb[:, :, 0] - rgb[:, :, 1] > 35) & (alpha >= 60)
+    keep = (alpha >= 170) | pink_edge
+    arr[~keep] = 0
+    arr[keep, 3] = 255
+    clean = Image.fromarray(arr.astype(np.uint8), "RGBA")
+    w, h = clean.size
+    cells = []
+    for i in range(8):
+        r, c = divmod(i, 4)
+        cell = clean.crop((c * w // 4, r * h // 2, (c + 1) * w // 4, (r + 1) * h // 2))
+        box = cell.getbbox()
+        assert box, f"pink basketball frame {i} is empty"
+        cells.append(cell.crop(box))
+    mw = max(c.width for c in cells)
+    mh = max(c.height for c in cells)
+    frames = []
+    for c in cells:
+        canvas = Image.new("RGBA", (mw, mh), (0, 0, 0, 0))
+        canvas.alpha_composite(c, ((mw - c.width) // 2, (mh - c.height) // 2))
+        frames.append(canvas)
+    _pink_ball_cache[key] = frames
+    return frames
+
+
+def scale_pink_ball(frame, height):
+    width = max(1, round(frame.width * height / frame.height))
+    small = frame.resize((width, height), Image.Resampling.LANCZOS)
+    arr = np.array(small)
+    mask = arr[:, :, 3] >= 110
+    arr[~mask] = 0
+    arr[mask, 3] = 255
+    return Image.fromarray(arr, "RGBA")
+
+
+def build_projectile_strip(src_dir):
+    """Export assets/noah_basketball.png: 8 cleaned rotation frames side by side."""
+    frames = [scale_pink_ball(f, PINK_BALL_PROJECTILE_H) for f in load_pink_basketball_frames(src_dir)]
+    fw = max(f.width for f in frames)
+    strip = Image.new("RGBA", (fw * len(frames), PINK_BALL_PROJECTILE_H), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        strip.alpha_composite(f, (i * fw + (fw - f.width) // 2, 0))
+    out = ASSETS / "noah_basketball.png"
+    strip.save(out, optimize=True)
+    print(f"Built noah_basketball.png: {len(frames)} frames of {fw}x{PINK_BALL_PROJECTILE_H}, {out.stat().st_size} bytes")
+    return strip
 
 
 def overlay_basketball(frame_img, anchor, pos_xy, ball_img, behind=False):
@@ -243,7 +267,7 @@ def build_variant(src_dir, name, mode):
     dead_box = dead_f[0].getbbox()
     dead_scale = (TARGET_STAND_H * 0.72) / (dead_box[3] - dead_box[1])
 
-    ball = draw_basketball(19) if mode == "ball" else None
+    ball = scale_pink_ball(load_pink_basketball_frames(src_dir)[0], PINK_BALL_HELD_H) if mode == "ball" else None
 
     frames = []  # list of (RGBA Image, (ox, oy))
 
@@ -511,6 +535,7 @@ def main():
     v_bare = build_variant(src, "body_noah_m", "bare")
     v_bag = build_variant(src, "body_noah_bag_m", "bag")
     v_ball = build_variant(src, "body_noah_ball_m", "ball")
+    build_projectile_strip(src)
     icon = build_head_icon(src)
     update_manifest()
     preview_dir = Path("/workspace/noah-class")

@@ -5,7 +5,7 @@
 //   - Account-permanent unlock for 30,000 Kafra coins (currency from selling items)
 //   - Upper-tier bonus: +10 to all base stats (STR/AGI/VIT/INT/DEX/LUK)
 //   - Equips ALL weapons; ignores weapon-type restrictions for all learned passives/skills
-//   - Weapon-based bunny forms: unarmed -> bare, melee -> briefcase, ranged -> basketball (+ basketball projectile)
+//   - Weapon-based bunny forms: unarmed -> bare, melee -> briefcase, ranged -> pink lace winged-heart basketball (+ rotating pink basketball projectile)
 //   - Omni cross-class skill trees (1st -> all 1st-job skills, 2nd -> all 2nd-job skills, Adv -> all advanced skills)
 //   - Learned-only in-run level-up card pool + Noah-only unlimited Banish 「諾亞不喜歡這個」
 
@@ -312,27 +312,192 @@ export function registerNoahTalentTrees({ registerTree, firstSkillsByJob, second
   registerTree(RABBIT_WALKER_JOB_ID, secondBranches);
 }
 
+// ---------------------------------------------------------------------------
+// 兔行者 (tier 2) aura, based on the user's reference art:
+//   pink scalloped lace ring with small hearts + a golden ornate ring with gold
+//   4-point stars on the ground (slowly rotating), pink/gold light ribbons
+//   swirling up around the lower body, and floating golden hearts + sparkles.
+// The geometry is shared by the PixiJS (battle/town) and Canvas (preview) drawers
+// through a tiny adapter so both look the same.
+// ---------------------------------------------------------------------------
+const RW_PINK = 0xff99cc, RW_PINK_LIGHT = 0xffc2e2, RW_PINK_PALE = 0xffe0f0;
+const RW_GOLD = 0xffd266, RW_GOLD_LIGHT = 0xffe699, RW_GOLD_PALE = 0xfff3c4;
+
+function rwHeartPoints(cx, cy, size, rot = 0) {
+  const pts = [];
+  const c = Math.cos(rot), sn = Math.sin(rot);
+  for (let i = 0; i < 22; i++) {
+    const t = (i / 22) * Math.PI * 2;
+    const x = 16 * Math.sin(t) ** 3;
+    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    const px = (x / 17) * size, py = ((y + 2) / 17) * size;
+    pts.push(cx + px * c - py * sn, cy + px * sn + py * c);
+  }
+  return pts;
+}
+
+function rwStarPoints(cx, cy, r, rot = 0) {
+  const pts = [];
+  for (let i = 0; i < 8; i++) {
+    const a = rot + (i * Math.PI) / 4 - Math.PI / 2;
+    const rr = i % 2 === 0 ? r : r * 0.38;
+    pts.push(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+  }
+  return pts;
+}
+
+function rwScallopPoints(cx, cy, rx, ry, rot, lobes = 18, amp = 0.07) {
+  const pts = [];
+  const n = lobes * 6;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const k = 1 + amp * Math.cos(lobes * (a - rot));
+    pts.push(cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k);
+  }
+  return pts;
+}
+
+function rwEllipsePoints(cx, cy, rx, ry, a0 = 0, a1 = Math.PI * 2, n = 48) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + ((a1 - a0) * i) / n;
+    pts.push(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry);
+  }
+  return pts;
+}
+
+// Tapered ribbon: a spiral arc around the body whose width shrinks toward the tip.
+function rwRibbonPolygon(cx, baseY, rx, ry, height, a0, turns, width, steps = 26) {
+  const left = [], right = [];
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const a = a0 + u * turns * Math.PI * 2;
+    const x = cx + Math.cos(a) * rx * (1 - 0.12 * u);
+    const y = baseY - u * height + Math.sin(a) * ry * 0.9;
+    const da = 0.01;
+    const tx = -Math.sin(a + da) * rx, ty = -height / (turns * Math.PI * 2) + Math.cos(a + da) * ry * 0.9;
+    const len = Math.hypot(tx, ty) || 1;
+    const nx = -ty / len, ny = tx / len;
+    const w = width * Math.sin(Math.PI * Math.min(1, 0.15 + u * 0.85)) * (1 - u * 0.75) + 0.3;
+    left.push(x + nx * w, y + ny * w);
+    right.unshift(y - ny * w);
+    right.unshift(x - nx * w);
+  }
+  return left.concat(right);
+}
+
+export function drawRabbitWalkerAura(d, cx, feetY, t, scale = 1) {
+  const S = scale;
+  const gy = feetY + 2 * S;
+  const spin = t * 0.55;
+  const pulse = 0.94 + 0.06 * Math.sin(t * 3.0);
+
+  // Soft warm pink/gold ground glow
+  d.ellipse(cx, gy, 60 * S * pulse, 24 * S * pulse, RW_PINK, 0.34);
+  d.ellipse(cx, gy, 46 * S * pulse, 18 * S * pulse, RW_GOLD_LIGHT, 0.34);
+  d.ellipse(cx, gy, 30 * S, 11 * S, 0xfff6dc, 0.18);
+
+  // Outer pink scalloped lace ring
+  d.poly(rwScallopPoints(cx, gy, 56 * S, 21 * S, spin, 20, 0.06), null, 0, [0xff7fbe, 1, 2.6 * S]);
+  d.poly(rwEllipsePoints(cx, gy, 50 * S, 18.5 * S), null, 0, [RW_PINK, 0.75, 1.2 * S]);
+  // Small pink hearts + lace petals spaced around the outer rim
+  for (let i = 0; i < 10; i++) {
+    const a = spin + (i * Math.PI * 2) / 10;
+    const x = cx + Math.cos(a) * 56 * S, y = gy + Math.sin(a) * 21 * S;
+    const depth = 0.7 + 0.3 * (Math.sin(a) * 0.5 + 0.5);
+    if (i % 2 === 0) d.poly(rwHeartPoints(x, y, 4.2 * S * depth), RW_PINK_PALE, 0.95);
+    else d.ellipse(x, y, 2.6 * S * depth, 1.8 * S * depth, RW_PINK_LIGHT, 0.9);
+  }
+
+  // Middle golden ornate ring with glowing gold 4-point stars
+  d.poly(rwEllipsePoints(cx, gy, 40 * S, 14.5 * S), null, 0, [0xffc94d, 1, 2.4 * S]);
+  d.poly(rwEllipsePoints(cx, gy, 34 * S, 12 * S), null, 0, [RW_GOLD, 0.7, 1.1 * S]);
+  for (let i = 0; i < 8; i++) {
+    const a = -spin * 1.3 + (i * Math.PI * 2) / 8 + Math.PI / 8;
+    const x = cx + Math.cos(a) * 37 * S, y = gy + Math.sin(a) * 13.2 * S;
+    const tw = 0.65 + 0.35 * Math.sin(t * 5 + i * 1.7);
+    d.poly(rwStarPoints(x, y, (2.2 + 1.4 * tw) * S, t * 0.8), RW_GOLD_PALE, 0.55 + 0.45 * tw);
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = spin * 0.7 + (i * Math.PI * 2) / 16;
+    d.ellipse(cx + Math.cos(a) * 45 * S, gy + Math.sin(a) * 16.5 * S, 0.9 * S, 0.7 * S, 0xffffff, 0.7);
+  }
+
+  // Swirling pink and pale-gold light ribbons rising around the lower body
+  const baseY = gy - 1 * S;
+  const ribbons = [
+    { color: RW_PINK_LIGHT, phase: t * 1.4, turns: 0.85 },
+    { color: RW_GOLD_LIGHT, phase: t * 1.4 + Math.PI, turns: 0.8 },
+    { color: RW_PINK, phase: t * 1.4 + Math.PI * 0.5, turns: 0.7 },
+  ];
+  for (const rb of ribbons) {
+    const poly = rwRibbonPolygon(cx, baseY, 40 * S, 13 * S, 40 * S, rb.phase, rb.turns, 3.2 * S);
+    d.poly(poly, rb.color, 0.85);
+  }
+
+  // Floating golden hearts and twinkling sparkles on the left and right
+  const sides = [-1, 1];
+  for (let k = 0; k < sides.length; k++) {
+    const side = sides[k];
+    for (let j = 0; j < 2; j++) {
+      const bob = Math.sin(t * 2.2 + k * 1.3 + j * 2.1) * 3 * S;
+      const drift = ((t * 9 + j * 22 + k * 11) % 44) * S;
+      const fade = 1 - drift / (48 * S);
+      const x = cx + side * (46 + j * 7) * S + Math.sin(t * 1.7 + j + k) * 2 * S;
+      const y = feetY - (16 + j * 20) * S - drift + bob;
+      const hs = (j === 0 ? 4.6 : 3.6) * S;
+      d.poly(rwHeartPoints(x, y, hs * 1.35, side * 0.15), RW_GOLD, 0.35 * fade);
+      d.poly(rwHeartPoints(x, y, hs, side * 0.15), RW_GOLD_LIGHT, 0.95 * fade);
+    }
+    for (let j = 0; j < 3; j++) {
+      const tw = 0.5 + 0.5 * Math.sin(t * 6 + j * 2.3 + k * 0.9);
+      const x = cx + side * (38 + ((j * 9 + k * 4) % 22)) * S;
+      const y = feetY - (8 + j * 15) * S + Math.sin(t * 1.9 + j * 1.1 + k) * 2.5 * S;
+      d.poly(rwStarPoints(x, y, (1.6 + 2.2 * tw) * S, t * 0.6), j % 2 ? 0xffffff : RW_GOLD_PALE, 0.35 + 0.65 * tw);
+    }
+  }
+}
+
+function rwPixiAdapter(g) {
+  return {
+    ellipse(x, y, rx, ry, color, alpha) { g.ellipse(x, y, rx, ry).fill({ color, alpha }); },
+    poly(points, color, alpha, stroke) {
+      if (color != null && alpha > 0) g.poly(points).fill({ color, alpha });
+      if (stroke) g.poly(points).stroke({ width: stroke[2], color: stroke[0], alpha: stroke[1] });
+    },
+  };
+}
+
+function rwCanvasAdapter(ctx) {
+  const path = (points) => {
+    ctx.beginPath();
+    ctx.moveTo(points[0], points[1]);
+    for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+    ctx.closePath();
+  };
+  const rgba = (color, alpha) => "rgba(" + ((color >> 16) & 255) + ", " + ((color >> 8) & 255) + ", " + (color & 255) + ", " + alpha + ")";
+  return {
+    ellipse(x, y, rx, ry, color, alpha) {
+      ctx.fillStyle = rgba(color, alpha);
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    poly(points, color, alpha, stroke) {
+      if (color != null && alpha > 0) { path(points); ctx.fillStyle = rgba(color, alpha); ctx.fill(); }
+      if (stroke) { path(points); ctx.strokeStyle = rgba(stroke[0], stroke[1]); ctx.lineWidth = stroke[2]; ctx.stroke(); }
+    },
+  };
+}
+
 // 2D Canvas aura overlay for Character Creation / Select / Info previews
-export function drawNoahCanvasAura(ctx, cx, cy, tier, timeSec) {
+export function drawNoahCanvasAura(ctx, cx, cy, tier, timeSec, scale = 1) {
   if (!ctx || tier < 2) return;
   ctx.save();
+  if (scale !== 1) { ctx.translate(cx, cy); ctx.scale(scale, scale); ctx.translate(-cx, -cy); }
   if (tier === 2) {
-    // 2nd job 兔行者: subtle small pink ground aura ring under feet
-    const pulse = 0.85 + 0.15 * Math.sin(timeSec * 3.2);
-    const rx = 44 * pulse, ry = 15 * pulse;
-    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx * 1.25);
-    grad.addColorStop(0, "rgba(255, 165, 215, 0.32)");
-    grad.addColorStop(0.65, "rgba(255, 120, 195, 0.45)");
-    grad.addColorStop(1, "rgba(255, 120, 195, 0)");
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rx * 1.25, ry * 1.25, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255, 190, 228, 0.85)";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    // 2nd job 兔行者: pink-and-gold heart-lace magic circle + swirling ribbons + floating hearts
+    drawRabbitWalkerAura(rwCanvasAdapter(ctx), cx, cy, timeSec, 1.45);
   } else if (tier >= 3) {
     // Advanced job 超新星諾亞: radiant glow + rotating starry constellation ring
     const pulse = 0.9 + 0.1 * Math.sin(timeSec * 4.0);
@@ -345,25 +510,23 @@ export function drawNoahCanvasAura(ctx, cx, cy, tier, timeSec) {
     ctx.beginPath();
     ctx.arc(cx, cy - 58, 78 * pulse, 0, Math.PI * 2);
     ctx.fill();
-    // Tilted starry orbit ring
-    ctx.save();
-    ctx.translate(cx, cy - 52);
-    ctx.rotate(-0.22);
-    ctx.strokeStyle = "rgba(255, 236, 175, 0.82)";
-    ctx.lineWidth = 1.8;
+    // Upright vertical starry halo ring standing behind Noah's back
+    const hx = cx, hy = cy - 58, R = 66;
+    ctx.strokeStyle = "rgba(255, 226, 140, 0.95)";
+    ctx.lineWidth = 3.0;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 60, 20, 0, 0, Math.PI * 2);
+    ctx.arc(hx, hy, R, 0, Math.PI * 2);
     ctx.stroke();
     ctx.strokeStyle = "rgba(180, 225, 255, 0.6)";
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 50, 15, 0, 0, Math.PI * 2);
+    ctx.arc(hx, hy, R - 8, 0, Math.PI * 2);
     ctx.stroke();
-    // Orbiting 4-point stars
+    // Twinkling 4-point stars orbiting along the vertical halo
     for (let i = 0; i < 6; i++) {
       const a = timeSec * 1.6 + (i * Math.PI * 2) / 6;
-      const sx = Math.cos(a) * 60;
-      const sy = Math.sin(a) * 20;
+      const sx = hx + Math.cos(a) * R;
+      const sy = hy + Math.sin(a) * R;
       const r = 5.2 + 2.0 * Math.sin(timeSec * 5 + i);
       ctx.fillStyle = i % 2 === 0 ? "#fff6cc" : "#b8e4ff";
       ctx.beginPath();
@@ -378,16 +541,48 @@ export function drawNoahCanvasAura(ctx, cx, cy, tier, timeSec) {
       ctx.closePath();
       ctx.fill();
     }
-    ctx.restore();
   }
   ctx.restore();
 }
 
-// PixiJS tier aura attached to player/town view container
+// PixiJS tier aura attached to player/town view container.
+// The battle/town world is drawn by the 3D billboard renderer, which only draws
+// sprites (and ellipse decals), not plain Graphics. So the aura is painted with the
+// same 2D drawing code as the previews onto a canvas, uploaded as a texture and
+// shown as a sprite behind Noah.
+const NOAH_AURA_CANVAS = { w: 300, h: 300, ax: 150, ay: 200 };
+// Preview canvases draw Noah at 2.2x with the canvas aura sized for that; in the
+// world Noah is drawn at 1x.
+const NOAH_AURA_WORLD_SCALE = 1 / 1.9;
+
 export function createNoahPixiAura(PIXI, tier) {
   if (!PIXI || tier < 2) return null;
   const root = new PIXI.Container();
   root.label = "noah-aura";
+  let t = 0;
+
+  if (PIXI.Sprite && PIXI.Texture && typeof document !== "undefined") {
+    const { w, h, ax, ay } = NOAH_AURA_CANVAS;
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    const texture = PIXI.Texture.from(canvas);
+    const sprite = new PIXI.Sprite(texture);
+    sprite.anchor.set(ax / w, ay / h);
+    sprite.label = "noah-aura-sprite";
+    root.addChild(sprite);
+    function update(dt) {
+      t += dt || 0.016;
+      ctx.clearRect(0, 0, w, h);
+      drawNoahCanvasAura(ctx, ax, ay, tier, t, NOAH_AURA_WORLD_SCALE);
+      if (texture.source) texture.source.update();
+      else texture.update?.();
+    }
+    update(0);
+    return { view: root, update };
+  }
+
+  // Fallback (no Sprite/Texture available): plain Graphics, as before.
   const ring = new PIXI.Graphics();
   root.addChild(ring);
   const stars = [];
@@ -398,29 +593,23 @@ export function createNoahPixiAura(PIXI, tier) {
       stars.push(g);
     }
   }
-  let t = 0;
   function update(dt) {
     t += dt || 0.016;
     ring.clear();
     if (tier === 2) {
-      const p = 0.88 + 0.12 * Math.sin(t * 3.4);
-      ring.ellipse(0, 2, 34 * p, 13 * p).fill({ color: 0xff8ec8, alpha: 0.28 });
-      ring.ellipse(0, 2, 28 * p, 11 * p).stroke({ width: 2.2, color: 0xffbce2, alpha: 0.9 });
-      ring.ellipse(0, 2, 16 * p, 6 * p).stroke({ width: 1.2, color: 0xffffff, alpha: 0.45 });
+      drawRabbitWalkerAura(rwPixiAdapter(ring), 0, 0, t, 1);
     } else {
       const p = 0.92 + 0.08 * Math.sin(t * 4.2);
-      // Radiant body glow
       ring.circle(0, -34, 44 * p).fill({ color: 0xffe4b5, alpha: 0.16 });
       ring.circle(0, -34, 30 * p).fill({ color: 0xffa6de, alpha: 0.2 });
-      // Ground light circle
       ring.ellipse(0, 2, 34 * p, 13 * p).stroke({ width: 1.8, color: 0xffdf99, alpha: 0.72 });
-      // Starry constellation orbit ring around Noah
-      ring.ellipse(0, -34, 48, 16).stroke({ width: 2.2, color: 0xfff0b8, alpha: 0.9 });
-      ring.ellipse(0, -34, 40, 12).stroke({ width: 1.4, color: 0xaad8ff, alpha: 0.68 });
+      const cy = -38, R = 40;
+      ring.circle(0, cy, R).stroke({ width: 2.2, color: 0xfff0b8, alpha: 0.9 });
+      ring.circle(0, cy, R - 6).stroke({ width: 1.4, color: 0xaad8ff, alpha: 0.68 });
       for (let i = 0; i < stars.length; i++) {
         const a = t * 1.8 + (i * Math.PI * 2) / stars.length;
-        const sx = Math.cos(a) * 48;
-        const sy = -34 + Math.sin(a) * 16;
+        const sx = Math.cos(a) * R;
+        const sy = cy + Math.sin(a) * R;
         const sz = 3.5 + 1.6 * Math.sin(t * 5.5 + i * 1.3);
         const col = i % 2 === 0 ? 0xfff7cc : 0xbce6ff;
         const g = stars[i];
@@ -434,18 +623,80 @@ export function createNoahPixiAura(PIXI, tier) {
   return { view: root, update };
 }
 
-// Create a PixiJS spinning basketball graphic for Noah's ranged basic attack projectile
+// Noah's thrown basketball: 8 rotation frames of the pink lace winged-heart basketball
+// (assets/noah_basketball.png, built by scripts/build-noah-sprites.py).
+export const NOAH_BASKETBALL_FRAMES = 8;
+export const NOAH_BASKETBALL_SRC = new URL("./assets/noah_basketball.png", import.meta.url).href;
+const noahBallFrames = { textures: null, loading: false, failed: false };
+
+function loadNoahBasketballFrames(PIXI) {
+  if (noahBallFrames.textures || noahBallFrames.loading || noahBallFrames.failed) return;
+  if (!PIXI?.Sprite || !PIXI?.Texture || typeof Image === "undefined") return;
+  noahBallFrames.loading = true;
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const count = NOAH_BASKETBALL_FRAMES;
+      const fw = Math.floor(img.naturalWidth / count), fh = img.naturalHeight;
+      const frames = [];
+      for (let i = 0; i < count; i++) {
+        const cv = document.createElement("canvas");
+        cv.width = fw; cv.height = fh;
+        cv.getContext("2d").drawImage(img, i * fw, 0, fw, fh, 0, 0, fw, fh);
+        const tex = PIXI.Texture.from(cv);
+        if (tex?.source) tex.source.scaleMode = "nearest";
+        frames.push(tex);
+      }
+      noahBallFrames.textures = frames;
+    } catch {
+      noahBallFrames.failed = true;
+    }
+    noahBallFrames.loading = false;
+  };
+  img.onerror = () => { noahBallFrames.loading = false; noahBallFrames.failed = true; };
+  img.src = NOAH_BASKETBALL_SRC;
+}
+
+// Fallback while the sprite strip is still loading: a small pink basketball drawn with Graphics.
 export function createBasketballGraphic(PIXI, radius = 9) {
   const g = new PIXI.Graphics();
-  g.circle(0, 0, radius).fill({ color: 0xee6c1e }).stroke({ width: 1.5, color: 0x4a1c08 });
-  // Highlight
-  g.circle(-radius * 0.32, -radius * 0.32, radius * 0.25).fill({ color: 0xffc88a, alpha: 0.85 });
-  // Black basketball seams
-  g.moveTo(-radius + 1, 0).lineTo(radius - 1, 0).stroke({ width: 1.2, color: 0x3b1506 });
-  g.moveTo(0, -radius + 1).lineTo(0, radius - 1).stroke({ width: 1.2, color: 0x3b1506 });
-  g.arc(-radius * 0.58, 0, radius * 0.62, -1.1, 1.1).stroke({ width: 1.1, color: 0x3b1506 });
-  g.arc(radius * 0.58, 0, radius * 0.62, Math.PI - 1.1, Math.PI + 1.1).stroke({ width: 1.1, color: 0x3b1506 });
+  g.circle(0, 0, radius).fill({ color: 0xf59ac0 }).stroke({ width: 1.5, color: 0x8a3a5e });
+  g.circle(-radius * 0.32, -radius * 0.32, radius * 0.25).fill({ color: 0xffd6ea, alpha: 0.85 });
+  g.moveTo(-radius + 1, 0).lineTo(radius - 1, 0).stroke({ width: 1.1, color: 0x8a3a5e });
+  g.moveTo(0, -radius + 1).lineTo(0, radius - 1).stroke({ width: 1.1, color: 0x8a3a5e });
+  g.arc(-radius * 0.58, 0, radius * 0.62, -1.1, 1.1).stroke({ width: 1.0, color: 0x8a3a5e });
+  g.arc(radius * 0.58, 0, radius * 0.62, Math.PI - 1.1, Math.PI + 1.1).stroke({ width: 1.0, color: 0x8a3a5e });
   return g;
+}
+
+function createNoahBasketballProjectile(PIXI) {
+  loadNoahBasketballFrames(PIXI);
+  const root = new PIXI.Container();
+  root.label = "noah-basketball";
+  const fallback = createBasketballGraphic(PIXI, 9);
+  root.addChild(fallback);
+  root._noahBall = { sprite: null, fallback, t: Math.random() * 0.8 };
+  return root;
+}
+
+function updateNoahBasketballProjectile(PIXI, root, dt) {
+  const st = root._noahBall;
+  if (!st) return;
+  st.t += dt || 0.016;
+  const frames = noahBallFrames.textures;
+  if (frames && !st.sprite && PIXI?.Sprite) {
+    const sp = new PIXI.Sprite(frames[0]);
+    sp.anchor.set(0.5);
+    root.addChild(sp);
+    st.sprite = sp;
+    if (st.fallback) { root.removeChild(st.fallback); st.fallback.destroy?.(); st.fallback = null; }
+  }
+  if (st.sprite) {
+    // The 8 frames are the ball's own rotation, so cycle them instead of spinning the sprite.
+    st.sprite.texture = frames[Math.floor(st.t * 12) % frames.length];
+  } else {
+    root.rotation += (dt || 0.016) * 10;
+  }
 }
 
 // Hook into battle startup: attach Noah's tier aura and basketball projectile for ranged weapons
@@ -466,6 +717,7 @@ export function armNoah(game, basicWeapon, weaponDef, { PIXI, character } = {}) 
   // 2. If ranged weapon equipped (and not Enma 1199), turn basic attack projectiles into spinning basketballs!
   if (weaponDef && weaponDef.itemId !== 1199 && isNoahRangedWeapon(weaponDef.wtype) && PIXI && game) {
     game._noahBasketball = true;
+    loadNoahBasketballFrames(PIXI);
   }
 }
 
@@ -484,13 +736,13 @@ export function noahTick(game, dt) {
       const PIXI = game._noahPixi;
       if (PIXI) {
         p.view.removeChildren();
-        const ball = createBasketballGraphic(PIXI, 10);
+        const ball = createNoahBasketballProjectile(PIXI);
         p.view.addChild(ball);
         p._noahBallSprite = ball;
       }
     }
     for (const p of game.projectiles) {
-      if (p._noahBallSprite) p._noahBallSprite.rotation += (dt || 0.016) * 10;
+      if (p._noahBallSprite) updateNoahBasketballProjectile(game._noahPixi, p._noahBallSprite, dt);
     }
   }
 }
