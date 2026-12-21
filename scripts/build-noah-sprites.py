@@ -292,12 +292,12 @@ def build_v2_sets(src_dir):
     walk = {}
     # S: source frames 6,7 turn the head sideways; rebuild a symmetric frontal loop
     # from the clean frontal frame 0 with alternating foot steps.
-    walk[0] = nv2.synth_front_walk(nv2.pad_canvas(front[0]))
+    walk[0] = nv2.v7_front_walk(idle[0])
     walk[1] = [nv2.pad_canvas(f) for f in sw]
     walk[7] = [nv2.pad_canvas(f) for f in se]
-    walk[2] = nv2.synth_side_walk(nv2.pad_canvas(idle[2]))
-    walk[3] = nv2.synth_backdiag_walk(nv2.pad_canvas(idle[3]))
-    walk[4] = nv2.synth_back_walk(nv2.pad_canvas(idle[4]))
+    walk[2] = nv2.v7_side_walk(idle[2])
+    walk[3] = nv2.v7_backdiag_walk(idle[3])
+    walk[4] = nv2.v7_back_walk(idle[4])
     walk[6] = [ImageOps.mirror(f) for f in walk[2]]
     walk[5] = [ImageOps.mirror(f) for f in walk[3]]
     res = {"idle": idle, "walk": walk, "scales": scales}
@@ -437,6 +437,10 @@ def build_variant(src_dir, name, mode):
     # back dirs -> N view
     brief_view = {0: "S", 7: "E", 6: "E", 1: "W", 2: "W", 3: "N", 4: "N", 5: "N"}
     swing = [0, 1, 1, 0, 0, -1, -1, 0]
+    # (dx, dy) grip adjustment per RO dir so the handle meets the paw
+    bag_grip = {0: (-2, 3), 1: (2, 3), 2: (2, 3), 3: (2, 2), 4: (2, 2), 5: (-2, 2), 6: (-2, 3), 7: (-2, 3)}
+    # ball bottom height above feet per walk frame: paw -> ground -> paw, twice
+    dribble = [9, 5, 1, 5, 9, 5, 1, 5]
     bob = [0, -1, 0, 1, 0, -1, 0, 1]
 
     body_metrics = []  # (label, dir, frame, body_w, body_h, ox, oy)
@@ -451,15 +455,19 @@ def build_variant(src_dir, name, mode):
         if mode == "bag":
             sprite, dx, above = briefcase[brief_view[d]]
             sw = swing[phase] if action == "walk" else 0
+            # lift the briefcase and tuck it toward the body so its handle sits in
+            # the gripping paw: the briefcase is carried in the hand (手提), not
+            # resting beside the feet.
+            gx, gy = bag_grip[d]
             # swing along facing: small horizontal sway, never vertical (keeps baseline)
-            placed, anc = overlay_sprite_at(placed, anc, sprite, dx + sw, above, behind=(d in (3, 4, 5)))
+            placed, anc = overlay_sprite_at(placed, anc, sprite, dx + gx + sw, above + gy, behind=(d in (3, 4, 5)))
         elif mode == "ball" and ball is not None:
-            bb = bob[phase] if action == "walk" else 0
-            # ball held at hip; offsets relative to anchor x and feet
+            # dribbling (運球): while walking the ball bounces between the paw and
+            # the ground twice per cycle; idle holds it up beside the hip.
             # (centre x offset from torso centroid, ball bottom height above feet)
-            pos = {0: (12, 3), 7: (13, 3), 6: (13, 4), 1: (-13, 3), 2: (-13, 4),
-                   3: (12, 6), 4: (11, 6), 5: (-12, 6)}[d]
-            feet_above = pos[1] + bb
+            pos = {0: (13, 9), 7: (14, 9), 6: (13, 9), 1: (-14, 9), 2: (-13, 9),
+                   3: (14, 9), 4: (13, 9), 5: (-14, 9)}[d]
+            feet_above = dribble[phase] if action == "walk" else pos[1]
             placed, anc = overlay_sprite_at(placed, anc, ball, pos[0], feet_above, behind=(d in (3, 4, 5)))
         return placed, anc
 
