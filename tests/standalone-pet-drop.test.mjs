@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { ANT_NEST_STAGE, MAYA_PET } from "../ro-survivors-frontend-2026-12-02/standalone-ant-hell.js";
+import { ALICE_EGG, ALICE_PET, ALIZA_EGG, ALIZA_PET, KNIGHTS_ID, KNIGHTS_STAGE } from "../ro-survivors-frontend-2026-12-02/standalone-glast-heim.js";
+import { XMAS_STAGE, XMAS_GARM_EGG, XMAS_GARM_PET } from "../ro-survivors-frontend-2026-12-02/standalone-xmas.js";
 import * as erdi from "../ro-survivors-frontend-2026-12-02/standalone-erdi.js";
 import * as chungE from "../ro-survivors-frontend-2026-12-02/standalone-chung-e-pet.js";
 
@@ -22,9 +24,11 @@ const implementations = [
   extract("function isStandaloneSnakePet(", "function un("),
   extract("function un(", "const fb="),
   extract("function Ft(", "function N_("),
+  extract("const fb=1e3,D5=", "function N5("),
   extract("function z_(", "function yb("),
+  extract("function kw(", "function Aa("),
   "function rollEgg(e,l=false,c=1){" + extract(
-    "const h=$n[e.def.id],snakeEgg=", "const m=e.def.boss===",
+    "const h=$n[e.def.id],festivalEgg=", "const m=e.def.boss===",
   ) + "}",
   "function restoreEggLocks(e){" + extract(
     "for(const i of this.runEggs)", "const t=this.weapons.find",
@@ -37,17 +41,18 @@ function fixture({ standalone = true, roll = 0, pets = {}, world = {} } = {}) {
   let state = { pets: structuredClone(pets) }, randomCalls = 0, writes = 0;
   const drops = [];
   const context = {
-    ...bonuses, MAYA_PET, Fo: [{ id: "another_secret", egg: 9999, secret: true }],
+    ...bonuses, MAYA_PET, ALICE_EGG, ALICE_PET, ALIZA_EGG, ALIZA_PET, XMAS_GARM_EGG, XMAS_GARM_PET, Fo: [{ id: "another_secret", egg: 9999, secret: true }],
     ERDI_MONSTER: erdi.ERDI_MONSTER, ERDI_STAGE: erdi.ERDI_STAGE, ERDI_SCRIPT: erdi.ERDI_SCRIPT,
     ERDI_EGG: erdi.ERDI_EGG, ERDI_BONUSES: erdi.ERDI_BONUSES, ERDI_PET: erdi.ERDI_PET, Xe: {}, pt: {},
     CHUNG_E_ID: chungE.CHUNG_E_ID, CHUNG_E_EGG: chungE.CHUNG_E_EGG, CHUNG_E_PET: chungE.CHUNG_E_PET,
-    chungEBonuses: chungE.chungEBonuses, isChungEPet: chungE.isChungEPet, d: key => key,
+    chungEBonuses: chungE.chungEBonuses, isChungEPet: chungE.isChungEPet,
     isStandaloneGame: () => standalone,
     ge: () => { randomCalls++; return roll; }, Gn: 0,
     awardStandaloneShadowDyeForKill: () => false,
     Ln: () => structuredClone(state),
     ww: next => { state = next; writes++; },
-    D5: 250, fb: 1000, O_: 5,
+    d: (key, args) => key.replace(/\{(\w+)\}/g, (_, k) => args[k]),
+    Aa: id => id,
   };
   vm.createContext(context);
   vm.runInContext(implementations, context);
@@ -69,6 +74,68 @@ function fixture({ standalone = true, roll = 0, pets = {}, world = {} } = {}) {
 }
 
 const practice = { stageId: ANT_NEST_STAGE, script: {} };
+
+const hall = { stageId: KNIGHTS_ID, script: KNIGHTS_STAGE };
+test("Aliza requires only Loyal Alice and keeps her without any boss kills", () => {
+  const f = fixture({ world: hall });
+  assert.equal(f.eggMap[ALIZA_EGG], undefined);
+  f.kill("aliza");
+  f.kill("dark_illusion");
+  assert.deepEqual(f.drops, []);
+  f.settle([ALIZA_EGG]);
+  assert.equal(f.state().pets.aliza, undefined);
+  assert.equal(f.context.G_("aliza", {}), false);
+  f.settle([ALICE_EGG]);
+  f.settle([], "alice", (909 - 250) * 5);
+  assert.equal(f.context.G_("aliza", { dark_illusion: 5, aliza: 5 }), false);
+  f.settle([], "alice", 5);
+  const before = f.state().pets.alice, writes = f.writes();
+  assert.equal(f.context.G_("aliza", {}), true);
+  assert.equal(f.state().pets.aliza.intimacy, 250);
+  assert.deepEqual(f.state().pets.alice, before);
+  assert.equal(f.context.G_("aliza", {}), false);
+  assert.equal(f.writes(), writes + 1);
+});
+
+test("existing evolutions still count the evolved monster itself", () => {
+  const f = fixture({ pets: { poring: { intimacy: 910 } } });
+  assert.equal(f.context.G_("mastering", { dark_illusion: 5 }), false);
+  assert.equal(f.context.G_("mastering", { mastering: 5 }), true);
+});
+
+test("only Alice rolls egg 9027 at a fixed 1% per kill, including Easy and maximum difficulty", () => {
+  assert.equal(ALICE_EGG, 9027);
+  for (const [easy, multiplier] of [[1, 1], [0, 1], [0, 2.5]]) {
+    const world = { ...hall, difficulty: { easy } };
+    const hit = fixture({ world, roll: .009999 });
+    assert.equal(hit.eggMap[9027], "alice");
+    for (const { id } of KNIGHTS_STAGE.bosses) hit.kill(id);
+    hit.kill("raydric", { boss: null });
+    hit.kill("alice", { boss: null, blocked: true });
+    assert.equal(hit.randomCalls(), 0);
+    hit.kill("alice", { boss: null, multiplier });
+    hit.kill("alice", { boss: null, multiplier });
+    assert.deepEqual(hit.drops, [["egg", 24, 24, 0, 9027, 0]]);
+    assert.equal(hit.randomCalls(), 1);
+    const miss = fixture({ world, roll: .01 });
+    miss.kill("alice", { boss: null, multiplier });
+    assert.deepEqual(miss.drops, []);
+  }
+});
+
+test("Alice hatches once at settlement and never drops for an owner or after a checkpoint", () => {
+  const f = fixture({ world: hall });
+  f.restore([], [{ kind: "egg", ref: 9027 }]);
+  f.kill("alice", { boss: null });
+  assert.equal(f.randomCalls(), 0);
+  assert.deepEqual(f.state().pets, {});
+  f.settle([9027]);
+  assert.equal(f.state().pets.alice.intimacy, 250);
+  const owner = fixture({ world: hall, pets: f.state().pets });
+  owner.kill("alice", { boss: null });
+  assert.equal(owner.randomCalls(), 0);
+  assert.deepEqual(owner.drops, []);
+});
 
 test("Maya's pet egg uses the 1% boss rate and the difficulty multiplier in solo practice", () => {
   for (const multiplier of [1, 2]) {
@@ -218,6 +285,56 @@ test("an uncollected snake egg also keeps its drop lock after resuming", () => {
   assert.deepEqual(f.drops, []);
   assert.equal(f.randomCalls(), 0);
   assert.deepEqual(f.state(), { pets: {} });
+});
+
+const snowFestival = { stageId: XMAS_STAGE, script: { season: true } };
+
+test("Garm drops the Garm Baby egg at the 1% boss rate times the loot multiplier in the Snow Festival", () => {
+  for (const multiplier of [1, 2]) {
+    const hit = fixture({ world: snowFestival, roll: .01 * multiplier - .000001 });
+    assert.equal(hit.eggMap[XMAS_GARM_EGG], "garm");
+    hit.kill("garm", { multiplier });
+    hit.kill("garm", { multiplier });
+    assert.deepEqual(hit.drops, [["egg", 24, 24, 0, XMAS_GARM_EGG, 0]]);
+    assert.equal(hit.randomCalls(), 1);
+    const miss = fixture({ world: snowFestival, roll: .01 * multiplier });
+    miss.kill("garm", { multiplier });
+    assert.deepEqual(miss.drops, []);
+  }
+});
+
+test("only Garm in the local Snow Festival can drop the Garm Baby egg", () => {
+  for (const [world, id, options] of [
+    [snowFestival, "garm_baby", { boss: null }], [snowFestival, "garm_pup", { boss: null }],
+    [snowFestival, "knight_of_windstorm"], [{ stageId: "louyang", script: { season: true } }, "garm"],
+    [{ stageId: "prontera", script: {} }, "garm"], [{ ...snowFestival, localStageLoot: false }, "garm"],
+    [snowFestival, "garm", { blocked: true }],
+  ]) {
+    const f = fixture({ world });
+    f.kill(id, options);
+    assert.equal(f.randomCalls(), 0, `${world.stageId}/${id}`);
+    assert.deepEqual(f.drops, []);
+  }
+  // Evil Snake Lord's egg stays in the Lantern Festival.
+  const snake = fixture({ world: snowFestival }); snake.kill("dark_snake_lord");
+  assert.deepEqual(snake.drops, []);
+  assert.equal(fixture({ standalone: false }).eggMap[XMAS_GARM_EGG], undefined);
+  assert.equal(XMAS_GARM_PET.petName, "Garm Baby");
+});
+
+test("a Garm Baby egg hatches once and an owned Garm Baby never drops another", () => {
+  const f = fixture({ world: snowFestival });
+  f.settle([XMAS_GARM_EGG]);
+  assert.equal(f.state().pets.garm.intimacy, 250);
+  const owned = fixture({ world: snowFestival, pets: f.state().pets });
+  owned.kill("garm");
+  assert.equal(owned.randomCalls(), 0);
+  owned.settle([XMAS_GARM_EGG]);
+  assert.deepEqual(JSON.parse(JSON.stringify(owned.state())), JSON.parse(JSON.stringify(f.state())));
+  const resumed = fixture({ world: snowFestival });
+  resumed.restore([XMAS_GARM_EGG], []);
+  resumed.kill("garm");
+  assert.deepEqual(resumed.drops, []);
 });
 
 test("the 兔二弟 pet never drops from a kill; it is only granted by the trial", () => {

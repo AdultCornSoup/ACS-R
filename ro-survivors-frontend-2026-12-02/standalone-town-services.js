@@ -1,6 +1,5 @@
-// Central-plaza service NPCs repeated at the south gate. Each one opens the
-// same panel as in Prontera and reads the same local save; the NPC itself is
-// local map scenery like the captain, never a Presence participant.
+// South Gate NPCs use the original service panels. Like the captain, they
+// are local map scenery, never Presence participants.
 
 // The city gate's four-cell passage is centred 4.5 collision cells west of
 // the spawn.
@@ -14,10 +13,12 @@ export const TOWN_GATE_DX = -4.5;
 // the guard house and the trees beside the gate, leaving the gate path open;
 // players arrive between them, as at the fountain. dir faces the path.
 // The special dungeon NPC stands against the wall behind the festival host.
-// Offset it to the east so the host's label clears its sprite.
+// Offset it to the east so the host's label clears its sprite. Santa (the Snow
+// Festival) stands to the host's right, as in the fountain plaza.
 export const TOWN_PLAZA_LAYOUT = Object.freeze({
   event: { x: 9, y: -23, dir: 0 },
   festival: { x: 7, y: -18, dir: 1 },
+  xmas: { x: 12, y: -18, dir: 1 },
   chronicle: { x: -4, y: -15, dir: 7 },
   captain: { x: 4, y: -15, dir: 0 },
   petkeeper: { x: -9, y: -14, dir: 7 },
@@ -28,6 +29,7 @@ export const TOWN_PLAZA_LAYOUT = Object.freeze({
   vendor: { x: 9, y: -4, dir: 3 },
   librarian: { x: -4, y: -1, dir: 5 },
   armory: { x: 4, y: -1, dir: 3 },
+  postman: { x: 10, y: 1.5, dir: 3 },
 });
 export const TOWN_SERVICE_LAYOUT = Object.freeze(Object.fromEntries(
   Object.entries(TOWN_PLAZA_LAYOUT).filter(([id]) => id !== "captain")));
@@ -124,7 +126,8 @@ export function mountTownServices({ lobby, area, services, context = {} }) {
     refresh,
     destroy() {
       destroyed = true;
-      for (const { npc, choose } of mounted) {
+      for (const { service, npc, choose } of mounted) {
+        service.destroy?.();
         npc.label.removeEventListener("click", choose);
         npc.label.removeEventListener("keydown", choose);
       }

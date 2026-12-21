@@ -37,6 +37,9 @@ export const PET_NAMES_ZH = Object.freeze({
   chung_e: "小青",
   maya: "蟻后",
   erdi: "兔二弟",
+  alice: "愛麗絲女僕",
+  aliza: "阿麗莎",
+  garm: "卡崙寶寶",
 });
 
 // raw: the name the game stores (English for monsters); translate: the game's

@@ -47,10 +47,10 @@ test("the pet is left out of PvP fighters and only concerns erdi", () => {
 test("the pet egg can never drop and the pet is not secret, so it shows in the album", () => {
   assert.equal(ERDI_PET.canDrop({}, {}), false);
   assert.equal(ERDI_PET.secret, undefined);
-  assert.equal(ERDI_EGG, 9150);
+  assert.equal(ERDI_EGG, 9152);
   assert.match(ERDI_PET.hint((es, en, zh) => zh), /兔二弟的試煉/);
   const manifest = JSON.parse(readFileSync(new URL("assets/manifest.json", front)));
-  assert.equal(manifest.items[String(ERDI_EGG)].icon, "items/9150.png");
+  assert.equal(manifest.items[String(ERDI_EGG)].icon, "items/9152.png");
   for (const sheet of ["npc_erdi", "erdi", "erdi_pet"]) assert.equal(manifest.sprites[sheet], "sprites/" + sheet + ".json");
 });
 
