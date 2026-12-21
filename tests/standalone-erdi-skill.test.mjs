@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import {
   ERDI_SKILL, erdiSkillLevel, erdiSkillCooldown, erdiSkillReady, erdiSkillLeft, castErdiSkill, releaseErdiSlows,
-  erdiSkillName, erdiSkillText, erdiRoarBuffInfo, erdiSkillTargets, erdiSkillLabel, erdiButtonSpot, setErdiSkillText,
+  erdiSkillName, erdiSkillText, erdiRoarBuffInfo, erdiSkillTargets, erdiSkillLabel, erdiButtonSpot, erdiPortraitPhoneSpot, setErdiSkillText,
 } from "../ro-survivors-frontend-2026-12-02/standalone-erdi-skill.js";
 import { ERDI_STAGE, ERDI_ROAR_BUFF, erdiGuard, erdiRoarDamage, erdiPetText } from "../ro-survivors-frontend-2026-12-02/standalone-erdi.js";
 
@@ -173,6 +173,18 @@ test("the button sits right of the skill bar, or above its right end when the sc
   assert.deepEqual(erdiButtonSpot({ left: 480, right: 800, top: 818, height: 69 }, 58, { width: 1280, height: 900 }), { left: 810, top: 824 });
   assert.deepEqual(erdiButtonSpot({ left: 84, right: 307, top: 786, height: 48 }, 52, { width: 390, height: 844 }), { left: 317, top: 784 });
   assert.deepEqual(erdiButtonSpot({ left: 40, right: 330, top: 786, height: 48 }, 52, { width: 360, height: 800 }), { left: 278, top: 724 });
+});
+
+test("portrait phones: the button sits above the consumables row, left of the auto strip", () => {
+  // 390×844 portrait: consumables row top 717, auto strip left 324, 52 px button
+  assert.deepEqual(erdiPortraitPhoneSpot({ top: 717 }, { left: 324, width: 56 }, 52, { width: 390, height: 844 }), { left: 264, top: 657 });
+  // 320×568 portrait
+  assert.deepEqual(erdiPortraitPhoneSpot({ top: 451 }, { left: 254, width: 56 }, 52, { width: 320, height: 568 }), { left: 194, top: 391 });
+  // no auto strip: keep the right margin
+  assert.deepEqual(erdiPortraitPhoneSpot({ top: 717 }, null, 52, { width: 390, height: 844 }), { left: 322, top: 657 });
+  const source = readFileSync(new URL("standalone-erdi-skill.js", front), "utf8");
+  // only phone-ui in portrait takes the new spot
+  assert.match(source, /classList\.contains\("phone-ui"\) && view\.height > view\.width/);
 });
 
 test("text in all five languages, and the pet card names the skill", () => {

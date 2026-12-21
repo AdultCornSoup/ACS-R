@@ -192,6 +192,19 @@ html.touch #erdi-skill{width:52px;height:52px}
 
 const typing = target => !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName ?? ""));
 
+// Portrait phones: the skill bar spans the bottom and the consumables row
+// (#runitems) sits right above it, so "above the bar's right end" landed on
+// that row's stats button, under the right-side auto strip. Put the button
+// instead just above the consumables row, left of the auto strip (#battle-controls),
+// still in the right thumb's reach. Landscape phones and desktop keep the spot below.
+export function erdiPortraitPhoneSpot(items, controls, size, view) {
+  const gap = 8, margin = 8;
+  const stripLeft = controls && controls.width > 0 ? controls.left : view.width - margin;
+  const left = Math.max(margin, Math.min(stripLeft - gap - size, view.width - size - margin));
+  const top = Math.max(margin, items.top - gap - size);
+  return { left: Math.round(left), top: Math.round(top) };
+}
+
 // Places the button just right of the skill bar, centred on it; when that
 // would leave the screen, it goes above the bar's right end.
 export function erdiButtonSpot(bar, size, view) {
@@ -255,7 +268,18 @@ export function mountErdiSkill({ game, text, icon, kit = {}, doc = globalThis.do
     const rect = bar.getBoundingClientRect();
     if (!rect.width) return;
     const size = button.offsetWidth || 58;
-    const spot = erdiButtonSpot(rect, size, { width: win?.innerWidth ?? 1280, height: win?.innerHeight ?? 900 });
+    const view = { width: win?.innerWidth ?? 1280, height: win?.innerHeight ?? 900 };
+    let spot = erdiButtonSpot(rect, size, view);
+    const items = doc.getElementById("runitems");
+    if (items && doc.documentElement.classList.contains("phone-ui") && view.height > view.width
+      && (win?.matchMedia?.("(orientation: portrait)").matches ?? true)) {
+      const itemsRect = items.getBoundingClientRect();
+      if (itemsRect.width) {
+        const controls = doc.getElementById("battle-controls");
+        const controlsRect = controls && !controls.hidden ? controls.getBoundingClientRect() : null;
+        spot = erdiPortraitPhoneSpot(itemsRect, controlsRect, size, view);
+      }
+    }
     const sig = spot.left + "," + spot.top;
     if (sig === lastSpot) return;
     lastSpot = sig;
