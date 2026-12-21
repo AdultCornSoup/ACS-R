@@ -495,10 +495,13 @@ export function drawNoahCanvasAura(ctx, cx, cy, tier, timeSec, scale = 1) {
   if (!ctx || tier < 2) return;
   ctx.save();
   if (scale !== 1) { ctx.translate(cx, cy); ctx.scale(scale, scale); ctx.translate(-cx, -cy); }
-  if (tier === 2) {
-    // 2nd job 兔行者: pink-and-gold heart-lace magic circle + swirling ribbons + floating hearts
+  if (tier >= 2) {
+    // 2nd job 兔行者 (and 超新星諾亞): pink-and-gold heart-lace magic circle + swirling ribbons + floating hearts
     drawRabbitWalkerAura(rwCanvasAdapter(ctx), cx, cy, timeSec, 1.45);
-  } else if (tier >= 3) {
+  }
+  if (tier >= 3) {
+    // Advanced job 超新星諾亞: keeps the full 兔行者 aura (drawn above) and adds its
+    // own radiant glow + upright vertical starry halo ring behind the back.
     // Advanced job 超新星諾亞: radiant glow + rotating starry constellation ring
     const pulse = 0.9 + 0.1 * Math.sin(timeSec * 4.0);
     // Radiant aura behind body
@@ -596,9 +599,10 @@ export function createNoahPixiAura(PIXI, tier) {
   function update(dt) {
     t += dt || 0.016;
     ring.clear();
-    if (tier === 2) {
+    if (tier >= 2) {
       drawRabbitWalkerAura(rwPixiAdapter(ring), 0, 0, t, 1);
-    } else {
+    }
+    if (tier >= 3) {
       const p = 0.92 + 0.08 * Math.sin(t * 4.2);
       ring.circle(0, -34, 44 * p).fill({ color: 0xffe4b5, alpha: 0.16 });
       ring.circle(0, -34, 30 * p).fill({ color: 0xffa6de, alpha: 0.2 });
