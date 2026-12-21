@@ -18,7 +18,7 @@ from PIL import Image
 
 FRONT = Path(__file__).resolve().parent.parent / "ro-survivors-frontend-2026-12-02" / "assets"
 SPRITES, ITEMS = FRONT / "sprites", FRONT / "items"
-EGG_ID = 9150
+EGG_ID = 9152
 BOSS_HEIGHT = 150     # the trial boss towers over the ~100 px player
 NPC_WIDTH = 132       # plaza NPC lying down, about as wide as the other NPCs
 PET_HEIGHT = 42       # half a player character (~84 px on screen), as asked

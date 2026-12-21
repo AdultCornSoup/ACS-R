@@ -26,22 +26,24 @@ export function resolveReveal(game, ambushSeconds, throwFan) {
   }
 }
 
-// Separate the Assassin's short-lived buffs from the shared stat slots used
-// by Shadowstep and other skills. The existing buff map is also checkpointed.
+// Keep overlapping skills out of the shared stat slots. The existing buff
+// map is also checkpointed.
 const separateStats = new Map([
   ["cloaking", ["damage", "speed", "crit"]],
   ["enchant_poison", ["damage", "speed", "crit"]],
   ["advanced_katar_mastery", ["damage", "crit"]],
   ["advanced_deadly_poison", ["damage"]],
+  ["weapon_perfection", ["damage"]],
+  ["advanced_overthrust_max", ["damage"]],
 ]);
 export function buffKey(stat, skill) {
   return separateStats.get(skill)?.includes(stat) ? skill + "." + stat : stat;
 }
 
-// The base bonuses and the on-cast talents of Cloaking have different
-// durations even though the same skill triggers them.
+// Cloaking and Weapon Perfection have base bonuses with different durations
+// from their on-cast talents.
 const sources = new Map([
-  ["damage", ["cloakDamage"]],
+  ["damage", ["cloakDamage", "weaponPerfectionDamage"]],
   ["speed", ["cloakSpeed"]],
   ["crit", ["cloakExitCrit"]],
 ]);
@@ -64,11 +66,18 @@ export function effectiveBuff(game, stat) {
   return best;
 }
 
-// The HUD uses the same winner as combat, including when a shorter buff expires.
+// Keep these timers visible while another skill supplies the higher bonus.
+const assassinTimers = new Set([
+  "cloaking", "enchant_poison", "advanced_katar_mastery", "advanced_deadly_poison",
+]);
 export function* visibleBuffs(game) {
   for (const [key, buff] of game.buffs) {
     if (!buff.skill || buff.until <= game.time) continue;
     const stat = statFor.get(key) ?? key;
-    if (!sources.has(stat) || effectiveBuff(game, stat) === buff) yield [stat, buff];
+    const best = sources.has(stat) ? effectiveBuff(game, stat) : buff;
+    // Weapon Perfection retains its independent bonus against bosses and elites.
+    if (buff === best || assassinTimers.has(buff.skill) || buff.skill === "weapon_perfection") {
+      yield [stat, buff, best];
+    }
   }
 }

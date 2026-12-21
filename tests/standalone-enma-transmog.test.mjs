@@ -11,8 +11,9 @@ const manifest = JSON.parse(read("assets/manifest.json"));
 test("二弟的閻魔刀登記為武器外觀，且人人都能自由選用", () => {
   assert.ok(soul.includes('en[1199]??={id:1199,slot:"weapon",wtype:"양손검"};'));
   assert.ok(soul.includes("en[1199]&&t.add(1199);return t"), "listed as owned");
-  assert.ok(/function jX\(t\)\{[^]*?en\[1199\]&&o\.add\(1199\)/.test(soul), "worn look survives reload");
-  assert.ok(/function HX\(t,e\)\{[^]*?en\[1199\]&&o\.add\(1199\)/.test(soul), "presets keep the look");
+  assert.ok(/function readOutfit\(outfit, ownedIds\) \{[^]*?if \(en\[1199\]\) owned\.add\(1199\);/.test(soul), "worn look & presets survive reload via readOutfit");
+  assert.ok(/function jX\(id\) \{[^]*?readOutfit\(/.test(soul), "jX uses readOutfit");
+  assert.ok(/function HX\(id, preset\) \{[^]*?readOutfit\(/.test(soul), "HX uses readOutfit");
   assert.equal(manifest.items["1199"].name, "二弟的閻魔刀");
   assert.ok(existsSync(new URL("assets/items/1199.png", front)), "icon");
 });

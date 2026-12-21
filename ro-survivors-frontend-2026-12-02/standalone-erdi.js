@@ -29,7 +29,7 @@
 
 export const ERDI_NPC = Object.freeze({ id: "erdi", sheet: "npc_erdi", x: 280, y: 45, dir: 0 });
 export const ERDI_STAGE = "erdi_trial";
-export const ERDI_EGG = 9150;
+export const ERDI_EGG = 9152;
 export const ERDI_TRIAL = Object.freeze({ seconds: 30, maxHits: 6, hitShare: .1, invulnerable: .6, exitDelay: 2600 });
 // Hell trial: one touch and you are out; body contact counts within touch px.
 export const ERDI_HELL = Object.freeze({ seconds: 30, maxHits: 1, touch: 18 });

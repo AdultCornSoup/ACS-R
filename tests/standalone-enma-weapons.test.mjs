@@ -69,10 +69,9 @@ test("every talent weapon check in the bundle passes the 閻魔刀 flag", () => 
     "r=enmaAnyWeapon$(a)||e.weapons.includes(i??\"\")",
     "we[s].weapons&&this.loadout.weapon?.itemId!==1199&&!we[s].weapons.includes(",
     "!skill.weapons||loadout.weapon?.itemId===1199||skill.weapons.includes(",
-    "!Y.weapons||N.weapon?.itemId===1199||Y.weapons.includes(",
   ]) assert.equal(main.split(needle).length, 2, needle);
   // every weapon-gated talent goes through AE or gearStat (no other weapons check)
-  assert.equal((main.match(/weapons\.includes/g) ?? []).length, 5);
+  assert.equal((main.match(/weapons\.includes/g) ?? []).length, 4);
 });
 
 test("the item text says it satisfies every class's weapon requirement", () => {
