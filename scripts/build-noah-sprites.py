@@ -26,6 +26,7 @@ DEFAULT_SRC = Path("/workspace/noah-sprites")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ro_asset_packing import pack_sprite_atlas, save_png
+import noah_walk_v2 as nv2
 
 TARGET_STAND_H = 74  # Matches RO standing character height (body_taekwon_m is ~73 px)
 
@@ -223,6 +224,158 @@ def quantize_to_indexed_atlas(rgba_frames):
     return indexed_frames, pal_img
 
 
+# ---------------------------------------------------------------------------
+# New 8-direction idle + walk (walk-v2 sources). See noah_walk_v2.py for the
+# shadow removal, uniform scaling and anchoring rules.
+# ---------------------------------------------------------------------------
+BASELINE_PAD = 4  # oy = feet_bottom_edge - 4 (same convention as normalize_frame)
+_v2_cache = {}
+
+
+def place_locked(im, body_ref=None):
+    """Anchor a game-scale frame: lowest foot on a fixed baseline, torso centroid at
+    a fixed centre x. Returns (trimmed_image, (ox, oy), metrics)."""
+    im = im.convert("RGBA")
+    cx = nv2.torso_centroid_x(body_ref if body_ref is not None else im)
+    foot = nv2.lowest_foot_row(body_ref if body_ref is not None else im)
+    # generous canvas
+    cw = im.width + 80
+    ch = im.height + 40
+    base_edge = ch - 10  # exclusive bottom edge of feet
+    left = round(cw / 2 - cx)
+    top = base_edge - (foot + 1)
+    canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    canvas.alpha_composite(im, (left, top))
+    ax = cw / 2
+    ay = base_edge - BASELINE_PAD
+    box = canvas.getbbox()
+    cropped = canvas.crop(box)
+    ox = int(round(ax - box[0]))
+    oy = int(round(ay - box[1]))
+    return cropped, (ox, oy)
+
+
+def build_v2_sets(src_dir):
+    """Return dict with idle[8] and walk[8][8] bare game-scale frames keyed by RO dir
+    (0=S,1=SW,2=W,3=NW,4=N,5=NE,6=E,7=SE), plus scale factors."""
+    key = str(src_dir)
+    if key in _v2_cache:
+        return _v2_cache[key]
+    v2 = Path(src_dir) / nv2.WALK_V2
+    idle_src = nv2.load_clean_strip(v2 / "01_idle_8dir_a.png", "idle", 8)
+    front_src = nv2.load_clean_strip(v2 / "02_walk_front.png", "walk", 8)
+    se_src = nv2.load_clean_strip(v2 / "04_walk_se.png", "walk", 8)
+    sw_src = nv2.load_clean_strip(v2 / "05_walk_sw.png", "walk", 8)
+
+    scales = []
+    idle_scaled = []
+    for f in idle_src:
+        t, s = nv2.uniform_scale_to_height(f)
+        idle_scaled.append(t)
+        scales.append(s)
+    # source order of 01_idle_8dir_a: [S, SW, SE, W, N, E, NW, NE]
+    idle_map = [0, 1, 3, 6, 4, 7, 5, 2]
+    idle = {d: idle_scaled[idle_map[d]] for d in range(8)}
+
+    def scaled_list(src):
+        out = []
+        for f in src:
+            t, s = nv2.uniform_scale_to_height(f)
+            out.append(t)
+            scales.append(s)
+        return out
+
+    se = scaled_list(se_src)
+    sw = scaled_list(sw_src)
+    front = scaled_list(front_src)
+
+    walk = {}
+    # S: source frames 6,7 turn the head sideways; rebuild a symmetric frontal loop
+    # from the clean frontal frame 0 with alternating foot steps.
+    walk[0] = nv2.synth_front_walk(nv2.pad_canvas(front[0]))
+    walk[1] = [nv2.pad_canvas(f) for f in sw]
+    walk[7] = [nv2.pad_canvas(f) for f in se]
+    walk[2] = nv2.synth_side_walk(nv2.pad_canvas(idle[2]))
+    walk[3] = nv2.synth_backdiag_walk(nv2.pad_canvas(idle[3]))
+    walk[4] = nv2.synth_back_walk(nv2.pad_canvas(idle[4]))
+    walk[6] = [ImageOps.mirror(f) for f in walk[2]]
+    walk[5] = [ImageOps.mirror(f) for f in walk[3]]
+    res = {"idle": idle, "walk": walk, "scales": scales}
+    _v2_cache[key] = res
+    return res
+
+
+def load_briefcase_sprites(src_dir):
+    """Extract the pink briefcase (with its handle) from 02_bag_idle_4dir.png by
+    separating it from 09_bare_idle_4dir.png along its dark outline.
+    Returns dict view -> (sprite_at_game_scale, dx_from_torso_cx, bottom_above_feet)."""
+    bag = np.array(Image.open(Path(src_dir) / "02_bag_idle_4dir.png").convert("RGBA"))
+    bare = np.array(Image.open(Path(src_dir) / "09_bare_idle_4dir.png").convert("RGBA"))
+    w = bag.shape[1] // 4
+    out = {}
+    for i, view in enumerate(("S", "E", "N", "W")):
+        b = bag[:, i * w:(i + 1) * w]
+        r = bare[:, i * w:(i + 1) * w]
+        sprite = nv2.extract_briefcase(b, r)
+        ys, xs = np.where(r[:, :, 3] > 128)
+        top, bot = ys.min(), ys.max()
+        band = r[int(top + (bot - top) * 0.45):int(top + (bot - top) * 0.75), :, 3] > 128
+        cx = np.where(band)[1].mean()
+        body_h = bot - top + 1
+        sc = nv2.TARGET_H / body_h
+        bb = sprite.getbbox()
+        sprite = sprite.crop(bb)
+        nw = max(1, round(sprite.width * sc))
+        nh = max(1, round(sprite.height * sc))
+        sprite = nv2.harden(sprite.resize((nw, nh), Image.Resampling.LANCZOS))
+        dx = ((bb[0] + bb[2]) / 2 - cx) * sc
+        bottom_above = (bot + 1 - bb[3]) * sc
+        out[view] = (sprite, dx, bottom_above)
+    return out
+
+
+def overlay_sprite_at(frame_img, anchor, sprite, cx_off, bottom_y_rel_feet, behind=False):
+    """Place sprite so its centre x = anchor_x + cx_off and its bottom edge is
+    bottom_y_rel_feet above the feet bottom edge. Keeps anchor stable."""
+    ox, oy = anchor
+    feet_edge = oy + BASELINE_PAD
+    bx = round(ox + cx_off - sprite.width / 2)
+    by = round(feet_edge - bottom_y_rel_feet - sprite.height)
+    x0 = min(0, bx)
+    y0 = min(0, by)
+    x1 = max(frame_img.width, bx + sprite.width)
+    y1 = max(frame_img.height, by + sprite.height)
+    out = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+    if behind:
+        out.alpha_composite(sprite, (bx - x0, by - y0))
+        out.alpha_composite(frame_img, (-x0, -y0))
+    else:
+        out.alpha_composite(frame_img, (-x0, -y0))
+        out.alpha_composite(sprite, (bx - x0, by - y0))
+    return out, (ox - x0, oy - y0)
+
+DIR_NAMES = ["S", "SW", "W", "NW", "N", "NE", "E", "SE"]
+
+
+def verify_body_consistency(name, metrics):
+    """Assert body height is identical across all idle/walk frames and directions,
+    and that the foot baseline (oy) is locked on every frame.
+    metrics rows: (action, dir, frame, w, body_h, ox, oy, placed_h)."""
+    hs = [m[4] for m in metrics]
+    print(f"[{name}] body consistency table (body = shadow-stripped character, ear tips to lowest foot):")
+    print(f"  {'act':5} {'dir':3} {'fr':2} {'w':>3} {'h':>3} {'ox':>3} {'oy':>3} {'char_h':>6} {'feet-oy':>7}")
+    feet = []
+    for act, d, fr, w, bh, ox, oy, ph in metrics:
+        feet.append(ph - 1 - oy)
+        print(f"  {act:5} {DIR_NAMES[d]:3} {fr:2d} {w:3d} {ph:3d} {ox:3d} {oy:3d} {bh:6d} {ph - 1 - oy:7d}")
+    print(f"[{name}] {len(metrics)} idle/walk frames: body height min={min(hs)} max={max(hs)} "
+          f"variance={max(hs)-min(hs)}px; feet offset from oy min={min(feet)} max={max(feet)}")
+    assert max(hs) - min(hs) <= 2, f"{name}: body height variance {max(hs)-min(hs)} > 2"
+    assert all(abs(h - nv2.TARGET_H) <= 1 for h in hs), f"{name}: body height off target {sorted(set(hs))}"
+    assert max(feet) - min(feet) == 0, f"{name}: foot baseline drifts: {sorted(set(feet))}"
+
+
+
 def build_variant(src_dir, name, mode):
     """Build one Noah body sprite sheet: mode in ('bare', 'bag', 'ball')."""
     prefix = "01_bag" if mode == "bag" else "08_bare"
@@ -276,43 +429,54 @@ def build_variant(src_dir, name, mode):
         frames.append((img, anchor))
         return idx
 
-    # 1. Idle 4 dirs: [0:S, 1:E/SE, 2:N, 3:W/SW]
+    # 1+2. New 8-direction idle and walk from walk-v2 sheets (bare body), with
+    # uniform scaling to one body height and locked foot baseline / centre x.
+    v2 = build_v2_sets(src_dir)
+    briefcase = load_briefcase_sprites(src_dir) if mode == "bag" else None
+    # briefcase view per RO dir: S/SE -> front, E -> side(E), W -> side(W), SW -> side,
+    # back dirs -> N view
+    brief_view = {0: "S", 7: "E", 6: "E", 1: "W", 2: "W", 3: "N", 4: "N", 5: "N"}
+    swing = [0, 1, 1, 0, 0, -1, -1, 0]
+    bob = [0, -1, 0, 1, 0, -1, 0, 1]
+
+    body_metrics = []  # (label, dir, frame, body_w, body_h, ox, oy)
+
+    def dress(body_img, d, phase, action):
+        """Place bare body with locked anchors, then add weapon for bag/ball."""
+        placed, anc = place_locked(body_img)
+        a = np.array(body_img)[:, :, 3] > 0
+        rows = np.where(a.any(axis=1))[0]
+        body_h = int(rows.max() - rows.min() + 1)
+        body_metrics.append((action, d, phase, body_img.width, body_h, anc[0], anc[1], placed.height))
+        if mode == "bag":
+            sprite, dx, above = briefcase[brief_view[d]]
+            sw = swing[phase] if action == "walk" else 0
+            # swing along facing: small horizontal sway, never vertical (keeps baseline)
+            placed, anc = overlay_sprite_at(placed, anc, sprite, dx + sw, above, behind=(d in (3, 4, 5)))
+        elif mode == "ball" and ball is not None:
+            bb = bob[phase] if action == "walk" else 0
+            # ball held at hip; offsets relative to anchor x and feet
+            # (centre x offset from torso centroid, ball bottom height above feet)
+            pos = {0: (12, 3), 7: (13, 3), 6: (13, 4), 1: (-13, 3), 2: (-13, 4),
+                   3: (12, 6), 4: (11, 6), 5: (-12, 6)}[d]
+            feet_above = pos[1] + bb
+            placed, anc = overlay_sprite_at(placed, anc, ball, pos[0], feet_above, behind=(d in (3, 4, 5)))
+        return placed, anc
+
     idle_ids = []
-    for i, raw in enumerate(idle_f):
-        im, anc = normalize_frame(raw, idle_scale)
-        if ball is not None:
-            w, h = im.size
-            # Place basketball cleanly at Noah's side/hand
-            if i == 0:  # South: held at right side/hip
-                im, anc = overlay_basketball(im, anc, (w * 0.76, h * 0.70), ball, behind=False)
-            elif i == 1:  # East/SE: held slightly forward-right
-                im, anc = overlay_basketball(im, anc, (w * 0.78, h * 0.68), ball, behind=False)
-            elif i == 2:  # North: peeking at right side behind body
-                im, anc = overlay_basketball(im, anc, (w * 0.82, h * 0.68), ball, behind=True)
-            else:  # West/SW: held slightly forward-left
-                im, anc = overlay_basketball(im, anc, (w * 0.22, h * 0.68), ball, behind=False)
+    for d in range(8):
+        im, anc = dress(v2["idle"][d], d, 0, "idle")
         idle_ids.append(add_frame(im, anc))
 
-    # 2. Walk 8 frames (0..3 right-facing, 4..7 left-facing) + 2 North bounce frames
-    walk_ids = []
-    for i, raw in enumerate(walk_f):
-        im, anc = normalize_frame(raw, walk_scale)
-        if ball is not None:
-            w, h = im.size
-            bob = [0, -2, -1, 1][i % 4]
-            if i < 4:  # Facing right
-                im, anc = overlay_basketball(im, anc, (w * 0.78, h * 0.68 + bob), ball, behind=False)
-            else:  # Facing left
-                im, anc = overlay_basketball(im, anc, (w * 0.22, h * 0.68 + bob), ball, behind=False)
-        walk_ids.append(add_frame(im, anc))
+    walk_ids = []  # walk_ids[d] = list of 8 frame indices
+    for d in range(8):
+        seq = []
+        for i, fr in enumerate(v2["walk"][d]):
+            im, anc = dress(fr, d, i, "walk")
+            seq.append(add_frame(im, anc))
+        walk_ids.append(seq)
 
-    walk_n_ids = []
-    for dy in (0, 2):
-        im, anc = normalize_frame(idle_f[2], idle_scale, y_shift=dy)
-        if ball is not None:
-            w, h = im.size
-            im, anc = overlay_basketball(im, anc, (w * 0.82, h * 0.68 - dy), ball, behind=True)
-        walk_n_ids.append(add_frame(im, anc))
+    verify_body_consistency(name, body_metrics)
 
     # 3. Attack Left (9 frames) & Attack Right (9 frames)
     # In attack_left, frames 0-1 windup, 2-3 slam/release, 4-8 follow-through/raise
@@ -390,26 +554,8 @@ def build_variant(src_dir, name, mode):
     def mk(seq):
         return [[f, 0, -50] for f in seq]
 
-    idle_dirs = [
-        mk([idle_ids[0]]),  # 0 S
-        mk([idle_ids[3]]),  # 1 SW
-        mk([idle_ids[3]]),  # 2 W
-        mk([idle_ids[2]]),  # 3 NW
-        mk([idle_ids[2]]),  # 4 N
-        mk([idle_ids[2]]),  # 5 NE
-        mk([idle_ids[1]]),  # 6 E
-        mk([idle_ids[1]]),  # 7 SE
-    ]
-    walk_dirs = [
-        mk([walk_ids[0], walk_ids[1], walk_ids[2], walk_ids[3], walk_ids[4], walk_ids[5], walk_ids[6], walk_ids[7]]),  # S
-        mk([walk_ids[4], walk_ids[5], walk_ids[6], walk_ids[7]] * 2),  # SW
-        mk([walk_ids[4], walk_ids[5], walk_ids[6], walk_ids[7]] * 2),  # W
-        mk([walk_n_ids[0], walk_n_ids[1]] * 4),  # NW
-        mk([walk_n_ids[0], walk_n_ids[1]] * 4),  # N
-        mk([walk_n_ids[0], walk_n_ids[1]] * 4),  # NE
-        mk([walk_ids[0], walk_ids[1], walk_ids[2], walk_ids[3]] * 2),  # E
-        mk([walk_ids[0], walk_ids[1], walk_ids[2], walk_ids[3]] * 2),  # SE
-    ]
+    idle_dirs = [mk([idle_ids[d]]) for d in range(8)]
+    walk_dirs = [mk(walk_ids[d]) for d in range(8)]
     # Attack order: for right-facing, frames 0,1,2,3,4,5,6,7,8; for left-facing, reverse so windup->hit->recover matches
     atk_l_seq = [atk_l_ids[8], atk_l_ids[7], atk_l_ids[6], atk_l_ids[5], atk_l_ids[4], atk_l_ids[3], atk_l_ids[2], atk_l_ids[1], atk_l_ids[0]]
     atk_r_seq = atk_r_ids
@@ -514,7 +660,7 @@ def save_preview(variants, icon, out_path):
     for label, (frames, idle_ids, walk_ids, atk_r_ids) in variants:
         draw.text((12, y), label, fill=(255, 220, 240, 255))
         x = 12
-        picks = [idle_ids[0], idle_ids[1], idle_ids[2], idle_ids[3], walk_ids[0], atk_r_ids[2], atk_r_ids[5]]
+        picks = [idle_ids[0], idle_ids[1], idle_ids[2], idle_ids[3], walk_ids[0][0], atk_r_ids[2], atk_r_ids[5]]
         for idx in picks:
             im, _ = frames[idx]
             z = im.resize((im.width * 2, im.height * 2), Image.Resampling.NEAREST)
