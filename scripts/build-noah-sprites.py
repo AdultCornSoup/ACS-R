@@ -293,7 +293,7 @@ def build_v2_sets(src_dir):
     se_walk = scaled_list(se_src)
 
     walk = {
-        0: [nv2.pad_canvas(f) for f in s_walk],
+        0: [nv2.front_walk_arm_swing(nv2.pad_canvas(f), i) for i, f in enumerate(s_walk)],
         1: [nv2.pad_canvas(f) for f in sw_walk],
         2: [nv2.pad_canvas(f) for f in w_walk],
         3: [nv2.pad_canvas(f) for f in nw_walk],
@@ -389,6 +389,184 @@ def verify_body_consistency(name, metrics):
 
 
 
+def _clean128(im):
+    a = np.array(im)
+    m = a[:, :, 3] >= 128
+    a[~m] = 0
+    a[m, 3] = 255
+    return Image.fromarray(a)
+
+
+def briefcase_handle(sp):
+    a = np.array(sp)[:, :, 3] > 0
+    ys, xs = np.where(a)
+    top = ys.min()
+    return (float(xs[ys <= top + 1].mean()), float(top + 1))
+
+
+def rotate_briefcase(sp, ang):
+    """Rotate a briefcase around its handle; return (sprite, handle_xy)."""
+    hx, hy = briefcase_handle(sp)
+    pad = 14
+    c = Image.new("RGBA", (sp.width + 2 * pad, sp.height + 2 * pad), (0, 0, 0, 0))
+    c.alpha_composite(sp, (pad, pad))
+    hx += pad
+    hy += pad
+    r = c.rotate(ang, resample=Image.Resampling.NEAREST, expand=False, center=(hx, hy))
+    r = _clean128(r)
+    bb = r.getbbox()
+    r = r.crop(bb)
+    return r, (hx - bb[0], hy - bb[1])
+
+
+def overlay_by_handle(frame_img, anchor, sprite, hpos, hx, hy, behind=False):
+    """Place sprite so its handle point hpos lands at (anchor_x + hx, feet - hy)."""
+    ox, oy = anchor
+    feet_edge = oy + BASELINE_PAD
+    bx = int(round(ox + hx - hpos[0]))
+    by = int(round(feet_edge - hy - hpos[1]))
+    x0 = min(0, bx)
+    y0 = min(0, by)
+    x1 = max(frame_img.width, bx + sprite.width)
+    y1 = max(frame_img.height, by + sprite.height)
+    out = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+    if behind:
+        out.alpha_composite(sprite, (bx - x0, by - y0))
+        out.alpha_composite(frame_img, (-x0, -y0))
+    else:
+        out.alpha_composite(frame_img, (-x0, -y0))
+        out.alpha_composite(sprite, (bx - x0, by - y0))
+    return out, (ox - x0, oy - y0)
+
+
+def erase_side_arm_keep(body, side):
+    """Remove one side arm (S-style side arm mask) and restore the torso edge."""
+    c = Image.new("RGBA", (body.width + 8, body.height), (0, 0, 0, 0))
+    c.alpha_composite(body, (4, 0))
+    a = np.array(c).copy()
+    ox = int(round(nv2.torso_centroid_x(c)))
+    m = nv2._fs_arm_mask(a, side, ox)
+    src = a.copy()
+    op = src[:, :, 3] > 0
+    ys, xs = np.where(m)
+    if len(ys) == 0:
+        return body
+    ytop, ybot = ys.min(), ys.max()
+
+    def edge(y):
+        r = np.where(op[y])[0]
+        if len(r) == 0:
+            return None
+        return int(r.min()) if side == "L" else int(r.max())
+
+    ya = ytop - 1
+    while ya > 0 and edge(ya) is None:
+        ya -= 1
+    yb = ybot + 1
+    while yb < c.height - 1 and edge(yb) is None:
+        yb += 1
+    ea, eb = edge(ya), edge(yb)
+    step = 1 if side == "L" else -1
+    dark = op & (src[:, :, 0] < 175) & (src[:, :, 1] < 115)
+    px = src[dark]
+    vals, counts = np.unique(px.reshape(-1, 4), axis=0, return_counts=True)
+    outl = vals[counts.argmax()]
+    a[ys, xs] = 0
+    for y in np.unique(ys):
+        t = (y - ya) / max(1, (yb - ya))
+        e = int(round(ea + (eb - ea) * t))
+        fill = None
+        for k in range(0, 6):
+            cc = e + step * (2 + k)
+            if 0 <= cc < c.width and src[y, cc, 3] > 0 and not m[y, cc] and not nv2._fs_dark(src[y, cc]):
+                fill = src[y, cc].copy()
+                break
+        if fill is None:
+            fill = src[y, min(max(e + step * 2, 0), c.width - 1)].copy()
+        for x in np.where(m[y])[0]:
+            inside = (x >= e) if side == "L" else (x <= e)
+            if inside:
+                a[y, x] = outl if x == e else fill
+    return Image.fromarray(a).crop((4, 0, 4 + body.width, body.height))
+
+
+
+
+DRIBBLE_SIDE = {0: "R", 1: "R", 2: "L", 6: "R", 7: "R"}
+
+
+def dribble_repose_arm(body, side, dy, dx):
+    """Move the dribbling arm itself: lift the original arm off (torso restored),
+    then put the same arm pixels back shifted down/toward the ball, bridging the
+    shoulder so the arm stays attached. Returns (image, pad) on a canvas padded by 8."""
+    P = 8
+    c = Image.new("RGBA", (body.width + 2 * P, body.height), (0, 0, 0, 0))
+    c.alpha_composite(body, (P, 0))
+    a = np.array(c).copy()
+    ox = int(round(nv2.torso_centroid_x(c)))
+    m = nv2._fs_arm_mask(a, side, ox)
+    ys, xs = np.where(m)
+    if len(ys) == 0:
+        return c, P
+    src = a.copy()
+    sp = np.zeros_like(src)
+    sp[m] = src[m]
+    h, w = a.shape[:2]
+    ytop, ybot = ys.min(), ys.max()
+    op = src[:, :, 3] > 0
+
+    def edge(y):
+        r = np.where(op[y])[0]
+        if len(r) == 0:
+            return None
+        return int(r.min()) if side == "L" else int(r.max())
+
+    ya = ytop - 1
+    while ya > 0 and edge(ya) is None:
+        ya -= 1
+    yb = ybot + 1
+    while yb < h - 1 and edge(yb) is None:
+        yb += 1
+    ea, eb = edge(ya), edge(yb)
+    step = 1 if side == "L" else -1
+    dark = op & (src[:, :, 0] < 175) & (src[:, :, 1] < 115)
+    px = src[dark]
+    vals, counts = np.unique(px.reshape(-1, 4), axis=0, return_counts=True)
+    outl = vals[counts.argmax()]
+    a[ys, xs] = 0
+    for y in np.unique(ys):
+        t = (y - ya) / max(1, (yb - ya))
+        e = int(round(ea + (eb - ea) * t))
+        fill = None
+        for k in range(0, 6):
+            cc = e + step * (2 + k)
+            if 0 <= cc < w and src[y, cc, 3] > 0 and not m[y, cc] and not nv2._fs_dark(src[y, cc]):
+                fill = src[y, cc].copy()
+                break
+        if fill is None:
+            fill = src[y, min(max(e + step * 2, 0), w - 1)].copy()
+        for x in np.where(m[y])[0]:
+            inside = (x >= e) if side == "L" else (x <= e)
+            if inside:
+                a[y, x] = outl if x == e else fill
+    moved = np.zeros_like(src)
+    for y, x in zip(ys, xs):
+        ny, nx = y + dy, x + dx
+        if 0 <= ny < h and 0 <= nx < w:
+            moved[ny, nx] = sp[y, x]
+    if dy > 0:
+        row = sp[min(ytop + 1, h - 1)]
+        for k in range(0, dy):
+            for x in np.where(row[:, 3] > 0)[0]:
+                ny = ytop + k
+                nx = x + int(round(dx * k / max(1, dy)))
+                if 0 <= ny < h and 0 <= nx < w and moved[ny, nx, 3] == 0:
+                    moved[ny, nx] = row[x]
+    mm = moved[:, :, 3] > 0
+    a[mm] = moved[mm]
+    return Image.fromarray(a, "RGBA"), P
+
+
 def build_variant(src_dir, name, mode):
     """Build one Noah body sprite sheet: mode in ('bare', 'bag', 'ball')."""
     prefix = "01_bag" if mode == "bag" else "08_bare"
@@ -447,16 +625,20 @@ def build_variant(src_dir, name, mode):
     briefcase = load_briefcase_sprites(src_dir) if mode == "bag" else None
     # Single consistent side arm carry: ALWAYS Noah's LEFT hand across all 8 dirs.
     # (briefcase_view, cx_off, bottom_above_feet, behind)
+    # 8-direction briefcase: cardinal views keep their source sprite; diagonal
+    # views rotate the side/back sprite so the case turns with the direction of
+    # travel. (view, rotation_deg, handle_x_off, handle_above_feet, behind)
     bag_cfg = {
-        0: ("S",  16,  8, False),   # S: viewer's right, in front
-        1: ("W",  15,  7, False),   # SW: viewer's right / near side, full bag in front
-        2: ("W",   2,  6, False),   # W: near/front arm, full pink heart bag on side arm
-        3: ("W", -14,  7, False),   # NW: viewer's left / leading side
-        4: ("N", -16,  8, True),    # N: viewer's left, behind
-        5: ("N", -15,  8, True),    # NE: viewer's left / far side, behind
-        6: ("E",  10,  6, True),    # E: far/back arm, peeking clearly behind torso
-        7: ("E",  14,  7, True),    # SE: viewer's right / far side, behind torso
+        0: ("S",   0,  16, 23, False),   # S: edge-on, viewer's right, in front
+        1: ("W",   0,  15, 24, False),   # SW: source 3/4 view, angled down-left with travel
+        2: ("W",   0,   2, 25, False),   # W: side view on the near arm
+        3: ("W",   0, -13, 24, True),    # NW: source 3/4 view, angled up-left, behind
+        4: ("N",   0, -16, 23, True),    # N: edge-on, behind
+        5: ("E",   0, -15, 24, True),    # NE: source 3/4 view, angled up-right, behind
+        6: ("E",   0,  10, 25, True),    # E: far arm, behind
+        7: ("E",   0,  15, 24, False),   # SE: source 3/4 view, angled down-right with travel
     }
+    bag_rot_cache = {}
     bag_sway = [0, 1, 1, 0, 0, -1, -1, 0]
 
     # Active dribbling basketball (Noah's LEFT hand) with 8-frame rotation + bounce + hand motion
@@ -478,10 +660,26 @@ def build_variant(src_dir, name, mode):
         6: ( 11, 10, False, "R"),
         7: ( 14, 11, False, "R"),
     }
+    DRIBBLE_SHOULDER = {0: (10, 26), 1: (10, 26), 2: (-6, 25), 6: (6, 25), 7: (10, 26)}
+    DRIBBLE_ERASE = {0: "R", 1: "R", 2: "L", 6: "R", 7: "R"}
     dribble_y     = [13,  6,  0,  7, 13,  6,  0,  7]
     dribble_paw_y = [25, 20, 19, 22, 25, 20, 19, 22]
 
     body_metrics = []  # (label, dir, frame, body_w, body_h, ox, oy)
+
+
+    def draw_dribble_arm(placed, anc, sh, tgt):
+        """One outlined arm from the shoulder socket to the dribbling paw on the ball."""
+        ox, oy = anc
+        feet_edge = oy + BASELINE_PAD
+        x0, y0 = ox + sh[0], feet_edge - sh[1]
+        x1, y1 = ox + tgt[0], feet_edge - tgt[1]
+        dr = ImageDraw.Draw(placed)
+        dr.line([(x0, y0), (x1, y1)], fill=(150, 80, 105, 255), width=6)
+        dr.line([(x0, y0), (x1, y1)], fill=(244, 172, 194, 255), width=4)
+        dr.ellipse([x1 - 4, y1 - 3, x1 + 3, y1 + 3], fill=(150, 80, 105, 255))
+        dr.ellipse([x1 - 3, y1 - 2, x1 + 2, y1 + 2], fill=(244, 172, 194, 255))
+        placed.putpixel((int(round(x1 - 1)), int(round(y1 - 1))), (252, 205, 218, 255))
 
     def draw_arm_bridge(img, anc, paw_cx, paw_above, paw_side):
         """Connect shoulder to active dribbling paw so the paw never detaches at low bounce."""
@@ -505,22 +703,50 @@ def build_variant(src_dir, name, mode):
         body_h = int(rows.max() - rows.min() + 1)
         body_metrics.append((action, d, phase, body_img.width, body_h, anc[0], anc[1], placed.height))
         if mode == "bag":
-            view, cx_off, above, behind = bag_cfg[d]
-            sp = briefcase[view][0]
+            view, ang, hx, hy, behind = bag_cfg[d]
+            key = (view, ang)
+            if key not in bag_rot_cache:
+                base = briefcase[view][0]
+                bag_rot_cache[key] = (base, briefcase_handle(base)) if ang == 0 else rotate_briefcase(base, ang)
+            sp, hpos = bag_rot_cache[key]
             sw = bag_sway[phase] if action == "walk" else 0
-            placed, anc = overlay_sprite_at(placed, anc, sp, cx_off + sw, above, behind=behind)
+            if d in (0, 2, 4, 6):
+                # cardinal views: keep the established centre/bottom placement
+                cx_off = {0: 16, 2: 2, 4: -16, 6: 10}[d]
+                above = {0: 8, 2: 6, 4: 8, 6: 6}[d]
+                placed, anc = overlay_sprite_at(placed, anc, sp, cx_off + sw, above, behind=behind)
+            else:
+                placed, anc = overlay_by_handle(placed, anc, sp, hpos, hx + sw, hy, behind=behind)
         elif mode == "ball" and balls_rot is not None:
             cx_off, idle_above, behind, paw_side = ball_cfg[d]
+            drib_ref = None
+            if action == "walk" and d in DRIBBLE_SIDE:
+                side = DRIBBLE_SIDE[d]
+                ref = Image.new("RGBA", (body_img.width + 16, body_img.height), (0, 0, 0, 0))
+                ref.alpha_composite(body_img, (8, 0))
+                ra = np.array(ref)
+                m = nv2._fs_arm_mask(ra, side, int(round(nv2.torso_centroid_x(ref))))
+                ys, xs = np.where(m)
+                bl0 = balls_rot[phase % 8]
+                foot = nv2.lowest_foot_row(ref)
+                btop = (foot + 1) - dribble_y[phase] - bl0.height
+                if len(ys):
+                    ybot = ys.max()
+                    pawx = xs[ys >= ybot - 2].mean()
+                    dy = int(round(max(0, (btop + 2) - ybot) * 0.6))
+                    bcx = 8 + nv2.torso_centroid_x(ref) + cx_off
+                    dx = int(round(np.clip(((bcx + (-4 if side == "R" else 4)) - pawx) * 0.5, -3, 3)))
+                else:
+                    dy, dx = 0, 0
+                body_img, _ = dribble_repose_arm(body_img, side, dy, dx)
+                drib_ref = ref
+            if drib_ref is not None:
+                placed, anc = place_locked(body_img, body_ref=drib_ref)
+            
             if action == "walk":
                 b_above = dribble_y[phase]
-                b_img = balls_squash[phase % 8] if b_above == 0 else balls_rot[phase % 8]
-                placed, anc = overlay_sprite_at(placed, anc, b_img, cx_off, b_above, behind=behind)
-                if not behind:
-                    paw = paw_r if paw_side == "R" else paw_l
-                    paw_cx = cx_off - 4 if paw_side == "R" else cx_off + 4
-                    paw_y = dribble_paw_y[phase]
-                    draw_arm_bridge(placed, anc, paw_cx, paw_y, paw_side)
-                    placed, anc = overlay_sprite_at(placed, anc, paw, paw_cx, paw_y, behind=False)
+                bi = balls_squash[phase % 8] if b_above == 0 else balls_rot[phase % 8]
+                placed, anc = overlay_sprite_at(placed, anc, bi, cx_off, b_above, behind=behind)
             else:
                 placed, anc = overlay_sprite_at(placed, anc, balls_rot[0], cx_off, idle_above, behind=behind)
         return placed, anc

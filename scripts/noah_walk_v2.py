@@ -1268,3 +1268,241 @@ def v8_back_walk(idle_n):
         shift_arm(arr, R_arm, r_adx[i], r_ady[i])
         out.append(Image.fromarray(arr, "RGBA"))
     return out
+
+
+# ---------------------------------------------------------------- front (S) walk arm swing
+_FS_PAD = 4
+_FS_SW = {
+    "L": dict(dy=[0, -2, -3, -2, 0, 2, 3, 2], dx=[0, -1, -2, -1, 0, 1, 2, 1]),
+    "R": dict(dy=[0, 2, 3, 2, 0, -2, -3, -2], dx=[0, 1, 2, 1, 0, -1, -2, -1]),
+}
+
+def _fs_dark(p):
+    return p[3] > 0 and p[0] < 175 and p[1] < 115
+
+def _fs_luma_dark(px):
+    return px[3] > 0 and (int(px[0]) + int(px[1]) + int(px[2])) < 470
+
+def _fs_arm_mask(a, side, ox, y0=47, y1=58, gap=11):
+    h, w = a.shape[:2]
+    op = a[:, :, 3] > 0
+    m = np.zeros((h, w), bool)
+    for y in range(y0, min(y1 + 1, h)):
+        xs = np.where(op[y])[0]
+        if len(xs) == 0:
+            continue
+        if side == "L":
+            x = int(xs.min()); limit = ox - gap; xx = x
+            while xx + 1 <= limit and op[y, xx + 1]:
+                if xx > x + 1 and _fs_luma_dark(a[y, xx + 1]) and not _fs_luma_dark(a[y, xx]):
+                    break
+                xx += 1
+            end = xx
+            if end + 1 < w and op[y, end + 1] and _fs_luma_dark(a[y, end + 1]) and end + 1 <= limit + 1:
+                end += 1
+            m[y, x:end + 1] = op[y, x:end + 1]
+        else:
+            x = int(xs.max()); limit = ox + gap; xx = x
+            while xx - 1 >= limit and op[y, xx - 1]:
+                if xx < x - 1 and _fs_luma_dark(a[y, xx - 1]) and not _fs_luma_dark(a[y, xx]):
+                    break
+                xx -= 1
+            end = xx
+            if end - 1 >= 0 and op[y, end - 1] and _fs_luma_dark(a[y, end - 1]) and end - 1 >= limit - 1:
+                end -= 1
+            m[y, end:x + 1] = op[y, end:x + 1]
+    # include outer outline pixels
+    for y in np.where(m.any(axis=1))[0]:
+        row = np.where(m[y])[0]
+        if side == "L":
+            x = row.min() - 1
+            while x >= 0 and a[y, x, 3] > 0 and _fs_dark(a[y, x]):
+                m[y, x] = True; x -= 1
+        else:
+            x = row.max() + 1
+            while x < w and a[y, x, 3] > 0 and _fs_dark(a[y, x]):
+                m[y, x] = True; x += 1
+    return m
+
+def _fs_components(mask):
+    h, w = mask.shape
+    seen = np.zeros((h, w), bool)
+    comps = []
+    for y in range(h):
+        for x in range(w):
+            if mask[y, x] and not seen[y, x]:
+                stack = [(y, x)]; seen[y, x] = True; pts = []
+                while stack:
+                    cy, cx = stack.pop(); pts.append((cy, cx))
+                    for ny in range(cy - 1, cy + 2):
+                        for nx in range(cx - 1, cx + 2):
+                            if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not seen[ny, nx]:
+                                seen[ny, nx] = True; stack.append((ny, nx))
+                comps.append(pts)
+    return comps
+
+def _fs_swing_one(a, side, ox, dx, dy):
+    if dx == 0 and dy == 0:
+        return a
+    h, w = a.shape[:2]
+    m = _fs_arm_mask(a, side, ox)
+    if not m.any():
+        return a
+    src = a.copy()
+    sprite = np.zeros_like(src); sprite[m] = src[m]
+    op = src[:, :, 3] > 0
+    ys, xs = np.where(m)
+    ytop, ybot = ys.min(), ys.max()
+    def edge(y):
+        r = np.where(op[y])[0]
+        if len(r) == 0: return None
+        return int(r.min()) if side == "L" else int(r.max())
+    ya = ytop - 1
+    while ya > 0 and edge(ya) is None: ya -= 1
+    yb = ybot + 1
+    while yb < h - 1 and edge(yb) is None: yb += 1
+    ea, eb = edge(ya), edge(yb)
+    step = 1 if side == "L" else -1
+    dark = op & (src[:, :, 0] < 175) & (src[:, :, 1] < 115)
+    px = src[dark]; vals, counts = np.unique(px.reshape(-1, 4), axis=0, return_counts=True)
+    outl = vals[counts.argmax()]
+    a[ys, xs] = 0
+    for y in np.unique(ys):
+        t = (y - ya) / max(1, (yb - ya))
+        e = int(round(ea + (eb - ea) * t))
+        fill = None
+        for k in range(0, 6):
+            c = e + step * (2 + k)
+            if 0 <= c < w and src[y, c, 3] > 0 and not m[y, c] and not _fs_dark(src[y, c]):
+                fill = src[y, c].copy(); break
+        if fill is None:
+            fill = src[y, min(max(e + step * 2, 0), w - 1)].copy()
+        for x in np.where(m[y])[0]:
+            inside = (x >= e) if side == "L" else (x <= e)
+            if inside:
+                a[y, x] = outl if x == e else fill
+    moved = np.zeros_like(src)
+    for y, x in zip(ys, xs):
+        ny, nx = y + dy, x + dx
+        if 0 <= ny < h and 0 <= nx < w:
+            moved[ny, nx] = sprite[y, x]
+    top_xs = np.where(m[ytop])[0]
+    if dy < 0:
+        for k in range(dy + 1, 1):
+            for x in top_xs:
+                ny, nx = ytop + k, x + dx
+                if 0 <= ny < h and 0 <= nx < w and moved[ny, nx, 3] == 0:
+                    moved[ny, nx] = sprite[ytop, x]
+    elif dy > 0:
+        for k in range(0, dy):
+            for x in top_xs:
+                ny, nx = ytop + k, x + dx
+                if 0 <= ny < h and 0 <= nx < w and moved[ny, nx, 3] == 0:
+                    moved[ny, nx] = sprite[ytop, x]
+    mm = moved[:, :, 3] > 0
+    a[mm] = moved[mm]
+    comps = _fs_components(a[:, :, 3] > 0)
+    if len(comps) > 1:
+        big = max(comps, key=len)
+        for c in comps:
+            if c is big: continue
+            for y, x in c: a[y, x] = 0
+    return a
+
+def front_walk_arm_swing(im, phase):
+    """Front (S) walk: clear alternating left/right arm swing in anti-phase with the
+    stepping legs. Each arm is lifted off, the torso side restored, then the same
+    arm pixels are re-posed rigidly from the shoulder (no duplicate arms)."""
+    c = Image.new("RGBA", (im.width + 2 * _FS_PAD, im.height), (0, 0, 0, 0))
+    c.alpha_composite(im, (_FS_PAD, 0))
+    a = np.array(c).copy()
+    ox = int(round(torso_centroid_x(c)))
+    for s in "LR":
+        a = _fs_swing_one(a, s, ox, _FS_SW[s]["dx"][phase], _FS_SW[s]["dy"][phase])
+    return Image.fromarray(a, "RGBA")
+
+
+_FS_ROT = [0, -11, -17, -11, 0, 11, 17, 11]
+
+def _fs_rot_one(a, side, ox, ang):
+    if ang == 0:
+        return a
+    h, w = a.shape[:2]
+    m = _fs_arm_mask(a, side, ox)
+    if not m.any():
+        return a
+    src = a.copy()
+    sp = np.zeros_like(src); sp[m] = src[m]
+    ys, xs = np.where(m)
+    ytop, ybot = ys.min(), ys.max()
+    op = src[:, :, 3] > 0
+
+    def edge(y):
+        r = np.where(op[y])[0]
+        if len(r) == 0:
+            return None
+        return int(r.min()) if side == "L" else int(r.max())
+
+    ya = ytop - 1
+    while ya > 0 and edge(ya) is None:
+        ya -= 1
+    yb = ybot + 1
+    while yb < h - 1 and edge(yb) is None:
+        yb += 1
+    ea, eb = edge(ya), edge(yb)
+    step = 1 if side == "L" else -1
+    dark = op & (src[:, :, 0] < 175) & (src[:, :, 1] < 115)
+    px = src[dark]
+    vals, counts = np.unique(px.reshape(-1, 4), axis=0, return_counts=True)
+    outl = vals[counts.argmax()]
+    a[ys, xs] = 0
+    for y in np.unique(ys):
+        t = (y - ya) / max(1, (yb - ya))
+        e = int(round(ea + (eb - ea) * t))
+        fill = None
+        for k in range(0, 6):
+            c = e + step * (2 + k)
+            if 0 <= c < w and src[y, c, 3] > 0 and not m[y, c] and not _fs_dark(src[y, c]):
+                fill = src[y, c].copy(); break
+        if fill is None:
+            fill = src[y, min(max(e + step * 2, 0), w - 1)].copy()
+        for x in np.where(m[y])[0]:
+            inside = (x >= e) if side == "L" else (x <= e)
+            if inside:
+                a[y, x] = outl if x == e else fill
+    top_xs = xs[ys <= ytop + 1]
+    piv = (int(top_xs.max()) if side == "L" else int(top_xs.min()), int(ytop))
+    sgn = 1 if side == "L" else -1
+    rot = Image.fromarray(sp).rotate(sgn * ang, resample=Image.Resampling.NEAREST, center=piv, expand=False)
+    ra = np.array(rot)
+    rm = ra[:, :, 3] >= 128
+    ra[~rm] = 0
+    ra[rm, 3] = 255
+    a[rm] = ra[rm]
+    # keep the shoulder socket filled: restore the original top arm row pixels
+    for x in top_xs:
+        if a[ytop, x, 3] == 0:
+            a[ytop, x] = sp[ytop, x]
+    comps = _fs_components(a[:, :, 3] > 0)
+    if len(comps) > 1:
+        big = max(comps, key=len)
+        for c in comps:
+            if c is big:
+                continue
+            for y, x in c:
+                a[y, x] = 0
+    return a
+
+
+def front_walk_arm_swing(im, phase):
+    """Front (S) walk: clear alternating arm swing. Each arm is lifted off, the torso
+    side restored, and the same arm pixels rotated around the shoulder socket so the
+    paw swings outward/forward and back, alternating left/right (no duplicate arms)."""
+    c = Image.new("RGBA", (im.width + 2 * _FS_PAD, im.height), (0, 0, 0, 0))
+    c.alpha_composite(im, (_FS_PAD, 0))
+    a = np.array(c).copy()
+    ox = int(round(torso_centroid_x(c)))
+    for s in "LR":
+        ang = _FS_ROT[phase] * (1 if s == "L" else -1)
+        a = _fs_rot_one(a, s, ox, ang)
+    return Image.fromarray(a, "RGBA")
