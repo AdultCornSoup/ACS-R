@@ -35,7 +35,7 @@ const progress = (id, jobs) => achievements[id].progress({ jobs });
 test("the job catalog parse sees six classic first jobs and fourteen second jobs", () => {
   assert.deepEqual(baseJobs.filter(job => job.tier === "first").map(job => job.id),
     ["swordsman", "mage", "archer", "acolyte", "thief", "merchant"]);
-  assert.equal(catalog.filter(job => job.rank === 2).length, 14);
+  assert.equal(catalog.filter(job => job.rank === 2).length, 15);
   assert.equal(achievements.first_jobs_all.goal, 6);
 });
 

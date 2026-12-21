@@ -12,9 +12,10 @@ export async function verifyTalentGates(page, context, baseUrl) {
     for (const node of baseTalents) {
       const required = m.talentRowRequirement(node.job, node.branch, node.row);
       const target = ["knight", "crusader"].includes(node.job) && node.branch === 0;
-      const expected = target && node.row === 1 ? 2 : target && node.row === 4 ? 19 : node.row * m.P;
+      const noahOmni = ["noah", "rabbit_walker"].includes(node.job);
+      const expected = noahOmni ? 0 : target && node.row === 1 ? 2 : target && node.row === 4 ? 19 : node.row * m.P;
       check(required === expected, `Unexpected gate: ${node.id}`);
-      if (required !== node.row * m.P) changedNodes++;
+      if (!noahOmni && required !== node.row * m.P) changedNodes++;
     }
     const cases = [];
     for (const job of ["knight", "crusader"]) {

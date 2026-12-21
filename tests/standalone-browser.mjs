@@ -176,7 +176,7 @@ try {
       if (!t.Aw(c, job.id)) throw Error(`Promotion failed: ${job.id}`);
       let current = t.st(c.id);
       if (current.job !== job.id || current.promotion !== job.id || current.jobLevel !== 1
-          || current.talents[talent.id] !== 1 || t.Rk(job.id, 1, job.base) !== 50) throw Error(`Migration lost state: ${job.id}`);
+          || current.talents[talent.id] !== 1 || t.Rk(job.id, 1, job.base) !== (job.base === "noah" ? 70 : 50)) throw Error(`Migration lost state: ${job.id}`);
       current.jobLevel = 2; current.jobExp = 9; t.io(current); current = t.st(c.id);
       if (current.jobLevel !== 2 || current.jobExp !== 9 || t.vg(current) !== 2) throw Error(`Migration repeated: ${job.id}`);
       const summary = {time:1,level:1,kills:0,win:false,stage:'prontera',mvps:[],loot:[],cards:[],eggs:[],baseExp:0,jobExp:100,killsBy:{}};
@@ -188,7 +188,7 @@ try {
     if (extended.length !== 3 || extended.some(j => t.ox(j.id) !== undefined || !t.I1(j))) throw Error('Extended jobs still locked');
     return outcomes;
   });
-  assert.equal(report.migration.length, 14);
+  assert.equal(report.migration.length, 15);
   report.talentGates = await verifyTalentGates(page, context, url);
   report.falcon = await verifyFalcon(page);
   report.mount = await verifyMount(page);
@@ -415,7 +415,7 @@ try {
   report.combat=[];
   const classes=await page.evaluate(()=>{const t=window.__roTest;return [...t.classes(),...t.Wt.filter(j=>j.tier==='extended').map(j=>({id:j.id,skills:(t.Rc[j.id]??t.ug[j.id]??[]).filter(id=>t.we[id]?.create)}))]});
   // Taekwon 5, Ninja 5 and Gunslinger 6 drawn from the start; Ninja learns Mirror Image from a talent.
-  assert.equal(classes.slice(14).reduce((n,j)=>n+j.skills.length,0),16);
+  assert.equal(classes.slice(15).reduce((n,j)=>n+j.skills.length,0),16);
   for(const job of classes) {
     const outcome=await page.evaluate(async job=>{
       const t=window.__roTest;t.close();const c=t.make(job.id);
