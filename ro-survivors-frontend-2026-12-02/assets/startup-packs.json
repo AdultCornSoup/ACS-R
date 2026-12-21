@@ -1321,8 +1321,8 @@
     },
     "selection": {
       "roster": {
-        "file": "packs/entry-roster-f445dd1ba5f2465d.bin",
-        "sha256": "f445dd1ba5f2465d4d4e30dabd35bfc8b9b01f081a54b574950f0fbf82ca4aeb",
+        "file": "packs/entry-roster-c1d60ab12bcbfb5b.bin",
+        "sha256": "c1d60ab12bcbfb5b934f68d73048135dbde2faaf452f40730381a4182742a29c",
         "keys": [
           "parts"
         ]
@@ -1504,22 +1504,22 @@
           ]
         },
         "noah_bag": {
-          "file": "packs/entry-pose-d12f2d2f2d8996db.bin",
-          "sha256": "d12f2d2f2d8996dbdc1198fecfea0185e3c3bd92bc56167812c73a85bbaaf254",
+          "file": "packs/entry-pose-07ffa943ffd7cc21.bin",
+          "sha256": "07ffa943ffd7cc2187a8d80437becb85e7c62a25ebe68b77fadff4771211a7c6",
           "keys": [
             "parts"
           ]
         },
         "noah_ball": {
-          "file": "packs/entry-pose-3b0569e35fe7bd45.bin",
-          "sha256": "3b0569e35fe7bd4525c3c64dc08dd889a0dfe15649a8d7ec28d36858a0318e81",
+          "file": "packs/entry-pose-28a8d5576769d5b4.bin",
+          "sha256": "28a8d5576769d5b4788418a0194cea8615e3e61938460890f533dc7ef3080735",
           "keys": [
             "parts"
           ]
         },
         "noah": {
-          "file": "packs/entry-pose-6f428fbfa69c985f.bin",
-          "sha256": "6f428fbfa69c985f1d7139f3c06632348700fbed9ca79e79d105bb38418a72a0",
+          "file": "packs/entry-pose-68cd9b7a41e8efd9.bin",
+          "sha256": "68cd9b7a41e8efd93a15dbd543bb23b97ea4c080cafdfc28fdcb4d6c43550acc",
           "keys": [
             "parts"
           ]
