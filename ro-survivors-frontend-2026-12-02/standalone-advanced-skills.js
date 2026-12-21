@@ -645,22 +645,27 @@ for (const ids of Object.values(skillGroups)) {
 export const isAdvancedSkill = id => byId.has(id);
 
 export function advancedSkillFor(character) {
-  return hasGlastAdvancement(character) ? byId.get(skills[character.advancedJob].id) : undefined;
+  if (!hasGlastAdvancement(character)) return undefined;
+  if (character.advancedJob === "supernova_noah") return byId.get(skills.lord_knight.id);
+  return byId.get(skills[character.advancedJob].id);
 }
 
 export function advancedSkillsFor(character) {
-  return hasGlastAdvancement(character) ? skillGroups[character.advancedJob].map(id => byId.get(id)) : [];
+  if (!hasGlastAdvancement(character)) return [];
+  if (character.advancedJob === "supernova_noah") return [...byId.values()];
+  return skillGroups[character.advancedJob].map(id => byId.get(id));
 }
 
-const talentId = skill => `${skill.id}.mastery`;
+const talentId = (skill, isNoahAdv = false) => isNoahAdv ? `noah_adv_${skill.id}.mastery` : `${skill.id}.mastery`;
 
 export function advancedTalentIdFor(character) {
   const skill = advancedSkillFor(character);
-  return skill && talentId(skill);
+  return skill && talentId(skill, character?.advancedJob === "supernova_noah");
 }
 
 export function advancedTalentIdsFor(character) {
-  return advancedSkillsFor(character).map(talentId);
+  const isNoahAdv = character?.advancedJob === "supernova_noah";
+  return advancedSkillsFor(character).map(s => talentId(s, isNoahAdv));
 }
 
 export function registerAdvancedTalents(registry, jobs, text) {
@@ -670,11 +675,15 @@ export function registerAdvancedTalents(registry, jobs, text) {
     for (const gender of job === "bard" ? ["m", "f"] : ["m"]) {
       const advancement = glastAdvancement({ job, look: { gender } });
       if (!advancement) continue;
-      for (const skill of advancedSkillsFor({ job, look: { gender }, advancedJob: advancement.id })) {
+      const isNoahAdv = advancement.id === "supernova_noah";
+      const advList = advancedSkillsFor({ job, look: { gender }, advancedJob: advancement.id });
+      advList.forEach((skill, advIndex) => {
         const ward = skill.type === "buff";
-        const id = talentId(skill);
+        const id = talentId(skill, isNoahAdv);
+        const branch = isNoahAdv ? (advIndex % 3) : skill.branch;
+        const row = isNoahAdv ? Math.floor(advIndex / 3) : skill.row;
         registry[id] = {
-          id, job, advanced: true, branch: skill.branch, row: skill.row, col: column, icon: skill.icon, maxRank: 5,
+          id, job, advanced: true, branch, row, col: column, icon: skill.icon, maxRank: 5,
           get name() { return text(...skill.name); },
           mod: { skill: skill.id, per: ward ? { duration: 0.1, cd: 0.03 } : { dmg: 0.08, cd: 0.03 } },
           desc(rank) {
@@ -686,7 +695,7 @@ export function registerAdvancedTalents(registry, jobs, text) {
             );
           },
         };
-      }
+      });
     }
   }
 }

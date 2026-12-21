@@ -1,0 +1,522 @@
+#!/usr/bin/env python3
+"""Build playable Noah (諾亞) body sprite sheets (bare, briefcase, basketball)
+and cropped bunny head job icons from /workspace/noah-sprites/.
+
+Outputs:
+  ro-survivors-frontend-2026-12-02/assets/parts/body_noah_m.{json,png,pal.png}       (unarmed / bare)
+  ro-survivors-frontend-2026-12-02/assets/parts/body_noah_bag_m.{json,png,pal.png}   (melee / pink briefcase)
+  ro-survivors-frontend-2026-12-02/assets/parts/body_noah_ball_m.{json,png,pal.png}  (ranged / basketball)
+  ro-survivors-frontend-2026-12-02/assets/icons/job_noah.png
+  ro-survivors-frontend-2026-12-02/assets/icons/job_rabbit_walker.png
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageOps
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "ro-survivors-frontend-2026-12-02" / "assets"
+PARTS = ASSETS / "parts"
+ICONS = ASSETS / "icons"
+DEFAULT_SRC = Path("/workspace/noah-sprites")
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ro_asset_packing import pack_sprite_atlas, save_png
+
+TARGET_STAND_H = 74  # Matches RO standing character height (body_taekwon_m is ~73 px)
+
+
+def clean_alpha(img, cut=90):
+    arr = np.array(img.convert("RGBA"))
+    arr[arr[:, :, 3] < cut] = 0
+    arr[arr[:, :, 3] >= cut, 3] = 255
+    return Image.fromarray(arr, "RGBA")
+
+
+def slice_uniform(path, count):
+    im = Image.open(path).convert("RGBA")
+    w, h = im.size
+    cw = w / count
+    out = []
+    for i in range(count):
+        x0 = round(i * cw)
+        x1 = round((i + 1) * cw)
+        out.append(clean_alpha(im.crop((x0, 0, x1, h))))
+    return out
+
+
+def slice_by_gaps(path, expected_count):
+    im = clean_alpha(Image.open(path))
+    arr = np.array(im)[:, :, 3]
+    col_has = arr.max(axis=0) > 0
+    segs = []
+    in_seg = False
+    start = 0
+    for x, v in enumerate(col_has):
+        if v and not in_seg:
+            in_seg = True
+            start = x
+        elif not v and in_seg:
+            in_seg = False
+            segs.append((start, x))
+    if in_seg:
+        segs.append((start, len(col_has)))
+    segs = [(a, b) for a, b in segs if b - a >= 20]
+    assert len(segs) == expected_count, f"{path.name}: expected {expected_count} segs, got {len(segs)}"
+    return [im.crop((a, 0, b, im.height)) for a, b in segs]
+
+
+def normalize_frame(img, scale, y_shift=0):
+    """Trim transparent margin, scale consistently, and compute foot anchor (ox, oy)."""
+    box = img.getbbox()
+    if not box:
+        blank = Image.new("RGBA", (2, 2), (0, 0, 0, 0))
+        return blank, (1, 1)
+    cropped = img.crop(box)
+    nw = max(1, round(cropped.width * scale))
+    nh = max(1, round(cropped.height * scale))
+    resized = clean_alpha(cropped.resize((nw, nh), Image.Resampling.LANCZOS), cut=110)
+    ox = nw // 2
+    oy = nh - 4 - y_shift
+    return resized, (ox, oy)
+
+
+def draw_basketball(size=18):
+    """Render a crisp pixel-art orange basketball with highlight and dark seams."""
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    px = im.load()
+    r = (size - 1) / 2.0
+    cx = cy = r
+    for y in range(size):
+        for x in range(size):
+            dx = x - cx
+            dy = y - cy
+            d = math.hypot(dx, dy)
+            if d > r + 0.15:
+                continue
+            # Outline
+            if d >= r - 1.05:
+                px[x, y] = (74, 28, 8, 255)
+                continue
+            # Shading (light from top-left)
+            lx = (dx + r * 0.35) / r
+            ly = (dy + r * 0.35) / r
+            shade = max(0.0, min(1.0, 1.0 - 0.55 * math.hypot(lx, ly)))
+            R = int(200 + 55 * shade)
+            G = int(85 + 75 * shade)
+            B = int(16 + 32 * shade)
+            # Basketball seams: horizontal equator, vertical meridian, curved side ribs
+            nx = dx / r
+            ny = dy / r
+            seam = (
+                abs(ny) < 0.11
+                or abs(nx) < 0.11
+                or abs((nx - 0.55) ** 2 + (ny * 0.72) ** 2 - 0.28) < 0.055
+                or abs((nx + 0.55) ** 2 + (ny * 0.72) ** 2 - 0.28) < 0.055
+            )
+            if seam:
+                px[x, y] = (86, 34, 10, 255)
+            else:
+                # Specular dot
+                if math.hypot(dx + r * 0.35, dy + r * 0.35) < r * 0.22:
+                    px[x, y] = (255, 210, 145, 255)
+                else:
+                    px[x, y] = (min(255, R), min(255, G), min(255, B), 255)
+    return im
+
+
+def overlay_basketball(frame_img, anchor, pos_xy, ball_img, behind=False):
+    """Composite a basketball onto a normalized bunny frame, expanding canvas if needed."""
+    bw, bh = ball_img.size
+    bx = round(pos_xy[0] - bw / 2)
+    by = round(pos_xy[1] - bh / 2)
+    x0 = min(0, bx)
+    y0 = min(0, by)
+    x1 = max(frame_img.width, bx + bw)
+    y1 = max(frame_img.height, by + bh)
+    out = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+    if behind:
+        out.alpha_composite(ball_img, (bx - x0, by - y0))
+        out.alpha_composite(frame_img, (-x0, -y0))
+    else:
+        out.alpha_composite(frame_img, (-x0, -y0))
+        out.alpha_composite(ball_img, (bx - x0, by - y0))
+    return out, (anchor[0] - x0, anchor[1] - y0)
+
+
+def quantize_to_indexed_atlas(rgba_frames):
+    """Quantize all frames in a sprite sheet to a shared 255-color palette.
+    Returns (indexed_frames_as_rgba_R_channel, pal_image_256x1).
+    """
+    # Collect all opaque pixels across all frames to build a single optimal palette
+    samples = []
+    for img, _ in rgba_frames:
+        arr = np.array(img.convert("RGBA"))
+        opaque = arr[arr[:, :, 3] > 0][:, :3]
+        if len(opaque):
+            samples.append(opaque)
+    all_rgb = np.concatenate(samples, axis=0)
+    # Build a small 2D strip of all opaque pixels for PIL median-cut quantization (max 255 colors)
+    n = len(all_rgb)
+    w = min(256, n)
+    h = math.ceil(n / w)
+    padded = np.zeros((w * h, 3), dtype=np.uint8)
+    padded[:n] = all_rgb
+    sample_im = Image.fromarray(padded.reshape((h, w, 3)), "RGB")
+    q = sample_im.quantize(colors=254, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    pal_raw = q.getpalette()[: 254 * 3]
+    # Build 256x1 RGBA palette image: index 0 is transparent, indices 1..254 are RGB+255
+    pal_img = Image.new("RGBA", (256, 1), (0, 0, 0, 0))
+    pal_px = pal_img.load()
+    pal_colors = np.zeros((254, 3), dtype=np.int32)
+    for i in range(254):
+        r, g, b = pal_raw[i * 3 : i * 3 + 3]
+        pal_px[i + 1, 0] = (r, g, b, 255)
+        pal_colors[i] = (r, g, b)
+
+    # Map each frame's opaque pixels to nearest palette index (1..254)
+    indexed_frames = []
+    for img, anchor in rgba_frames:
+        arr = np.array(img.convert("RGBA"))
+        out = np.zeros_like(arr)
+        mask = arr[:, :, 3] > 0
+        if mask.any():
+            rgb = arr[mask][:, :3].astype(np.int32)
+            # Chunked nearest-neighbor for speed and low memory
+            idxs = np.empty(len(rgb), dtype=np.uint8)
+            chunk = 4096
+            for start in range(0, len(rgb), chunk):
+                sub = rgb[start : start + chunk]
+                diff = sub[:, None, :] - pal_colors[None, :, :]
+                dist = (diff * diff).sum(axis=2)
+                idxs[start : start + chunk] = (np.argmin(dist, axis=1) + 1).astype(np.uint8)
+            out[mask, 0] = idxs
+            out[mask, 3] = 255
+        indexed_frames.append((Image.fromarray(out, "RGBA"), anchor))
+    return indexed_frames, pal_img
+
+
+def build_variant(src_dir, name, mode):
+    """Build one Noah body sprite sheet: mode in ('bare', 'bag', 'ball')."""
+    prefix = "01_bag" if mode == "bag" else "08_bare"
+    if mode == "bag":
+        idle_f = slice_uniform(src_dir / "02_bag_idle_4dir.png", 4)
+        walk_f = slice_uniform(src_dir / "01_bag_walk.png", 8)
+        atk_l = slice_uniform(src_dir / "03_bag_attack_left.png", 9)
+        atk_bl = slice_uniform(src_dir / "04_bag_attack_back_lift.png", 4)
+        atk_bs = slice_uniform(src_dir / "05_bag_attack_back_slam.png", 5)
+        atk_r = slice_uniform(src_dir / "06_bag_attack_right.png", 9)
+    else:
+        idle_f = slice_uniform(src_dir / "09_bare_idle_4dir.png", 4)
+        walk_f = slice_uniform(src_dir / "08_bare_walk.png", 8)
+        atk_l = slice_uniform(src_dir / "10_bare_attack_left.png", 9)
+        atk_bl = slice_uniform(src_dir / "11_bare_attack_back_lift.png", 4)
+        atk_bs = slice_uniform(src_dir / "12_bare_attack_back_slam.png", 5)
+        atk_r = slice_uniform(src_dir / "13_bare_attack_right.png", 9)
+
+    sit_f = slice_uniform(src_dir / "07_sit_8dir.png", 8)
+    dead_f = slice_by_gaps(src_dir / "14_dead_8dir.png", 8)
+
+    # Compute uniform scale from idle South bunny height
+    idle_s_box = idle_f[0].getbbox()
+    idle_scale = TARGET_STAND_H / (idle_s_box[3] - idle_s_box[1])
+
+    walk_box = walk_f[0].getbbox()
+    walk_scale = TARGET_STAND_H / (walk_box[3] - walk_box[1])
+
+    atk_l_box = atk_l[0].getbbox()
+    atk_lr_scale = TARGET_STAND_H / (atk_l_box[3] - atk_l_box[1])
+
+    atk_bl_box = atk_bl[0].getbbox()
+    atk_bl_scale = TARGET_STAND_H / (atk_bl_box[3] - atk_bl_box[1])
+
+    atk_bs_box = atk_bs[0].getbbox()
+    # Back slam is leaning slightly, match height ~0.88 of standing
+    atk_bs_scale = (TARGET_STAND_H * 0.88) / (atk_bs_box[3] - atk_bs_box[1])
+
+    sit_box = sit_f[1].getbbox()
+    sit_scale = (TARGET_STAND_H * 0.88) / (sit_box[3] - sit_box[1])
+
+    dead_box = dead_f[0].getbbox()
+    dead_scale = (TARGET_STAND_H * 0.72) / (dead_box[3] - dead_box[1])
+
+    ball = draw_basketball(19) if mode == "ball" else None
+
+    frames = []  # list of (RGBA Image, (ox, oy))
+
+    def add_frame(img, anchor):
+        idx = len(frames)
+        frames.append((img, anchor))
+        return idx
+
+    # 1. Idle 4 dirs: [0:S, 1:E/SE, 2:N, 3:W/SW]
+    idle_ids = []
+    for i, raw in enumerate(idle_f):
+        im, anc = normalize_frame(raw, idle_scale)
+        if ball is not None:
+            w, h = im.size
+            # Place basketball cleanly at Noah's side/hand
+            if i == 0:  # South: held at right side/hip
+                im, anc = overlay_basketball(im, anc, (w * 0.76, h * 0.70), ball, behind=False)
+            elif i == 1:  # East/SE: held slightly forward-right
+                im, anc = overlay_basketball(im, anc, (w * 0.78, h * 0.68), ball, behind=False)
+            elif i == 2:  # North: peeking at right side behind body
+                im, anc = overlay_basketball(im, anc, (w * 0.82, h * 0.68), ball, behind=True)
+            else:  # West/SW: held slightly forward-left
+                im, anc = overlay_basketball(im, anc, (w * 0.22, h * 0.68), ball, behind=False)
+        idle_ids.append(add_frame(im, anc))
+
+    # 2. Walk 8 frames (0..3 right-facing, 4..7 left-facing) + 2 North bounce frames
+    walk_ids = []
+    for i, raw in enumerate(walk_f):
+        im, anc = normalize_frame(raw, walk_scale)
+        if ball is not None:
+            w, h = im.size
+            bob = [0, -2, -1, 1][i % 4]
+            if i < 4:  # Facing right
+                im, anc = overlay_basketball(im, anc, (w * 0.78, h * 0.68 + bob), ball, behind=False)
+            else:  # Facing left
+                im, anc = overlay_basketball(im, anc, (w * 0.22, h * 0.68 + bob), ball, behind=False)
+        walk_ids.append(add_frame(im, anc))
+
+    walk_n_ids = []
+    for dy in (0, 2):
+        im, anc = normalize_frame(idle_f[2], idle_scale, y_shift=dy)
+        if ball is not None:
+            w, h = im.size
+            im, anc = overlay_basketball(im, anc, (w * 0.82, h * 0.68 - dy), ball, behind=True)
+        walk_n_ids.append(add_frame(im, anc))
+
+    # 3. Attack Left (9 frames) & Attack Right (9 frames)
+    # In attack_left, frames 0-1 windup, 2-3 slam/release, 4-8 follow-through/raise
+    atk_l_ids = []
+    for i, raw in enumerate(atk_l):
+        im, anc = normalize_frame(raw, atk_lr_scale)
+        if ball is not None:
+            w, h = im.size
+            # Ball trajectory for left-facing throw: held -> raised -> launched left
+            ball_pos = [
+                (w * 0.26, h * 0.66), (w * 0.20, h * 0.56), (w * 0.10, h * 0.48),
+                (w * 0.04, h * 0.42), (w * 0.18, h * 0.44), (w * 0.42, h * 0.22),
+                (w * 0.46, h * 0.20), (w * 0.26, h * 0.44), (w * 0.22, h * 0.66),
+            ][i]
+            im, anc = overlay_basketball(im, anc, ball_pos, ball, behind=False)
+        atk_l_ids.append(add_frame(im, anc))
+
+    atk_r_ids = []
+    for i, raw in enumerate(atk_r):
+        im, anc = normalize_frame(raw, atk_lr_scale)
+        if ball is not None:
+            w, h = im.size
+            ball_pos = [
+                (w * 0.78, h * 0.66), (w * 0.74, h * 0.44), (w * 0.54, h * 0.20),
+                (w * 0.58, h * 0.22), (w * 0.82, h * 0.44), (w * 0.96, h * 0.42),
+                (w * 0.90, h * 0.48), (w * 0.80, h * 0.56), (w * 0.74, h * 0.66),
+            ][i]
+            im, anc = overlay_basketball(im, anc, ball_pos, ball, behind=False)
+        atk_r_ids.append(add_frame(im, anc))
+
+    # 4. Attack Back (4 lift + 5 slam = 9 frames) + mirrored for NE
+    atk_back_ids = []
+    atk_back_mir_ids = []
+    for i, raw in enumerate(atk_bl):
+        im, anc = normalize_frame(raw, atk_bl_scale)
+        if ball is not None:
+            w, h = im.size
+            bp = [(w * 0.25, h * 0.68), (w * 0.16, h * 0.46), (w * 0.18, h * 0.34), (w * 0.16, h * 0.36)][i]
+            im, anc = overlay_basketball(im, anc, bp, ball, behind=False)
+        atk_back_ids.append(add_frame(im, anc))
+        mir = ImageOps.mirror(im)
+        atk_back_mir_ids.append(add_frame(mir, (mir.width - anc[0], anc[1])))
+
+    for i, raw in enumerate(atk_bs):
+        im, anc = normalize_frame(raw, atk_bs_scale)
+        if ball is not None:
+            w, h = im.size
+            bp = (w * 0.16, h * 0.54)
+            im, anc = overlay_basketball(im, anc, bp, ball, behind=False)
+        atk_back_ids.append(add_frame(im, anc))
+        mir = ImageOps.mirror(im)
+        atk_back_mir_ids.append(add_frame(mir, (mir.width - anc[0], anc[1])))
+
+    # 5. Sit 8 dirs: contact sheet order is [0:N, 1:S, 2:SE, 3:NE, 4:NW, 5:SW, 6:E, 7:W]
+    sit_raw_ids = []
+    for raw in sit_f:
+        im, anc = normalize_frame(raw, sit_scale)
+        sit_raw_ids.append(add_frame(im, anc))
+    # Map to RO 8 dirs [S, SW, W, NW, N, NE, E, SE]
+    sit_dir_map = [1, 5, 7, 4, 0, 3, 6, 2]
+
+    # 6. Dead 8 dirs
+    dead_raw_ids = []
+    for raw in dead_f:
+        im, anc = normalize_frame(raw, dead_scale)
+        dead_raw_ids.append(add_frame(im, anc))
+    # Contact sheet dead order: [0:SE, 1:SW, 2:W, 3:NW, 4:NE, 5:E, 6:S, 7:S2]
+    dead_dir_map = [6, 1, 2, 3, 4, 4, 5, 0]
+
+    # Quantize & pack atlas
+    indexed_frames, pal_img = quantize_to_indexed_atlas(frames)
+    atlas, packed_frames, unique_count = pack_sprite_atlas(indexed_frames, share_mirrors=True)
+
+    # Helper to build action dirs: each frame entry is [frameIdx, 0, -50]
+    def mk(seq):
+        return [[f, 0, -50] for f in seq]
+
+    idle_dirs = [
+        mk([idle_ids[0]]),  # 0 S
+        mk([idle_ids[3]]),  # 1 SW
+        mk([idle_ids[3]]),  # 2 W
+        mk([idle_ids[2]]),  # 3 NW
+        mk([idle_ids[2]]),  # 4 N
+        mk([idle_ids[2]]),  # 5 NE
+        mk([idle_ids[1]]),  # 6 E
+        mk([idle_ids[1]]),  # 7 SE
+    ]
+    walk_dirs = [
+        mk([walk_ids[0], walk_ids[1], walk_ids[2], walk_ids[3], walk_ids[4], walk_ids[5], walk_ids[6], walk_ids[7]]),  # S
+        mk([walk_ids[4], walk_ids[5], walk_ids[6], walk_ids[7]] * 2),  # SW
+        mk([walk_ids[4], walk_ids[5], walk_ids[6], walk_ids[7]] * 2),  # W
+        mk([walk_n_ids[0], walk_n_ids[1]] * 4),  # NW
+        mk([walk_n_ids[0], walk_n_ids[1]] * 4),  # N
+        mk([walk_n_ids[0], walk_n_ids[1]] * 4),  # NE
+        mk([walk_ids[0], walk_ids[1], walk_ids[2], walk_ids[3]] * 2),  # E
+        mk([walk_ids[0], walk_ids[1], walk_ids[2], walk_ids[3]] * 2),  # SE
+    ]
+    # Attack order: for right-facing, frames 0,1,2,3,4,5,6,7,8; for left-facing, reverse so windup->hit->recover matches
+    atk_l_seq = [atk_l_ids[8], atk_l_ids[7], atk_l_ids[6], atk_l_ids[5], atk_l_ids[4], atk_l_ids[3], atk_l_ids[2], atk_l_ids[1], atk_l_ids[0]]
+    atk_r_seq = atk_r_ids
+    attack_dirs = [
+        mk(atk_r_seq),         # 0 S
+        mk(atk_l_seq),         # 1 SW
+        mk(atk_l_seq),         # 2 W
+        mk(atk_back_ids),      # 3 NW
+        mk(atk_back_ids),      # 4 N
+        mk(atk_back_mir_ids),  # 5 NE
+        mk(atk_r_seq),         # 6 E
+        mk(atk_r_seq),         # 7 SE
+    ]
+    sit_dirs = [mk([sit_raw_ids[sit_dir_map[d]]]) for d in range(8)]
+    dead_dirs = [mk([dead_raw_ids[dead_dir_map[d]]]) for d in range(8)]
+
+    actions = {
+        "idle":    {"delay": 100, "dirs": idle_dirs,   "sounds": {}},
+        "walk":    {"delay": 95,  "dirs": walk_dirs,   "sounds": {}},
+        "sit":     {"delay": 100, "dirs": sit_dirs,    "sounds": {}},
+        "pickup":  {"delay": 85,  "dirs": attack_dirs, "sounds": {}},
+        "ready":   {"delay": 100, "dirs": idle_dirs,   "sounds": {}},
+        "attack":  {"delay": 65,  "dirs": attack_dirs, "sounds": {}},
+        "hurt":    {"delay": 100, "dirs": idle_dirs,   "sounds": {}},
+        "freeze":  {"delay": 100, "dirs": idle_dirs,   "sounds": {}},
+        "dead":    {"delay": 100, "dirs": dead_dirs,   "sounds": {}},
+        "freeze2": {"delay": 100, "dirs": idle_dirs,   "sounds": {}},
+        "attack2": {"delay": 65,  "dirs": attack_dirs, "sounds": {}},
+        "attack3": {"delay": 65,  "dirs": attack_dirs, "sounds": {}},
+        "cast":    {"delay": 75,  "dirs": attack_dirs, "sounds": {}},
+    }
+
+    png_name = f"{name}.png"
+    pal_name = f"{name}.pal.png"
+    json_name = f"{name}.json"
+
+    save_png(atlas, PARTS / png_name)
+    save_png(pal_img, PARTS / pal_name)
+    (PARTS / json_name).write_text(
+        json.dumps(
+            {
+                "image": png_name,
+                "palette": pal_name,
+                "palettes": 1,
+                "frames": packed_frames,
+                "actions": actions,
+            },
+            separators=(",", ":"),
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    print(f"Built {json_name}: {len(packed_frames)} frames ({unique_count} unique), atlas={atlas.size}")
+    return frames, idle_ids, walk_ids, atk_r_ids
+
+
+def build_head_icon(src_dir):
+    """Crop a clean front-facing bunny head portrait icon (48x48) from 09_bare_idle_4dir.png."""
+    idle_f = slice_uniform(src_dir / "09_bare_idle_4dir.png", 4)
+    front = idle_f[0]
+    box = front.getbbox()
+    cropped = front.crop(box)
+    w, h = cropped.size
+    # Take upper 62% (ears + face + tie collar) centered into a square
+    head_h = int(h * 0.66)
+    head = cropped.crop((0, 0, w, head_h))
+    side = max(head.width, head.height) + 16
+    sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    sq.alpha_composite(head, ((side - head.width) // 2, (side - head.height) // 2))
+    icon = sq.resize((48, 48), Image.Resampling.LANCZOS)
+    for out_name in ("job_noah.png", "job_rabbit_walker.png"):
+        save_png(icon, ICONS / out_name)
+    print("Built job_noah.png and job_rabbit_walker.png (48x48)")
+    return icon
+
+
+def update_manifest():
+    mpath = ASSETS / "manifest.json"
+    manifest = json.loads(mpath.read_text(encoding="utf-8"))
+    bodies = manifest["characters"]["bodies"]
+    for key, fname in (
+        ("noah", "parts/body_noah_m.json"),
+        ("noah_bag", "parts/body_noah_bag_m.json"),
+        ("noah_ball", "parts/body_noah_ball_m.json"),
+        ("rabbit_walker", "parts/body_noah_m.json"),
+    ):
+        bodies[key] = {
+            "m": {"json": fname, "palettes": 1},
+            "f": {"json": fname, "palettes": 1},
+        }
+    manifest["icons"]["job_noah"] = "icons/job_noah.png"
+    manifest["icons"]["job_rabbit_walker"] = "icons/job_rabbit_walker.png"
+    mpath.write_text(json.dumps(manifest, separators=(",", ":")) + "\n", encoding="utf-8")
+    print("Updated assets/manifest.json")
+
+
+def save_preview(variants, icon, out_path):
+    """Save a 2x zoom preview sheet of bare, briefcase, basketball, and head icon."""
+    out = Image.new("RGBA", (780, 420), (34, 38, 48, 255))
+    draw = ImageDraw.Draw(out)
+    y = 12
+    for label, (frames, idle_ids, walk_ids, atk_r_ids) in variants:
+        draw.text((12, y), label, fill=(255, 220, 240, 255))
+        x = 12
+        picks = [idle_ids[0], idle_ids[1], idle_ids[2], idle_ids[3], walk_ids[0], atk_r_ids[2], atk_r_ids[5]]
+        for idx in picks:
+            im, _ = frames[idx]
+            z = im.resize((im.width * 2, im.height * 2), Image.Resampling.NEAREST)
+            # Align bottoms
+            out.alpha_composite(z, (x, y + 18 + (160 - z.height) // 2))
+            x += max(96, z.width + 10)
+        y += 130
+    # Icon on top-right
+    iz = icon.resize((96, 96), Image.Resampling.NEAREST)
+    draw.text((665, 12), "Icon 2x", fill=(255, 220, 240, 255))
+    out.alpha_composite(iz, (665, 32))
+    out.save(out_path)
+    print(f"Saved preview sheet: {out_path}")
+
+
+def main():
+    src = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_SRC
+    v_bare = build_variant(src, "body_noah_m", "bare")
+    v_bag = build_variant(src, "body_noah_bag_m", "bag")
+    v_ball = build_variant(src, "body_noah_ball_m", "ball")
+    icon = build_head_icon(src)
+    update_manifest()
+    preview_dir = Path("/workspace/noah-class")
+    preview_dir.mkdir(parents=True, exist_ok=True)
+    save_preview([("Bare (Unarmed)", v_bare), ("Briefcase (Melee)", v_bag), ("Basketball (Ranged)", v_ball)], icon, preview_dir / "sprites_preview.png")
+
+
+if __name__ == "__main__":
+    main()

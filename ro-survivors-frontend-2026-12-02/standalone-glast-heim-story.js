@@ -11,6 +11,7 @@ const ADVANCEMENTS = Object.freeze({
   rogue: { id: "stalker", en: "Stalker", zh: "神行太保" },
   blacksmith: { id: "whitesmith", en: "Mastersmith", zh: "神工匠" },
   alchemist: { id: "creator", en: "Biochemist", zh: "創造者" },
+  rabbit_walker: { id: "supernova_noah", en: "Supernova Noah", zh: "超新星諾亞" },
 });
 const gypsy = { id: "gypsy", en: "Gypsy", zh: "冷豔舞姬" };
 
