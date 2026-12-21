@@ -1187,3 +1187,84 @@ def v7_side_walk(idle_im):
 
 def v7_backdiag_walk(idle_im):
     return _v7_imgs(nw_cycle(idle_im))
+
+
+WALK_V3 = "walk-v3"
+
+
+def v8_back_walk(idle_n):
+    """Back (N) walk derived from walk-v3 N idle with crisp alternating legs
+    and anti-phase arm swing matching NW/NE (zero scanline gaps, locked 74px height)."""
+    im = pad_canvas(idle_n, pad=8)
+    base = np.array(im.convert("RGBA"))
+    h, w = base.shape[:2]
+    m = base[:, :, 3] > 0
+    cx = int(round(torso_centroid_x(im)))
+
+    L_leg = np.zeros((h, w), bool)
+    R_leg = np.zeros((h, w), bool)
+    L_leg[h - 10:, :cx] = m[h - 10:, :cx]
+    R_leg[h - 10:, cx:] = m[h - 10:, cx:]
+
+    tail = np.zeros((h, w), bool)
+    tail[h - 16:h - 6, cx - 5:cx + 6] = m[h - 16:h - 6, cx - 5:cx + 6]
+
+    # Outer arm blocks below collar (y=49..62, outer 5px on each side)
+    L_arm = np.zeros((h, w), bool)
+    R_arm = np.zeros((h, w), bool)
+    for y in range(49, 63):
+        xs = np.where(m[y])[0]
+        if len(xs) >= 12:
+            L_arm[y, xs.min():xs.min() + 5] = True
+            R_arm[y, xs.max() - 4:xs.max() + 1] = True
+
+    def shift_arm(arr, mask, dx, dy):
+        if dx == 0 and dy == 0:
+            return
+        src_a = arr.copy()
+        ys, xs = np.where(mask)
+        if len(ys) == 0:
+            return
+        arr[ys, xs] = 0
+        # Backfill cleared pixels from inward torso neighbor
+        for y, x in zip(ys, xs):
+            for step in (1, 2, 3, 4):
+                xx = x + step if x < cx else x - step
+                if 0 <= xx < w and src_a[y, xx, 3] > 0 and not mask[y, xx]:
+                    arr[y, x] = src_a[y, xx]
+                    break
+        # Paste rigid shifted arm (no scanline gaps!)
+        for y, x in zip(ys, xs):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w:
+                arr[ny, nx] = src_a[y, x]
+        # Connect shoulder seam cleanly if arm moved outward/downward
+        y_top = int(ys.min())
+        for x in xs[ys == y_top]:
+            for ky in range(min(0, dy), max(0, dy) + 1):
+                for kx in range(min(0, dx), max(0, dx) + 1):
+                    ny, nx = y_top + ky, x + kx
+                    if 0 <= ny < h and 0 <= nx < w and arr[ny, nx, 3] == 0:
+                        arr[ny, nx] = src_a[y_top, x]
+
+    l_leg_dy = [0, -1, -3, -1, 0,  0,  0,  0]
+    r_leg_dy = [0,  0,  0,  0, 0, -1, -3, -1]
+    l_leg_dx = [0, -1, -1,  0, 0,  0,  0,  0]
+    r_leg_dx = [0,  0,  0,  0, 0,  1,  1,  0]
+    # Anti-phase arms: left leg steps (1,2,3) -> right arm swings out/down, left arm tucks in/up
+    l_adx = [0,  1,  1,  0, 0, -1, -2, -1]
+    l_ady = [0, -1, -2, -1, 0,  1,  2,  1]
+    r_adx = [0,  1,  2,  1, 0, -1, -1,  0]
+    r_ady = [0,  1,  2,  1, 0, -1, -2, -1]
+    t_dx  = [0,  1,  1,  0, 0, -1, -1,  0]
+
+    out = []
+    for i in range(8):
+        arr = base.copy()
+        move_part(arr, tail, t_dx[i], 0)
+        move_part(arr, L_leg, l_leg_dx[i], l_leg_dy[i])
+        move_part(arr, R_leg, r_leg_dx[i], r_leg_dy[i])
+        shift_arm(arr, L_arm, l_adx[i], l_ady[i])
+        shift_arm(arr, R_arm, r_adx[i], r_ady[i])
+        out.append(Image.fromarray(arr, "RGBA"))
+    return out

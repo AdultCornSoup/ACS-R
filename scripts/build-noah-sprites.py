@@ -256,27 +256,22 @@ def place_locked(im, body_ref=None):
 
 
 def build_v2_sets(src_dir):
-    """Return dict with idle[8] and walk[8][8] bare game-scale frames keyed by RO dir
-    (0=S,1=SW,2=W,3=NW,4=N,5=NE,6=E,7=SE), plus scale factors."""
+    """Return dict with idle[8], walk[8][8], and predeath[10] bare game-scale frames
+    from walk-v3 source strips, keyed by RO dir (0=S,1=SW,2=W,3=NW,4=N,5=NE,6=E,7=SE)."""
     key = str(src_dir)
     if key in _v2_cache:
         return _v2_cache[key]
-    v2 = Path(src_dir) / nv2.WALK_V2
-    idle_src = nv2.load_clean_strip(v2 / "01_idle_8dir_a.png", "idle", 8)
-    front_src = nv2.load_clean_strip(v2 / "02_walk_front.png", "walk", 8)
-    se_src = nv2.load_clean_strip(v2 / "04_walk_se.png", "walk", 8)
-    sw_src = nv2.load_clean_strip(v2 / "05_walk_sw.png", "walk", 8)
+    v3 = Path(src_dir) / nv2.WALK_V3
+    idle_src = nv2.load_clean_strip(v3 / "01_idle_8dir.png", "idle", 8)
+    se_src   = nv2.load_clean_strip(v3 / "02_walk_se.png", "walk", 8)
+    sw_src   = nv2.load_clean_strip(v3 / "03_walk_sw.png", "walk", 8)
+    s_src    = nv2.load_clean_strip(v3 / "04_walk_s.png", "walk", 8)
+    w_src    = nv2.load_clean_strip(v3 / "05_walk_w.png", "walk", 8)
+    ne_src   = nv2.load_clean_strip(v3 / "06_walk_ne.png", "walk", 8)
+    nw_src   = nv2.load_clean_strip(v3 / "07_walk_nw.png", "walk", 8)
+    pd_src   = nv2.load_clean_strip(v3 / "08_predeath_spin.png", "walk", 10)
 
     scales = []
-    idle_scaled = []
-    for f in idle_src:
-        t, s = nv2.uniform_scale_to_height(f)
-        idle_scaled.append(t)
-        scales.append(s)
-    # source order of 01_idle_8dir_a: [S, SW, SE, W, N, E, NW, NE]
-    idle_map = [0, 1, 3, 6, 4, 7, 5, 2]
-    idle = {d: idle_scaled[idle_map[d]] for d in range(8)}
-
     def scaled_list(src):
         out = []
         for f in src:
@@ -285,25 +280,43 @@ def build_v2_sets(src_dir):
             scales.append(s)
         return out
 
-    se = scaled_list(se_src)
-    sw = scaled_list(sw_src)
-    front = scaled_list(front_src)
+    idle_scaled = scaled_list(idle_src)
+    # Verified column order of 01_idle_8dir.png: [0:S, 1:SW, 2:SE, 3:W, 4:N, 5:E, 6:NW, 7:NE]
+    idle_map = [0, 1, 3, 6, 4, 7, 5, 2]
+    idle = {d: idle_scaled[idle_map[d]] for d in range(8)}
 
-    walk = {}
-    # S: source frames 6,7 turn the head sideways; rebuild a symmetric frontal loop
-    # from the clean frontal frame 0 with alternating foot steps.
-    walk[0] = nv2.v7_front_walk(idle[0])
-    walk[1] = [nv2.pad_canvas(f) for f in sw]
-    walk[7] = [nv2.pad_canvas(f) for f in se]
-    walk[2] = nv2.v7_side_walk(idle[2])
-    walk[3] = nv2.v7_backdiag_walk(idle[3])
-    walk[4] = nv2.v7_back_walk(idle[4])
-    walk[6] = [ImageOps.mirror(f) for f in walk[2]]
-    walk[5] = [ImageOps.mirror(f) for f in walk[3]]
-    res = {"idle": idle, "walk": walk, "scales": scales}
+    s_walk  = scaled_list(s_src)
+    sw_walk = scaled_list(sw_src)
+    w_walk  = scaled_list(w_src)
+    nw_walk = scaled_list(nw_src)
+    ne_walk = scaled_list(ne_src)
+    se_walk = scaled_list(se_src)
+
+    walk = {
+        0: [nv2.pad_canvas(f) for f in s_walk],
+        1: [nv2.pad_canvas(f) for f in sw_walk],
+        2: [nv2.pad_canvas(f) for f in w_walk],
+        3: [nv2.pad_canvas(f) for f in nw_walk],
+        4: nv2.v8_back_walk(idle[4]),
+        5: [nv2.pad_canvas(f) for f in ne_walk],
+        6: [ImageOps.mirror(nv2.pad_canvas(f)) for f in w_walk],
+        7: [nv2.pad_canvas(f) for f in se_walk],
+    }
+
+    # Pre-death 10-frame >< spin-flail: single uniform scale from upright frame 0
+    # so leaning frames (#5, #6) preserve exact physical head/body size.
+    pd_scale = nv2.TARGET_H / pd_src[0].height
+    predeath = []
+    for f in pd_src:
+        fc = f.crop(f.getbbox())
+        nw = max(1, round(fc.width * pd_scale))
+        nh = max(1, round(fc.height * pd_scale))
+        sf = nv2.harden(fc.resize((nw, nh), Image.Resampling.LANCZOS))
+        predeath.append(nv2.pad_canvas(sf))
+
+    res = {"idle": idle, "walk": walk, "predeath": predeath, "scales": scales}
     _v2_cache[key] = res
     return res
-
 
 def load_briefcase_sprites(src_dir):
     """Extract the pink briefcase (with its handle) from 02_bag_idle_4dir.png by
@@ -429,21 +442,60 @@ def build_variant(src_dir, name, mode):
         frames.append((img, anchor))
         return idx
 
-    # 1+2. New 8-direction idle and walk from walk-v2 sheets (bare body), with
-    # uniform scaling to one body height and locked foot baseline / centre x.
+    # 1+2. New 8-direction idle, walk, and pre-death spin from walk-v3 sheets
     v2 = build_v2_sets(src_dir)
     briefcase = load_briefcase_sprites(src_dir) if mode == "bag" else None
-    # briefcase view per RO dir: S/SE -> front, E -> side(E), W -> side(W), SW -> side,
-    # back dirs -> N view
-    brief_view = {0: "S", 7: "E", 6: "E", 1: "W", 2: "W", 3: "N", 4: "N", 5: "N"}
-    swing = [0, 1, 1, 0, 0, -1, -1, 0]
-    # (dx, dy) grip adjustment per RO dir so the handle meets the paw
-    bag_grip = {0: (-2, 3), 1: (2, 3), 2: (2, 3), 3: (2, 2), 4: (2, 2), 5: (-2, 2), 6: (-2, 3), 7: (-2, 3)}
-    # ball bottom height above feet per walk frame: paw -> ground -> paw, twice
-    dribble = [9, 5, 1, 5, 9, 5, 1, 5]
-    bob = [0, -1, 0, 1, 0, -1, 0, 1]
+    # Single consistent side arm carry: ALWAYS Noah's LEFT hand across all 8 dirs.
+    # (briefcase_view, cx_off, bottom_above_feet, behind)
+    bag_cfg = {
+        0: ("S",  16,  8, False),   # S: viewer's right, in front
+        1: ("W",  15,  7, False),   # SW: viewer's right / near side, full bag in front
+        2: ("W",   2,  6, False),   # W: near/front arm, full pink heart bag on side arm
+        3: ("W", -14,  7, False),   # NW: viewer's left / leading side
+        4: ("N", -16,  8, True),    # N: viewer's left, behind
+        5: ("N", -15,  8, True),    # NE: viewer's left / far side, behind
+        6: ("E",  10,  6, True),    # E: far/back arm, peeking clearly behind torso
+        7: ("E",  14,  7, True),    # SE: viewer's right / far side, behind torso
+    }
+    bag_sway = [0, 1, 1, 0, 0, -1, -1, 0]
+
+    # Active dribbling basketball (Noah's LEFT hand) with 8-frame rotation + bounce + hand motion
+    balls_rot = [scale_pink_ball(f, 22) for f in load_pink_basketball_frames(src_dir)] if mode == "ball" else None
+    balls_squash = [
+        nv2.harden(b.resize((b.width + 2, max(1, b.height - 2)), Image.Resampling.LANCZOS))
+        for b in balls_rot
+    ] if balls_rot else None
+    paw_r = v2["idle"][0].crop((v2["idle"][0].width - 8, 51, v2["idle"][0].width, 61)) if mode == "ball" else None
+    paw_l = ImageOps.mirror(paw_r) if paw_r is not None else None
+    # (ball_cx_off, idle_above_feet, behind, paw_side)
+    ball_cfg = {
+        0: ( 15, 11, False, "R"),
+        1: ( 14, 11, False, "R"),
+        2: (-11, 10, False, "L"),
+        3: (-16, 11, True,  "L"),
+        4: (-16, 11, True,  "L"),
+        5: (-16, 11, True,  "L"),
+        6: ( 11, 10, False, "R"),
+        7: ( 14, 11, False, "R"),
+    }
+    dribble_y     = [13,  6,  0,  7, 13,  6,  0,  7]
+    dribble_paw_y = [25, 20, 19, 22, 25, 20, 19, 22]
 
     body_metrics = []  # (label, dir, frame, body_w, body_h, ox, oy)
+
+    def draw_arm_bridge(img, anc, paw_cx, paw_above, paw_side):
+        """Connect shoulder to active dribbling paw so the paw never detaches at low bounce."""
+        ox, oy = anc
+        feet_edge = oy + BASELINE_PAD
+        # Shoulder sits around ~25px above feet, ~9px from center
+        sh_x = ox + (9 if paw_side == "R" else -9)
+        sh_y = feet_edge - 25
+        px = ox + paw_cx
+        py = feet_edge - paw_above - 4
+        dr = ImageDraw.Draw(img)
+        # Dark-pink outline + Noah pink fill
+        dr.line([(sh_x, sh_y), (px, py)], fill=(170, 95, 120, 255), width=5)
+        dr.line([(sh_x, sh_y), (px, py)], fill=(246, 178, 198, 255), width=3)
 
     def dress(body_img, d, phase, action):
         """Place bare body with locked anchors, then add weapon for bag/ball."""
@@ -453,22 +505,24 @@ def build_variant(src_dir, name, mode):
         body_h = int(rows.max() - rows.min() + 1)
         body_metrics.append((action, d, phase, body_img.width, body_h, anc[0], anc[1], placed.height))
         if mode == "bag":
-            sprite, dx, above = briefcase[brief_view[d]]
-            sw = swing[phase] if action == "walk" else 0
-            # lift the briefcase and tuck it toward the body so its handle sits in
-            # the gripping paw: the briefcase is carried in the hand (手提), not
-            # resting beside the feet.
-            gx, gy = bag_grip[d]
-            # swing along facing: small horizontal sway, never vertical (keeps baseline)
-            placed, anc = overlay_sprite_at(placed, anc, sprite, dx + gx + sw, above + gy, behind=(d in (3, 4, 5)))
-        elif mode == "ball" and ball is not None:
-            # dribbling (運球): while walking the ball bounces between the paw and
-            # the ground twice per cycle; idle holds it up beside the hip.
-            # (centre x offset from torso centroid, ball bottom height above feet)
-            pos = {0: (13, 9), 7: (14, 9), 6: (13, 9), 1: (-14, 9), 2: (-13, 9),
-                   3: (14, 9), 4: (13, 9), 5: (-14, 9)}[d]
-            feet_above = dribble[phase] if action == "walk" else pos[1]
-            placed, anc = overlay_sprite_at(placed, anc, ball, pos[0], feet_above, behind=(d in (3, 4, 5)))
+            view, cx_off, above, behind = bag_cfg[d]
+            sp = briefcase[view][0]
+            sw = bag_sway[phase] if action == "walk" else 0
+            placed, anc = overlay_sprite_at(placed, anc, sp, cx_off + sw, above, behind=behind)
+        elif mode == "ball" and balls_rot is not None:
+            cx_off, idle_above, behind, paw_side = ball_cfg[d]
+            if action == "walk":
+                b_above = dribble_y[phase]
+                b_img = balls_squash[phase % 8] if b_above == 0 else balls_rot[phase % 8]
+                placed, anc = overlay_sprite_at(placed, anc, b_img, cx_off, b_above, behind=behind)
+                if not behind:
+                    paw = paw_r if paw_side == "R" else paw_l
+                    paw_cx = cx_off - 4 if paw_side == "R" else cx_off + 4
+                    paw_y = dribble_paw_y[phase]
+                    draw_arm_bridge(placed, anc, paw_cx, paw_y, paw_side)
+                    placed, anc = overlay_sprite_at(placed, anc, paw, paw_cx, paw_y, behind=False)
+            else:
+                placed, anc = overlay_sprite_at(placed, anc, balls_rot[0], cx_off, idle_above, behind=behind)
         return placed, anc
 
     idle_ids = []
@@ -546,7 +600,12 @@ def build_variant(src_dir, name, mode):
     # Map to RO 8 dirs [S, SW, W, NW, N, NE, E, SE]
     sit_dir_map = [1, 5, 7, 4, 0, 3, 6, 2]
 
-    # 6. Dead 8 dirs
+    # 6. Pre-death 10-frame >< spin-flail + Dead 8 dirs (collapsed pose)
+    predeath_ids = []
+    for pd_im in v2["predeath"]:
+        im, anc = place_locked(pd_im)
+        predeath_ids.append(add_frame(im, anc))
+
     dead_raw_ids = []
     for raw in dead_f:
         im, anc = normalize_frame(raw, dead_scale)
@@ -578,7 +637,7 @@ def build_variant(src_dir, name, mode):
         mk(atk_r_seq),         # 7 SE
     ]
     sit_dirs = [mk([sit_raw_ids[sit_dir_map[d]]]) for d in range(8)]
-    dead_dirs = [mk([dead_raw_ids[dead_dir_map[d]]]) for d in range(8)]
+    dead_dirs = [mk(predeath_ids + [dead_raw_ids[dead_dir_map[d]]]) for d in range(8)]
 
     actions = {
         "idle":    {"delay": 100, "dirs": idle_dirs,   "sounds": {}},
@@ -589,7 +648,7 @@ def build_variant(src_dir, name, mode):
         "attack":  {"delay": 65,  "dirs": attack_dirs, "sounds": {}},
         "hurt":    {"delay": 100, "dirs": idle_dirs,   "sounds": {}},
         "freeze":  {"delay": 100, "dirs": idle_dirs,   "sounds": {}},
-        "dead":    {"delay": 100, "dirs": dead_dirs,   "sounds": {}},
+        "dead":    {"delay": 90,  "dirs": dead_dirs,   "sounds": {}},
         "freeze2": {"delay": 100, "dirs": idle_dirs,   "sounds": {}},
         "attack2": {"delay": 65,  "dirs": attack_dirs, "sounds": {}},
         "attack3": {"delay": 65,  "dirs": attack_dirs, "sounds": {}},
