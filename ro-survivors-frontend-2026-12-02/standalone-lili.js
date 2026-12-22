@@ -1,6 +1,7 @@
-// 力力: a husky on the fountain plaza who plays 猜拳 (rock-paper-scissors).
+// 力力: a husky on the fountain plaza who plays 猜拳 (rock-paper-scissors)
+// and hosts the 神秘挑戰 (Mystery Challenge) single-player minigame.
 // He stands where players arrive, just north of the arrival point between the
-// two southern flower beds. Winning adds +10 to one random base stat.
+// two southern flower beds. Winning 猜拳 adds +10 to one random base stat.
 //
 // The bonus is kept apart from the allocated stats in character.liliBonus.
 // The save loader resets stats that cost more than the level's stat points,
@@ -88,6 +89,7 @@ export function playLili({ hand, getCharacter, saveCharacter, random = Math.rand
 
 // translate(es, en, zh-TW, pt-BR, ja) is the game's S() helper.
 export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, translate = (es, en, zh) => zh,
+  audio = null, openMysteryChallenge = null,
   random = () => Math.random(), now = () => new Date(), position = LILI_NPC }) {
   const t = translate;
   const name = t("Lili", "Lili", "力力", "Lili", "リリ");
@@ -98,6 +100,8 @@ export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, tran
   };
   const handText = id => hands[id].icon + " " + hands[id].label;
   const leave = () => ({ label: t("Salir", "Leave", "離開", "Sair", "やめる") });
+  const rpsLabel = () => t("Piedra, papel o tijera", "Rock-Paper-Scissors", "猜拳", "Pedra, Papel e Tesoura", "じゃんけん");
+  const mysteryLabel = () => t("Desafío misterioso", "Mystery Challenge", "神秘挑戰", "Desafio Misterioso", "ミステリーチャレンジ");
   let destroyed = false;
   const stop = () => {
     lobby.keys?.clear?.();
@@ -110,9 +114,25 @@ export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, tran
     "下禮拜再回來吧 我要準備去找二弟論道了 啾咪~", "Volte semana que vem. Vou debater com meu segundo irmão. Chu~",
     "また来週おいで。次兄と論道しに行くんだ。チュッ～");
   function showCapped() {
-    showDialog(name, '<div class="lili-rps lili-rps-capped" data-lili-result="capped"><p>' + capText() + "</p></div>", [leave()]);
+    showDialog(name, '<div class="lili-rps lili-rps-capped" data-lili-result="capped"><p>' + capText() + "</p></div>", [
+      { label: mysteryLabel(), run: launchMystery },
+      leave(),
+    ]);
   }
-  function open() {
+  function launchMystery() {
+    if (destroyed) return;
+    stop();
+    const character = getCharacter?.();
+    const opts = {
+      lobby,
+      audio,
+      translate: t,
+      characterName: character?.name ?? "",
+    };
+    if (typeof openMysteryChallenge === "function") return openMysteryChallenge(opts);
+    return import("./standalone-mystery-challenge.js").then(mod => mod.openMysteryChallenge(opts));
+  }
+  function openRps() {
     if (destroyed) return;
     stop();
     if (liliCapped(getCharacter(), now())) return showCapped();
@@ -125,6 +145,23 @@ export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, tran
         "Vitórias restantes nesta semana: {n}", "今週あと {n} 回勝てる").replace("{n}", String(left)) + "</p>" +
       "<p>" + t("Elige tu mano:", "Pick your hand:", "請出拳：", "Escolha sua mão:", "手を選んでね：") + "</p></div>",
       [...LILI_HANDS.map(id => ({ label: handText(id), primary: id === "rock", run: () => play(id) })), leave()]);
+  }
+  function open() {
+    if (destroyed) return;
+    stop();
+    showDialog(name, '<div class="lili-rps lili-menu">' +
+      "<p><b>" + t("¡Hola! ¿A qué jugamos hoy?", "Hey! What should we play today?", "嗨！今天想跟我玩什麼？",
+        "Oi! O que vamos jogar hoje?", "やあ！今日は何して遊ぶ？") + "</b></p>" +
+      "<p>" + t("Podemos jugar piedra, papel o tijera, o probar el desafío misterioso.",
+        "We can play rock-paper-scissors, or try out the Mystery Challenge.",
+        "可以跟我猜拳贏素質加成，也可以試試看「神秘挑戰」喔！",
+        "Podemos jogar pedra, papel e tesoura ou tentar o Desafio Misterioso.",
+        "じゃんけんでステータス強化もできるし、「ミステリーチャレンジ」にも挑戦できるよ！") + "</p></div>",
+      [
+        { label: "✊ " + rpsLabel(), primary: true, run: openRps },
+        { label: mysteryLabel(), run: launchMystery },
+        leave(),
+      ]);
   }
   function play(hand) {
     if (destroyed) return;
@@ -151,12 +188,12 @@ export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, tran
       text = "<p><b>" + t("¡Qué malo eres, eh!", "You're so lame, huh!", "你很遜A", "Você é muito ruim, hein!", "弱っちいなぁ") + "</b></p>";
     }
     showDialog(name, '<div class="lili-rps lili-rps-' + round.result + '" data-lili-result="' + round.result + '">' + line + text + "</div>", [
-      { label: t("Otra vez", "Play again", "再猜一次", "De novo", "もう一回"), primary: true, run: open },
+      { label: t("Otra vez", "Play again", "再猜一次", "De novo", "もう一回"), primary: true, run: openRps },
       leave(),
     ]);
   }
-  lobby.addNpc(position.id, position.sheet, name, t("Jugar con Lili", "Play with Lili", "跟力力猜拳", "Jogar com Lili", "リリとじゃんけん"),
+  lobby.addNpc(position.id, position.sheet, name, t("Jugar con Lili", "Play with Lili", "跟力力玩", "Jogar com Lili", "リリと遊ぶ"),
     position.x, position.y, position.dir, open);
   const npc = lobby.npcs?.find(value => value.id === position.id) ?? null;
-  return { npc, open, play, destroy() { destroyed = true; } };
+  return { npc, open, openRps, launchMystery, play, destroy() { destroyed = true; } };
 }

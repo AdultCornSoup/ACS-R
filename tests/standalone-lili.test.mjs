@@ -61,41 +61,51 @@ test('only a win saves the character and counts toward the weekly cap', () => {
   assert.deepEqual(character.liliWins, { week: '2026-12-21', count: 1 });
 });
 
-test('Lili says 決鬥!!, plays in Traditional Chinese and stops at the cap', () => {
-  const npcs = [], dialogs = [];
+test('Lili offers 猜拳 and 神秘挑戰, plays RPS in Traditional Chinese and stops RPS at the cap', () => {
+  const npcs = [], dialogs = [], launched = [];
   const lobby = { npcs, keys: new Set(), closeMenu() {},
     addNpc: (id, sheet, name, action, x, y, dir, talk) => npcs.push({ id, sheet, name, action, x, y, dir, talk }) };
-  const character = { id: 'a', stats: {} };
+  const character = { id: 'a', name: '諾亞', stats: {} };
   let draw = 0;
   const now = () => new Date(2026, 11, 16, 12);
   mountLili({ lobby, showDialog: (title, html, options) => dialogs.push({ title, html, options }),
-    getCharacter: () => character, saveCharacter() {}, random: () => draw, now });
+    getCharacter: () => character, saveCharacter() {}, openMysteryChallenge: opts => launched.push(opts),
+    random: () => draw, now });
   assert.equal(npcs.length, 1);
-  assert.deepEqual({ ...npcs[0], talk: undefined }, { id: 'lili', sheet: 'npc_lili', name: '力力', action: '跟力力猜拳',
+  assert.deepEqual({ ...npcs[0], talk: undefined }, { id: 'lili', sheet: 'npc_lili', name: '力力', action: '跟力力玩',
     x: LILI_NPC.x, y: LILI_NPC.y, dir: 0, talk: undefined });
   npcs[0].talk();
   assert.equal(dialogs[0].title, '力力');
-  assert.match(dialogs[0].html, /決鬥!!/);
-  assert.deepEqual(dialogs[0].options.map(option => option.label), ['✌️ 剪刀', '✊ 石頭', '✋ 布', '離開']);
-  dialogs[0].options[2].run(); // 布 against scissors
+  assert.deepEqual(dialogs[0].options.map(option => option.label), ['✊ 猜拳', '神秘挑戰', '離開']);
+  // Mystery Challenge option launches the minigame with character name.
+  dialogs[0].options[1].run();
+  assert.equal(launched.length, 1);
+  assert.equal(launched[0].characterName, '諾亞');
+  // 猜拳 option opens the RPS duel dialog.
+  dialogs[0].options[0].run();
+  const rpsDialog = dialogs.at(-1);
+  assert.match(rpsDialog.html, /決鬥!!/);
+  assert.deepEqual(rpsDialog.options.map(option => option.label), ['✌️ 剪刀', '✊ 石頭', '✋ 布', '離開']);
+  rpsDialog.options[2].run(); // 布 against scissors
   assert.match(dialogs.at(-1).html, /你很遜A/);
-  dialogs[0].options[0].run(); // 剪刀 against scissors
+  rpsDialog.options[0].run(); // 剪刀 against scissors
   assert.match(dialogs.at(-1).html, /平手！/);
-  dialogs[0].options[1].run(); // 石頭 against scissors
+  rpsDialog.options[1].run(); // 石頭 against scissors
   assert.match(dialogs.at(-1).html, /你贏了!而我!輸了!!!/);
   assert.match(dialogs.at(-1).html, /STR \+10/);
   assert.deepEqual(character.liliBonus, { str: 10 });
   // The 10th win is allowed from an already open dialog; the 11th is not.
   character.liliWins = { week: '2026-12-14', count: 9 };
-  const open = dialogs[0];
-  open.options[1].run();
+  rpsDialog.options[1].run();
   assert.match(dialogs.at(-1).html, /你贏了!而我!輸了!!!/);
-  open.options[1].run();
+  rpsDialog.options[1].run();
   assert.match(dialogs.at(-1).html, /下禮拜再回來吧 我要準備去找二弟論道了 啾咪~/);
   assert.equal(character.liliBonus.str, 20);
+  // Even when RPS is capped, Mystery Challenge remains accessible.
   npcs[0].talk();
+  dialogs.at(-1).options[0].run();
   assert.match(dialogs.at(-1).html, /下禮拜再回來吧 我要準備去找二弟論道了 啾咪~/);
-  assert.deepEqual(dialogs.at(-1).options.map(option => option.label), ['離開']);
+  assert.deepEqual(dialogs.at(-1).options.map(option => option.label), ['神秘挑戰', '離開']);
 });
 
 test('the sheet is registered and every idle direction has frames', async () => {
@@ -110,5 +120,5 @@ test('the plaza mounts Lili and battle stats include the bonus', async () => {
   const main = await readFile(new URL('build/main-B5fPZH1M.js', game), 'utf8');
   assert.match(main, /import \{ mountLili, liliStatBonus \} from "\.\.\/standalone-lili\.js";/);
   assert.match(main, /v\[x\]\+=a\.stats\[x\]-1\+liliStatBonus\(a,x\)/);
-  assert.match(main, /mountLili\(\{lobby:ce,showDialog:qe,getCharacter:\(\)=>st\(a\),saveCharacter:io,translate:S\}\)/);
+  assert.match(main, /mountLili\(\{lobby:ce,showDialog:qe,getCharacter:\(\)=>st\(a\),saveCharacter:io,translate:S,audio:H\}\)/);
 });
