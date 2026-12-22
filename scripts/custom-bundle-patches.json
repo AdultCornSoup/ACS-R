@@ -359,6 +359,36 @@
       "find": "deja de salir para mejorarlo.\",cost:[3,4,6,8]}",
       "replace": "deja de salir para mejorarlo.\",cost:[3,4,6,8,8,8,8,8,8,8]}",
       "marker": "deja de salir para mejorarlo.\",cost:[3,4,6,8,8,8,8,8,8,8]}"
+    },
+    {
+      "id": "main-61",
+      "find": "!G.unid&&!G.owner&&ub(G.tier,G.quality)>0",
+      "replace": "!G.unid&&(!G.owner||G.itemId===1199)&&ub(G.tier,G.quality)>0",
+      "marker": "!G.unid&&(!G.owner||G.itemId===1199)&&ub(G.tier,G.quality)>0"
+    },
+    {
+      "id": "main-62",
+      "find": "item.unid||item.owner||!Lo(character,item)",
+      "replace": "item.unid||(item.owner&&item.itemId!==1199)||!Lo(character,item)",
+      "marker": "item.unid||(item.owner&&item.itemId!==1199)||!Lo(character,item)"
+    },
+    {
+      "id": "main-63",
+      "find": "if(!jewel||!tx(jewel.color,slot)||!(jewels[key]>0))",
+      "replace": "if(!jewel||(!tx(jewel.color,slot)&&item.itemId!==1199)||!(jewels[key]>0))",
+      "marker": "if(!jewel||(!tx(jewel.color,slot)&&item.itemId!==1199)||!(jewels[key]>0))"
+    },
+    {
+      "id": "main-64",
+      "find": "Ie=v().filter(Me=>tx(Me.j.color,J))",
+      "replace": "Ie=v().filter(Me=>tx(Me.j.color,J)||A.itemId===1199)",
+      "marker": "Ie=v().filter(Me=>tx(Me.j.color,J)||A.itemId===1199)"
+    },
+    {
+      "id": "main-65",
+      "find": "rt=bd.filter(Me=>tx(Me,J))",
+      "replace": "rt=bd.filter(Me=>tx(Me,J)||A.itemId===1199)",
+      "marker": "rt=bd.filter(Me=>tx(Me,J)||A.itemId===1199)"
     }
   ],
   "soul_linker": [
