@@ -357,8 +357,8 @@
     {
       "id": "main-60",
       "find": "deja de salir para mejorarlo.\",cost:[3,4,6,8]}",
-      "replace": "deja de salir para mejorarlo.\",cost:[3,4,6,8,10,12,14,16,18,20]}",
-      "marker": "deja de salir para mejorarlo.\",cost:[3,4,6,8,10,12,14,16,18,20]}"
+      "replace": "deja de salir para mejorarlo.\",cost:[3,4,6,8,8,8,8,8,8,8]}",
+      "marker": "deja de salir para mejorarlo.\",cost:[3,4,6,8,8,8,8,8,8,8]}"
     }
   ],
   "soul_linker": [

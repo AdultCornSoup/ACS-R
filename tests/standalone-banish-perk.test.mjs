@@ -6,9 +6,9 @@ import vm from "node:vm";
 const build = new URL("../ro-survivors-frontend-2026-12-02/build/", import.meta.url);
 const main = readFileSync(new URL("main-B5fPZH1M.js", build), "utf8");
 
-// Original Banish costs for ranks 1-4; ranks 5-10 continue the +2 step of the last two ranks.
+// Original Banish costs for ranks 1-4; ranks 5-10 each cost 8, the same as rank 4.
 const ORIGINAL_COSTS = [3, 4, 6, 8];
-const EXPECTED_COSTS = [3, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+const EXPECTED_COSTS = [3, 4, 6, 8, 8, 8, 8, 8, 8, 8];
 
 function slice(start, end) {
   assert.equal(main.split(start).length - 1, 1, "unique start: " + start);
@@ -35,8 +35,8 @@ test("Banish (Chronicler) has 10 ranks and keeps the original costs for ranks 1-
   assert.equal(perk.cost.length, 10, "max level is 10");
   assert.deepEqual(perk.cost.slice(0, 4), ORIGINAL_COSTS, "ranks 1-4 cost the same as before");
   assert.deepEqual(perk.cost, EXPECTED_COSTS);
-  for (let i = 2; i < perk.cost.length; i++) {
-    assert.equal(perk.cost[i] - perk.cost[i - 1], 2, "rank " + (i + 1) + " follows the +2 step");
+  for (let rank = 5; rank <= 10; rank++) {
+    assert.equal(perk.cost[rank - 1], 8, "rank " + rank + " costs 8 points");
   }
 });
 
