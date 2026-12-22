@@ -413,6 +413,23 @@ def _rebuild(job, g, rel, body_rel, source):
     (FRONT / rel).write_text(json.dumps(tgt, separators=(",", ":")))
 
 
+def apply_frame_adjust():
+    """Final per-frame placement of the Enma katana (ox/oy), reviewed visually
+    for every job and gender: the grip-based placement put the blade over the
+    head of the female assassin (and a few others) when facing away. The
+    reviewed offsets live in scripts/enma-katana-frame-adjust.json."""
+    path = Path(__file__).resolve().parent / "enma-katana-frame-adjust.json"
+    if not path.exists():
+        return
+    for name, frames in json.loads(path.read_text()).items():
+        f = EQUIP / f"{name}.json"
+        d = json.loads(f.read_text())
+        for i, (ox, oy) in frames.items():
+            d["frames"][int(i)][4] = ox
+            d["frames"][int(i)][5] = oy
+        f.write_text(json.dumps(d, separators=(",", ":")))
+
+
 def main():
     manifest_path = FRONT / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
@@ -426,6 +443,7 @@ def main():
     }
     print("sprites", sprites(manifest))
     katana_shapes(manifest)
+    apply_frame_adjust()
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
 

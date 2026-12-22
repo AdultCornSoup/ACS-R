@@ -1404,71 +1404,71 @@
       },
       "poses": {
         "acolyte": {
-          "file": "packs/entry-pose-bf0566e9fbb1671d.bin",
-          "sha256": "bf0566e9fbb1671dcf5ac6264527bf7a48959fd2a16ee3e4b0a939572f24a742",
+          "file": "packs/entry-pose-4c1f1d8310b919f5.bin",
+          "sha256": "4c1f1d8310b919f512007ad3731c900bc9353b5c249c67c8dead799a6a734b3b",
           "keys": [
             "parts"
           ]
         },
         "alchemist": {
-          "file": "packs/entry-pose-cdcd0fef54362a79.bin",
-          "sha256": "cdcd0fef54362a79052f1c97ee47fc909f819de32032dd4f1f3586bea7ef6e6b",
+          "file": "packs/entry-pose-f19ac5c866a249c6.bin",
+          "sha256": "f19ac5c866a249c6453b1513127773ca2b315715fa9a5215116e8191ab4150f9",
           "keys": [
             "parts"
           ]
         },
         "archer": {
-          "file": "packs/entry-pose-481cebca08b4fd8b.bin",
-          "sha256": "481cebca08b4fd8b510ef2314a5fdea9a6fe14597552f2eaf47a3ea9f46b8354",
+          "file": "packs/entry-pose-6555e6fd8b4b8845.bin",
+          "sha256": "6555e6fd8b4b8845937efc8ddf6ba2c52d736a8a26ab848eace6d01e44826b95",
           "keys": [
             "parts"
           ]
         },
         "assassin_cross": {
-          "file": "packs/entry-pose-4aa1710e91a3fe6d.bin",
-          "sha256": "4aa1710e91a3fe6de932283c0c1ab252aa53c6b55a64d11d64aa97d3589ff54f",
+          "file": "packs/entry-pose-28500b985b3b4c16.bin",
+          "sha256": "28500b985b3b4c16269f682133d84fb718ff411b5990023d9c864af17c26f922",
           "keys": [
             "parts"
           ]
         },
         "assassin": {
-          "file": "packs/entry-pose-a007be3f25361260.bin",
-          "sha256": "a007be3f253612609ef720d14e3b4e434799171479ff1373cbc5e8abc64edd5a",
+          "file": "packs/entry-pose-85ea36ee3fd8b133.bin",
+          "sha256": "85ea36ee3fd8b133663306bdd722a76be2562a19a4b54b364e35d33d2c04d2b0",
           "keys": [
             "parts"
           ]
         },
         "bard": {
-          "file": "packs/entry-pose-654209dd1a731225.bin",
-          "sha256": "654209dd1a73122578eadf6c5a9d52f02a1d191b249a12207dabad1de2c7c5e2",
+          "file": "packs/entry-pose-5aa64a1467a32266.bin",
+          "sha256": "5aa64a1467a32266af3ab40118e3808b8cb5f63886530772430fbbc238e4fe2b",
           "keys": [
             "parts"
           ]
         },
         "blacksmith": {
-          "file": "packs/entry-pose-450ec1fbfe0afa80.bin",
-          "sha256": "450ec1fbfe0afa80e9657c5a85323ddc93a5244ef984908142bf43d659e300da",
+          "file": "packs/entry-pose-c2e849dd4c98dc89.bin",
+          "sha256": "c2e849dd4c98dc89685ae58443a19865941852aefa71a2d6083a14d954c72a20",
           "keys": [
             "parts"
           ]
         },
         "champion": {
-          "file": "packs/entry-pose-78b5c50cf52a338a.bin",
-          "sha256": "78b5c50cf52a338a59ce2aa2e3e06a3ad9ac3e5a9a5cbb1a5d8433a7b80622ee",
+          "file": "packs/entry-pose-f9b6442da4586fcb.bin",
+          "sha256": "f9b6442da4586fcb71757b33003e649eeb5240d643d390631f0c96a4330a47f0",
           "keys": [
             "parts"
           ]
         },
         "clown": {
-          "file": "packs/entry-pose-19d93744c089e609.bin",
-          "sha256": "19d93744c089e6090b31a8a90c04ae6a5128cb3cf58316821a6f8bb7f6232158",
+          "file": "packs/entry-pose-123072609718849e.bin",
+          "sha256": "123072609718849e4c0133d9a2c760de35378d7f6d4be35a637b59ca53f05f1c",
           "keys": [
             "parts"
           ]
         },
         "creator": {
-          "file": "packs/entry-pose-2fe412ebda83df49.bin",
-          "sha256": "2fe412ebda83df49dfe6821fadec12e30bd95158180ba2e2ac6f4ab0472dbd5c",
+          "file": "packs/entry-pose-bb96b91d5b121be1.bin",
+          "sha256": "bb96b91d5b121be1e7e903d776e668361059fb11fb35deb7e46b6f8928941228",
           "keys": [
             "parts"
           ]
@@ -1488,36 +1488,36 @@
           ]
         },
         "gunslinger": {
-          "file": "packs/entry-pose-a73dd71442781c78.bin",
-          "sha256": "a73dd71442781c78ac333404e5518b64ed006135a563ce44a3a4f964159ff389",
+          "file": "packs/entry-pose-d06a85b4f7ed75ad.bin",
+          "sha256": "d06a85b4f7ed75ad0a54fed3cbc716c2072af93640889e5b0404435116917733",
           "keys": [
             "parts"
           ]
         },
         "gypsy": {
-          "file": "packs/entry-pose-d4314d3ea8933102.bin",
-          "sha256": "d4314d3ea89331023ae417194c33b12042e23867c1c59723a19ea3653ccbd0d4",
+          "file": "packs/entry-pose-ebbe94937e0dc1de.bin",
+          "sha256": "ebbe94937e0dc1de483e5e1c6c8e7cf490ef70aa135602188e4583de254e41f8",
           "keys": [
             "parts"
           ]
         },
         "high_priest": {
-          "file": "packs/entry-pose-08387dc0a9c5a746.bin",
-          "sha256": "08387dc0a9c5a746eb77bacda5e79fae798d535bda7dcd04e85285828693e366",
+          "file": "packs/entry-pose-a8803cd0c9fbb4e7.bin",
+          "sha256": "a8803cd0c9fbb4e79077f808d0c35d3456ca1068363082ee605d8be8cbbca356",
           "keys": [
             "parts"
           ]
         },
         "high_wizard": {
-          "file": "packs/entry-pose-8e847cb33ec528fe.bin",
-          "sha256": "8e847cb33ec528fe1092c55fc4e7c83b49104965ed178a5fb3ddff6c938497ff",
+          "file": "packs/entry-pose-1f6fce76b313fc62.bin",
+          "sha256": "1f6fce76b313fc62712e845842c4479e5268237922071db9f752c338179e7396",
           "keys": [
             "parts"
           ]
         },
         "hunter": {
-          "file": "packs/entry-pose-f43efa383eced5d4.bin",
-          "sha256": "f43efa383eced5d49de325df3036c0866f0b0f34a5cdab96bb039e2779e41c95",
+          "file": "packs/entry-pose-5cad26230b1c5d5f.bin",
+          "sha256": "5cad26230b1c5d5fe50b179a69f9c22757318c691f1eed9d72d67778cf46a032",
           "keys": [
             "parts"
           ]
@@ -1551,29 +1551,29 @@
           ]
         },
         "mage": {
-          "file": "packs/entry-pose-a7580a1edf9bf5c9.bin",
-          "sha256": "a7580a1edf9bf5c9f42f038144b5dcbc238a5d50507a2f3d3ea820f3569bce28",
+          "file": "packs/entry-pose-7a92c245204d98b6.bin",
+          "sha256": "7a92c245204d98b679c4b32440bfeccb57b8ea62662f96c0bd2aedf2a452363f",
           "keys": [
             "parts"
           ]
         },
         "merchant": {
-          "file": "packs/entry-pose-1b2df369ee5e2754.bin",
-          "sha256": "1b2df369ee5e2754eee5bcebeee0bcb65389ca3519fb99cc181c2de4534b1565",
+          "file": "packs/entry-pose-a43307223890fd82.bin",
+          "sha256": "a43307223890fd82da09c5598e7a4061081d21125211ecd94cd73a5a2be2c6f2",
           "keys": [
             "parts"
           ]
         },
         "monk": {
-          "file": "packs/entry-pose-403cca94d9a5a60f.bin",
-          "sha256": "403cca94d9a5a60f16bce8327f24f8760bbf254606348b4760c52ac997aad92a",
+          "file": "packs/entry-pose-48dbef9258bb9276.bin",
+          "sha256": "48dbef9258bb92761c09838750a2fa74f1bd18cf3cce1ee1f5f8604a887eda0e",
           "keys": [
             "parts"
           ]
         },
         "ninja": {
-          "file": "packs/entry-pose-515492ce326d4b45.bin",
-          "sha256": "515492ce326d4b45172f5ff6081608c1116aa012d9f9614dc61b3f22a2213a4d",
+          "file": "packs/entry-pose-07828970eab9bedb.bin",
+          "sha256": "07828970eab9bedb08e3d6e4e50850a875a88029c89090a4b1d0322b968b0f9b",
           "keys": [
             "parts"
           ]
@@ -1614,50 +1614,50 @@
           ]
         },
         "priest": {
-          "file": "packs/entry-pose-8b357151761ece91.bin",
-          "sha256": "8b357151761ece91722ff5f3009e765b1cdd9b5e3caa3fb906972a6ece379fc9",
+          "file": "packs/entry-pose-7933ae87ab588c3d.bin",
+          "sha256": "7933ae87ab588c3d76249b08f3dd7b53ea7d94532ad9b567f10301fd3b1f5cbd",
           "keys": [
             "parts"
           ]
         },
         "professor": {
-          "file": "packs/entry-pose-4f555ede1a25d2a1.bin",
-          "sha256": "4f555ede1a25d2a139e6be7469930b40efcc7f7c0733a7f72999ba741d03c40f",
+          "file": "packs/entry-pose-a2f648bf7fc24632.bin",
+          "sha256": "a2f648bf7fc2463227e407b7ee7320e3c28f47cbe9b9b459a54eca247c741cbf",
           "keys": [
             "parts"
           ]
         },
         "rogue": {
-          "file": "packs/entry-pose-9d60f387d1390cf6.bin",
-          "sha256": "9d60f387d1390cf6c2df2be4ab9317f00136976fac95836199d63612c7ac0469",
+          "file": "packs/entry-pose-06ae4aeac639f006.bin",
+          "sha256": "06ae4aeac639f0062b6ce37dedab3bdd307f5036555561aca0b78ab5345b5157",
           "keys": [
             "parts"
           ]
         },
         "sage": {
-          "file": "packs/entry-pose-b3fe63a4a49ac5e1.bin",
-          "sha256": "b3fe63a4a49ac5e1e97ac97b4dffbb861c5e368c4df8aba9a58db66c367e0ecd",
+          "file": "packs/entry-pose-72403268d502ec2f.bin",
+          "sha256": "72403268d502ec2fc54c9dc59ff6419f710818c0adc1070935997bdc110a7d02",
           "keys": [
             "parts"
           ]
         },
         "sniper": {
-          "file": "packs/entry-pose-a27c5f90142d601c.bin",
-          "sha256": "a27c5f90142d601cd0f2f14c5830be6b70ebad8007191f3290e54dae9bf609e1",
+          "file": "packs/entry-pose-c49cb76f29c30918.bin",
+          "sha256": "c49cb76f29c3091835996e1fdb614fbb781130fd0ff4b9a9ed0fcb591513cd99",
           "keys": [
             "parts"
           ]
         },
         "soul_linker": {
-          "file": "packs/entry-pose-7140d005c9027d91.bin",
-          "sha256": "7140d005c9027d91d6f01a2146e0dfd78bafa6f6cfc7e5f2eb3348e61bbbf483",
+          "file": "packs/entry-pose-279074330cb5e1d3.bin",
+          "sha256": "279074330cb5e1d38b0663d2356ee9ed9f184449c86d272aeb505071264079be",
           "keys": [
             "parts"
           ]
         },
         "stalker": {
-          "file": "packs/entry-pose-d8b33a9992c2c32a.bin",
-          "sha256": "d8b33a9992c2c32a2d01fa60aa03765a1a8fac97718a0fa5efd4767d2318eda0",
+          "file": "packs/entry-pose-9e47d2ede97e4c12.bin",
+          "sha256": "9e47d2ede97e4c12476b8c3f056c872b1fe9ee11a8549384b54304b59143d554",
           "keys": [
             "parts"
           ]
@@ -1684,22 +1684,22 @@
           ]
         },
         "thief": {
-          "file": "packs/entry-pose-4eab09f5f0d89956.bin",
-          "sha256": "4eab09f5f0d89956ce8b4d90100cfb498e634e764d3387fa363f0ed4caa4c485",
+          "file": "packs/entry-pose-de56b8dd4f024efb.bin",
+          "sha256": "de56b8dd4f024efbe1aabbb8b2fea826c51d8df2af166270b9e789dfc27b6d30",
           "keys": [
             "parts"
           ]
         },
         "whitesmith": {
-          "file": "packs/entry-pose-ed710f9d942c07ab.bin",
-          "sha256": "ed710f9d942c07ab3d0d62b891c987945327154ab3737aa544fe60b8bb78443f",
+          "file": "packs/entry-pose-2486238c208e9774.bin",
+          "sha256": "2486238c208e977485966f65f73b35c3a53786fefe1677406f6dd514a7e58971",
           "keys": [
             "parts"
           ]
         },
         "wizard": {
-          "file": "packs/entry-pose-0f5086d0dae2ef29.bin",
-          "sha256": "0f5086d0dae2ef29d59e346288a31bf21a61ed1ed2e6cdd75bd005bfc7e7e48b",
+          "file": "packs/entry-pose-bb9b692e5faec90b.bin",
+          "sha256": "bb9b692e5faec90bb000f094d1eeb3ccf7adc97522a58d111d7935c9bbb207f5",
           "keys": [
             "parts"
           ]
