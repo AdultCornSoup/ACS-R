@@ -1,42 +1,70 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 
+// 二弟的閻魔刀 (1199): 依使用者規則，有原生持武器圖的職業把刀對齊到該職業原生武器
+// （單手劍 > 匕首 > 鈍器 > 魔杖）的位置；沒有對應原生近戰武器圖的職業（神槍手）空手。
 const root = new URL("../", import.meta.url);
-const equip = new URL("ro-survivors-frontend-2026-12-02/assets/parts/equip/", root);
-const adjust = JSON.parse(readFileSync(new URL("scripts/enma-katana-frame-adjust.json", root), "utf8"));
-const sheet = name => JSON.parse(readFileSync(new URL(`${name}.json`, equip), "utf8"));
+const front = new URL("ro-survivors-frontend-2026-12-02/assets/", root);
+const equip = new URL("parts/equip/", front);
+const manifest = JSON.parse(readFileSync(new URL("manifest.json", front), "utf8"));
+const sheet = rel => JSON.parse(readFileSync(new URL(rel, front), "utf8"));
+const EMPTY_HANDS = new Set(["gunslinger_m", "gunslinger_f"]);
+const REF_PRIORITY = ["sword", "dagger", "mace", "rod"];
 
-test("the reviewed 閻魔刀 frame placement is applied to every adjusted sheet", () => {
-  assert.ok(Object.keys(adjust).length >= 50, "adjustment table covers the borrowed-katana jobs");
-  for (const [name, frames] of Object.entries(adjust)) {
-    const d = sheet(name);
-    for (const [i, [ox, oy]] of Object.entries(frames)) {
-      assert.deepEqual(d.frames[Number(i)].slice(4, 6), [ox, oy], `${name} frame ${i}`);
+function nativeReference(table) {
+  if (table["1117"]) return "1117";
+  for (const kind of REF_PRIORITY) {
+    for (const [k, v] of Object.entries(table)) if (k !== "1199" && v.endsWith(`_${kind}.json`)) return k;
+  }
+  return null;
+}
+
+test("scripts/build-enma-katana.py aligns the 閻魔刀 to each job's native weapon", () => {
+  const src = readFileSync(new URL("scripts/build-enma-katana.py", root), "utf8");
+  assert.match(src, /REF_PRIORITY = \["sword", "dagger", "mace", "rod"\]/);
+  assert.match(src, /EMPTY_HANDS = \{\("gunslinger", "m"\), \("gunslinger", "f"\)\}/);
+  assert.match(src, /katana_shapes\(manifest\)/);
+  assert.doesNotMatch(src, /katana_shapes\(manifest\)\n\s+apply_frame_adjust\(\)/,
+    "the old borrowed-katana per-frame offsets are no longer applied");
+});
+
+test("every job/gender keeps 1199 only when it has a native melee weapon sprite", () => {
+  for (const [job, genders] of Object.entries(manifest.equipment.weapons)) {
+    for (const [g, table] of Object.entries(genders)) {
+      const key = `${job}_${g}`;
+      if (EMPTY_HANDS.has(key)) {
+        assert.equal(table["1199"], undefined, `${key}: empty hands`);
+        for (const ext of [".json", ".png", ".pal.png"])
+          assert.ok(!existsSync(new URL(`wpn_${key}_1199${ext}`, equip)), `${key} sheet removed`);
+        continue;
+      }
+      assert.ok(table["1199"], `${key}: has 1199`);
+      assert.ok(nativeReference(table), `${key}: has a native reference weapon`);
     }
   }
+  for (const job of ["taekwon", "star_gladiator", "noah", "noah_bag", "noah_ball", "rabbit_walker"])
+    assert.equal(manifest.equipment.weapons[job], undefined, `${job}: never draws a held weapon`);
 });
 
-test("scripts/build-enma-katana.py reapplies the reviewed placement", () => {
-  const src = readFileSync(new URL("scripts/build-enma-katana.py", root), "utf8");
-  assert.match(src, /enma-katana-frame-adjust\.json/);
-  assert.match(src, /katana_shapes\(manifest\)\n\s+apply_frame_adjust\(\)/);
-});
-
-// Frames drawn by the ready (idle) pose while facing away (directions 2..5).
-const backReadyFrames = d => {
-  const s = new Set();
-  for (const dir of [2, 3, 4, 5]) for (const e of d.actions.ready.dirs[dir]) if (e[0] >= 0) s.add(e[0]);
-  return [...s];
-};
-
-test("female assassin facing away: the 閻魔刀 is moved off the head to the side", () => {
-  for (const name of ["wpn_assassin_f_1199", "wpn_assassin_cross_f_1199"]) {
-    const d = sheet(name);
-    const frames = backReadyFrames(d);
-    assert.ok(frames.length > 0, `${name} has back ready frames`);
-    for (const i of frames) assert.ok(adjust[name] && adjust[name][i], `${name} back ready frame ${i} is adjusted`);
+test("1199 sheets follow the native reference weapon's action table", () => {
+  let checked = 0;
+  for (const [job, genders] of Object.entries(manifest.equipment.weapons)) {
+    for (const [g, table] of Object.entries(genders)) {
+      const ref = nativeReference(table);
+      if (!table["1199"] || ref === "1117") continue;
+      const k = sheet(table["1199"]);
+      const r = sheet(table[ref]);
+      for (const [act, v] of Object.entries(r.actions)) {
+        const kv = k.actions[act];
+        assert.ok(kv, `${job}_${g}: action ${act}`);
+        assert.equal(kv.dirs.length, v.dirs.length, `${job}_${g}: ${act} dirs`);
+        v.dirs.forEach((lst, d) => assert.equal(kv.dirs[d].length, lst.length, `${job}_${g}: ${act} d${d} frames`));
+      }
+      checked++;
+    }
   }
+  assert.equal(checked, 54);
 });
 
 test("every 閻魔刀 weapon sheet has valid frame offsets", () => {
