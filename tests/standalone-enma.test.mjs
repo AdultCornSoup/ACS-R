@@ -44,6 +44,11 @@ test("the manifest has the item, its icon and art, and the sakura katana sprites
   for (const [job, genders] of Object.entries(manifest.equipment.weapons))
     for (const table of Object.values(genders)) {
       if (!table["1117"]) {
+        if (job === "gunslinger") {
+          // 神槍手只有手槍圖，沒有對應的原生近戰持武器圖：依使用者規則直接空手。
+          assert.equal(table["1199"], undefined, job + ": no native melee weapon sprite, shows empty hands");
+          continue;
+        }
         assert.ok(table["1199"], job + ": every job that draws a held weapon has the 閻魔刀");
         const sheet = JSON.parse(readFileSync(new URL("assets/" + table["1199"], front)));
         // Jobs without Katana sprites used to borrow their own weapon image (mace,
@@ -65,7 +70,7 @@ test("the manifest has the item, its icon and art, and the sakura katana sprites
       sheets++;
     }
   assert.equal(sheets, 18);
-  assert.equal(borrowed, 56, "every other job/gender weapon table");
+  assert.equal(borrowed, 54, "every other job/gender weapon table except gunslinger");
   const bodies = Object.keys(manifest.characters.bodies).filter(j => !manifest.equipment.weapons[j]);
   assert.deepEqual(bodies.sort(), ["noah", "noah_bag", "noah_ball", "rabbit_walker", "star_gladiator", "taekwon"], "these jobs never draw a held weapon");
 });

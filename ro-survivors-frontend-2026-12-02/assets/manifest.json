@@ -18647,7 +18647,6 @@
       },
       "gunslinger": {
         "m": {
-          "1199": "parts/equip/wpn_gunslinger_m_1199.json",
           "13101": "parts/equip/wpn_gunslinger_m_pistol.json",
           "13104": "parts/equip/wpn_gunslinger_m_pistol.json",
           "13150": "parts/equip/wpn_gunslinger_m_13150.json",
@@ -18657,7 +18656,6 @@
           "13160": "parts/equip/wpn_gunslinger_m_13156.json"
         },
         "f": {
-          "1199": "parts/equip/wpn_gunslinger_f_1199.json",
           "13101": "parts/equip/wpn_gunslinger_f_pistol.json",
           "13104": "parts/equip/wpn_gunslinger_f_pistol.json",
           "13150": "parts/equip/wpn_gunslinger_f_13150.json",
@@ -18691,7 +18689,7 @@
           "1163": "parts/equip/wpn_crusader_m_2hsword.json",
           "1166": "parts/equip/wpn_crusader_m_2hsword.json",
           "1189": "parts/equip/wpn_crusader_m_2hsword.json",
-          "1199": "parts/equip/wpn_paladin_m_1199.json",
+          "1199": "parts/equip/wpn_crusader_m_1199.json",
           "1201": "parts/equip/wpn_crusader_m_dagger.json",
           "1202": "parts/equip/wpn_crusader_m_dagger.json",
           "1207": "parts/equip/wpn_crusader_m_1208.json",
@@ -18777,7 +18775,7 @@
           "1163": "parts/equip/wpn_crusader_f_2hsword.json",
           "1166": "parts/equip/wpn_crusader_f_2hsword.json",
           "1189": "parts/equip/wpn_crusader_f_2hsword.json",
-          "1199": "parts/equip/wpn_paladin_f_1199.json",
+          "1199": "parts/equip/wpn_crusader_f_1199.json",
           "1201": "parts/equip/wpn_crusader_f_dagger.json",
           "1202": "parts/equip/wpn_crusader_f_dagger.json",
           "1207": "parts/equip/wpn_crusader_f_1208.json",
