@@ -51,6 +51,7 @@ import { CHUNG_E_ID, CHUNG_E_EGG, CHUNG_E_PET, chungEBonuses, isChungEPet } from
 import { ERDI_STAGE, ERDI_EGG, ERDI_BONUSES, ERDI_PET, ERDI_SCRIPT, ERDI_MONSTER, mountErdi, erdiTick, erdiGuard, erdiBlocksHurt, erdiPetAllowed, erdiSettlementExpMult, erdiDropRate } from "../standalone-erdi.js";
 import { mountErdiSkill, erdiRoarBuffInfo, erdiSkillLabel, ERDI_SKILL } from "../standalone-erdi-skill.js";
 import { ENMA_ID, registerEnmaGear, makeEnmaItem, armEnma, enmaTick, enmaName } from "../standalone-enma.js";
+import { ENMA_FORMLESS, enmaFormlessName, enmaFormlessDesc } from "../standalone-enma-formless.js";
 import { NOAH_JOB_ID, NOAH_UNLOCK_COST, isNoahJob, isNoahCharacter, noahStatBonus, noahJobCap, noahTier, isNoahUnlocked, unlockNoahWithKafra, noahLangText, noahBanishLabel, noahBanishTitle, canNoahBanishCard, performNoahBanish, drawNoahCanvasAura, createNoahPixiAura, armNoah, noahTick } from "../standalone-noah.js";
 import { createItemPages } from "../standalone-item-pages.js";
 import { createInventorySkills, skillCatalogue, itemBonuses } from "../standalone-inventory-skills.js";
@@ -395,7 +396,12 @@ function K5(a){const e=Ia(Oc(a));return yg(a).applyStats(e),Q0(e),Nm(e,_e(a.prom
   };
   const t=n=>{var i;const o=a.equipped[n];return o?(i=a.inventory.find(r=>r.uid===o))==null?void 0:i.itemId:void 0},s={headTop:t("head_top"),headMid:t("head_mid"),headLow:t("head_low"),weapon:t("weapon"),shield:Dc(a)?t("shield"):void 0,offhand:Dc(a)?void 0:t("shield"),cart:$E.has(a.job)?EE(a.level):void 0,falcon:hasFalcon$(a)||void 0};
   if (hidden) s.hideShield = true;
-  return iI(a, s, cosmetics);
+  const gear = iI(a, s, cosmetics);
+  if (cosmetics.weapon === ENMA_FORMLESS && gear.weapon === 1199 && !gear.offhand) {
+    delete gear.weapon;
+    gear.formless = true;
+  }
+  return gear;
 }
 const my={head_top:"headTop",head_mid:"headMid",head_low:"headLow"};function iI(a,e,t){var l,c;if(!Object.keys(t).length)return e;const s=CE(Cn(a)),n=a.look.gender,o=[];for(const u of TE){const h=t[u];if(h!==void 0){if(h===rm)e[my[u]]=void 0;else if(lm("head",s,n,h)){e[my[u]]=h;for(const m of _a[h].covers??[])o.push(m)}}}for(const u of o)e[my[u]]=void 0;const i=t.weapon;i&&!e.offhand&&(i===1199?!e.weapon||(Ae[e.weapon]==null?void 0:Ae[e.weapon].slot)==="weapon":e.weapon&&((l=Ae[e.weapon])==null?void 0:l.wtype)===((c=_a[i])==null?void 0:c.wtype))&&lm("weapon",s,n,i)&&(e.weapon=i);const r=t.shield;return r&&e.shield&&lm("shield",s,n,r)&&(e.shield=r),e}function bb(a){const e=AL[a.job];return e&&!a.equipped.weapon?e:null}function rI(a,e){const t=a;for(const[s,n]of Object.entries(e))typeof n=="number"&&(t[s]=(t[s]??0)+n)}function zo(a){const e=[];for(const{id:t}of ua){const s=a.equipped[t],n=s?a.inventory.find(i=>i.uid===s):void 0,o=n?Ae[n.itemId]:void 0;n&&o&&e.push({slot:t,inst:n,def:o})}return e}const lI={archer:.85},cI={swordsman:{oneHand:.75,twoHand:.915},merchant:{oneHand:.925,twoHand:1.475,cd:.05},thief:{oneHand:.35,twoHand:.5},acolyte:{oneHand:.25,twoHand:.25,reach:.25}};function enmaAnyWeapon$(a){var e;if(!a||a.pvpWeapon)return false;if(a.job==="noah"||a.job==="rabbit_walker"||a.job==="supernova_noah")return true;return((e=zo(a).find(t=>t.slot==="weapon"))==null?void 0:e.inst.itemId)===1199}function yg(a){var y,p,b;const e={},t={},s=[],n=[],o=[],i=ao(a.job);
   const advancedTalents = activeAdvancedTalents(a);o.push(v=>{const nb=noahStatBonus(a);for(const{id:x}of da)v[x]+=a.stats[x]-1+liliStatBonus(a,x)+nb;v.intPoints=a.stats.int+nb});const l=i.reduce((v,x)=>v*(lI[x]??1),1);l!==1&&o.push(v=>v.ext.jobDmg=l);const c=a.pvpWeapon?a.pvpWeapon.wtype:(y=zo(a).find(v=>v.slot==="weapon"))==null?void 0:y.def.wtype,u=a.pvpWeapon?!!a.pvpShield:Dc(a);for(const[v,x]of Object.entries(a.talents)){const k=It[v];
@@ -3843,6 +3849,10 @@ function LG(a,e){document.getElementById("cp-pvp-build").onclick=()=>openStandal
     };
     const cells = [cellMarkup("null", equippedId ? `<img src="${Ee(equippedId)}" alt="">` : '<span class="cos-mark">—</span>', currentLabel)];
     if (TE.includes(he)) cells.push(cellMarkup(String(rm), '<span class="cos-mark">✕</span>', d("Ocultar")));
+    const enmaShown = he === "weapon" && Qs(t, {}).weapon === 1199;
+    const formlessCell = enmaShown || (he === "weapon" && wardrobe.weapon === ENMA_FORMLESS);
+    if (formlessCell) cells.push(cellMarkup(String(ENMA_FORMLESS),
+      '<span class="cos-mark enma-formless-mark" style="display:inline-block;line-height:1;font-size:22px">🌸</span>', enmaFormlessName(S)));
     const skins = Object.keys(_a).map(Number).filter(id => _a[id].slot === he);
     const skinCell = (id, classes) => cellMarkup(String(id), `<img src="${Ee(id)}" alt="">`, kt(id), classes);
     for (const id of skins) if (unlocked.has(id)) cells.push(skinCell(id, Z1(id) ? " locked" : ""));
@@ -3856,12 +3866,14 @@ function LG(a,e){document.getElementById("cp-pvp-build").onclick=()=>openStandal
       };
     });
     const previewId = us ?? null;
-    const title = previewId === null ? currentLabel : previewId === rm ? d("Ocultar") : ot(kt(previewId));
-    const owned = !previewId || unlocked.has(previewId);
-    const reason = owned ? (previewId ? Z1(previewId) : null) : B3(previewId);
-    const covers = previewId ? (_a[previewId].covers ?? []).map(Q1) : [];
+    const previewFormless = he === "weapon" && previewId === ENMA_FORMLESS;
+    const title = previewId === null ? currentLabel : previewId === rm ? d("Ocultar") : previewFormless ? enmaFormlessName(S) : ot(kt(previewId));
+    const owned = !previewId || previewFormless || unlocked.has(previewId);
+    const reason = owned ? (previewId && !previewFormless ? Z1(previewId) : null) : B3(previewId);
+    const covers = previewId && !previewFormless ? (_a[previewId].covers ?? []).map(Q1) : [];
     const description = previewId === null ? (equippedId ? ot(kt(equippedId)) : d("Nada equipado"))
       : previewId === rm ? d("No se dibuja la pieza que lleves en esa ranura.")
+      : previewFormless ? enmaFormlessDesc(S)
       : [covers.length ? d("Tapa también: {s}.", {s:covers.join(", ")}) : "", reason ?? ""].filter(Boolean).join(" ");
     const applied = previewId === wornId, canApply = owned && !applied;
     const action = shieldTab ? S("Aplicar", "Apply", "套用", "Aplicar", "適用") : (applied ? d("Puesto") : d("Ponérselo"));
@@ -10020,7 +10032,7 @@ function RV(a){if(gi("npc-dialog"))return a.stopImmediatePropagation(),ve("npc-d
   // Send only visible layers to town and party clients, including older ones.
   const {hideShield, ...equip} = Qs(a);
   if (hideShield) delete equip.shield;
-  return{job:a.job,...a.promotion?{promotion:a.promotion}:{},...cC(a)?{peco:!0}:{},gender,hair,hairColor,cloth,...advancedOutfit?{advancedOutfit:true}:{},...hideShield===true?{hideShield:true}:{},equip,...Zn(a)?{pet:oo(Zn(a),a.pvpPets??Ln())}:{}}}
+  return{job:a.job,...equip.formless?{formless:!0}:{},...a.promotion?{promotion:a.promotion}:{},...cC(a)?{peco:!0}:{},gender,hair,hairColor,cloth,...advancedOutfit?{advancedOutfit:true}:{},...hideShield===true?{hideShield:true}:{},equip,...Zn(a)?{pet:oo(Zn(a),a.pvpPets??Ln())}:{}}}
 function Ws(){closePracticeSetup?.();closePracticeSetup=undefined;leaveTownExtensions?.();leaveTownExtensions=undefined;ce&&(ve("npc-dialog"),ve("shop"),ve("chronicle"),ve("petkeeper"),ve("presets"),ve("festival"),ve("mailbox"),t3(),o3()),clearInterval(Dv),Dv=0,ce==null||ce.destroy(),ce=null,pc=null,re.entryMedia?.pauseMenu(),document.body.classList.remove("in-lobby")}const BV=3e3,mE="ro-survivors.gl-reload";function DV(){const a=new Set;let e=0;const t=()=>{clearTimeout(e),a.size&&(document.hidden||(e=window.setTimeout(()=>{for(const n of a)n.isConnected||a.delete(n);if(!a.size)return;let s=0;try{s=Number(sessionStorage.getItem(mE))||0,sessionStorage.setItem(mE,String(Date.now()))}catch{}if(Date.now()-s<3e4){yt==null||yt.toast(d("Se han perdido los gráficos. Recarga la página para recuperarlos."));return}Ts(),ah("webgl"),location.reload()},BV)))};document.addEventListener("webglcontextlost",s=>{var n;Jo(`WebGL perdido (${(n=s.target.classList)!=null&&n.contains("world3d")?"mundo 3D":"capa 2D"})`),a.add(s.target),t()},!0),document.addEventListener("webglcontextrestored",s=>{Jo("WebGL recuperado"),a.delete(s.target),t()},!0),document.addEventListener("visibilitychange",t)}const V0=10;let om=null,W0=0,fE=0;function NV(a){if(a.isSkillTest)return;if(Ot&&!a.standaloneParty&&Ht&&!Js&&a.state!=="over"){const e=performance.now();e>=fE&&(fE=e+V0*1e3,k3(Ht.id))}(om==null?void 0:om.deref())!==a&&(om=new WeakRef(a),W0=a.time+V0),!(a.state!=="playing"||a.time<W0)&&(W0=a.time+V0,Ts())}function Ts(){if(W?.guildWar||W?.isSkillTest)return false;return Ot&&W&&!W.standaloneParty&&Ht&&!Js&&W.state!=="over"&&(W.player.dead?k3(Ht.id):$V(Ht.id,{...W.snapshot(),...Jx()})),Ot||!W||!Ht||Ht.id==="dev"||Js||W.state==="over"||W.player.dead||W.story||W.endless?!1:(kI(Ht.id,{...W.snapshot(),...Jx()}),!0)}function OV(a){const e=st(a);e&&(EG(e,t=>{var n;const s=st(a);if(s){if(ce!=null&&ce.inParty()&&((n=pt[t])!=null&&n.story))return qe(d("Grupo"),d("Las historias se juegan en solitario: sal del grupo para jugarla."),[{label:d("Vale"),primary:!0}]);if(ce!=null&&ce.inParty())return U1(s,t);K1(s,t)}},{canSkip:t=>P3(a,t),onSkip:t=>void aW(a,t)}),ce==null||ce.setNpcAlert("captain",!1))}function FV(a){const e=st(a);if(e){if(ce!=null&&ce.inParty())return U1(e,"louyang");K1(e,"louyang")}}
 function xmasPanel(a){x9(isStandaloneGame()?xmasFestivalControls:null,()=>xmasTrip(a),"gacha",XMAS_PANEL)}
 function xmasTrip(a){const e=st(a);if(e){if(ce!=null&&ce.inParty())return U1(e,XMAS_STAGE);K1(e,XMAS_STAGE)}}function specialDungeonNpcName(){return isStandaloneGame()?S("Mazmorra especial","Special Dungeon","特殊副本","Masmorra especial","特殊ダンジョン"):aE}
