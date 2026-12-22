@@ -231,6 +231,159 @@ def quantize_to_indexed_atlas(rgba_frames):
 BASELINE_PAD = 4  # oy = feet_bottom_edge - 4 (same convention as normalize_frame)
 _v2_cache = {}
 
+_v5_cache = {}
+
+
+def _fast_cc(mask):
+    """Fast run-length 4-connected component labeling using numpy LUT."""
+    h, w = mask.shape
+    labels = np.zeros((h, w), np.int32)
+    parent = [0]
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    prev_runs = []
+    padded = np.zeros((h, w + 2), dtype=np.int8)
+    padded[:, 1:-1] = mask
+    diff = np.diff(padded, axis=1)
+    for y in range(h):
+        starts = np.nonzero(diff[y] == 1)[0]
+        ends = np.nonzero(diff[y] == -1)[0]
+        runs = []
+        pi = 0
+        plen = len(prev_runs)
+        for s, e in zip(starts, ends):
+            lab = len(parent)
+            parent.append(lab)
+            while pi < plen and prev_runs[pi][1] <= s:
+                pi += 1
+            pj = pi
+            while pj < plen and prev_runs[pj][0] < e:
+                ra, rb = find(lab), find(prev_runs[pj][2])
+                if ra != rb:
+                    parent[rb] = ra
+                pj += 1
+            labels[y, s:e] = lab
+            runs.append((s, e, lab))
+        prev_runs = runs
+    lut = np.zeros(len(parent), dtype=np.int32)
+    for i in range(1, len(parent)):
+        lut[i] = find(i)
+    return lut[labels]
+
+
+def _remove_shadow_v5(im):
+    """Remove baked grey oval ground shadows below the ankles while preserving
+    Noah's white belly, pink fur/feet, briefcase, and basketball."""
+    a = np.array(im.convert("RGBA")).copy()
+    h = a.shape[0]
+    y0 = int(h * 0.79)
+    bot = a[y0:]
+    rgb = bot[:, :, :3].astype(int)
+    al = bot[:, :, 3].astype(int)
+    sat = rgb.max(axis=2) - rgb.min(axis=2)
+    br = rgb.mean(axis=2)
+    shadow = (
+        ((sat <= 36) & (al >= 30) & (br >= 115) & (br <= 222))
+        | ((sat <= 45) & (al >= 20) & (al < 200) & (br >= 110))
+    )
+    bot[shadow] = 0
+    a[y0:] = bot
+    a[a[:, :, 3] < 110] = 0
+    a[a[:, :, 3] >= 110, 3] = 255
+    return a
+
+
+def _extract_8_frames_v5(path):
+    """Extract 8 clean bunny frames left-to-right via 2D connected components."""
+    a = _remove_shadow_v5(Image.open(path))
+    labels = _fast_cc(a[:, :, 3] > 0)
+    counts = np.bincount(labels.ravel())
+    counts[0] = 0
+    big = np.where(counts >= 20000)[0]
+    items = []
+    for cid in big:
+        ys, xs = np.where(labels == cid)
+        items.append((float(xs.mean()), int(cid), int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1))
+    items.sort(key=lambda t: t[0])
+    assert len(items) == 8, f"{path}: expected 8 frames, got {len(items)}"
+    out = []
+    for _, cid, y0, y1, x0, x1 in items:
+        sub = a[y0:y1, x0:x1].copy()
+        sub[labels[y0:y1, x0:x1] != cid] = 0
+        out.append((Image.fromarray(sub, "RGBA"), y0, y1 - 1))
+    return out
+
+
+def _head_centroid_x(im, body_h=TARGET_STAND_H):
+    """Horizontal centroid of Noah's head (22%..50% of body height), unaffected by held props."""
+    a = np.array(im)[:, :, 3] > 0
+    ya = int(round(body_h * 0.22))
+    yb = min(im.height, int(round(body_h * 0.50)))
+    ys, xs = np.where(a[ya:yb])
+    if len(xs) == 0:
+        ys, xs = np.where(a)
+    return float(xs.mean())
+
+
+def load_walk_v5(src_dir):
+    """Load Noah V3 8-direction walk strips for bare, bag, and ball from walk-v5/.
+    Returns dict[mode][dir_idx] -> list of 8 (RGBA Image, (ox, oy), body_h) tuples.
+    All bunny bodies are uniformly scaled to TARGET_STAND_H (74px) with foot baseline
+    locked at oy = 70 (74 - BASELINE_PAD), even when a bouncing basketball or briefcase
+    dips slightly below the feet."""
+    key = str(src_dir)
+    if key in _v5_cache:
+        return _v5_cache[key]
+    v5 = Path(src_dir) / "walk-v5"
+    if not (v5 / "bare").is_dir():
+        return None
+
+    raw = {}
+    for mode in ("bare", "bag", "ball"):
+        raw[mode] = {}
+        for d, dname in enumerate(DIR_NAMES):
+            raw[mode][d] = _extract_8_frames_v5(v5 / mode / f"walk_{dname.lower()}.png")
+
+    result = {m: {} for m in ("bare", "bag", "ball")}
+    for mode in ("bare", "bag", "ball"):
+        for d in range(8):
+            seq = []
+            for i in range(8):
+                im, y0, y1 = raw[mode][d][i]
+                _, by0, by1 = raw["bare"][d][i]
+                if mode != "bare" and abs(y0 - by0) <= 5:
+                    body_raw_h = by1 - by0 + 1
+                    foot_rel = max(body_raw_h - 1, by1 - y0)
+                else:
+                    body_raw_h = y1 - y0 + 1
+                    foot_rel = body_raw_h - 1
+                scale = nv2.TARGET_H / body_raw_h
+                nw = max(1, round(im.width * scale))
+                nh = max(nv2.TARGET_H, round(im.height * scale))
+                scaled = nv2.harden(im.resize((nw, nh), Image.Resampling.LANCZOS), cut=110)
+                arr = np.array(scaled)[:, :, 3] > 0
+                cols = np.where(arr.any(axis=0))[0]
+                rows = np.where(arr.any(axis=1))[0]
+                c0, c1 = int(cols.min()), int(cols.max()) + 1
+                r0, r1 = int(rows.min()), int(rows.max()) + 1
+                trimmed = scaled.crop((c0, r0, c1, r1))
+                foot_y = round(foot_rel * scale) - r0
+                if mode == "bare" or abs(y0 - by0) > 5:
+                    oy = trimmed.height - BASELINE_PAD
+                else:
+                    oy = (foot_y + 1) - BASELINE_PAD
+                ox = int(round(_head_centroid_x(trimmed, nv2.TARGET_H)))
+                seq.append((trimmed, (ox, oy), nv2.TARGET_H))
+            result[mode][d] = seq
+    _v5_cache[key] = result
+    return result
+
+
 
 def place_locked(im, body_ref=None):
     """Anchor a game-scale frame: lowest foot on a fixed baseline, torso centroid at
@@ -756,12 +909,18 @@ def build_variant(src_dir, name, mode):
         im, anc = dress(v2["idle"][d], d, 0, "idle")
         idle_ids.append(add_frame(im, anc))
 
+    walk_v5 = load_walk_v5(src_dir)
     walk_ids = []  # walk_ids[d] = list of 8 frame indices
     for d in range(8):
         seq = []
-        for i, fr in enumerate(v2["walk"][d]):
-            im, anc = dress(fr, d, i, "walk")
-            seq.append(add_frame(im, anc))
+        if walk_v5 is not None:
+            for i, (im, anc, bh) in enumerate(walk_v5[mode][d]):
+                body_metrics.append(("walk", d, i, im.width, bh, anc[0], anc[1], anc[1] + BASELINE_PAD))
+                seq.append(add_frame(im, anc))
+        else:
+            for i, fr in enumerate(v2["walk"][d]):
+                im, anc = dress(fr, d, i, "walk")
+                seq.append(add_frame(im, anc))
         walk_ids.append(seq)
 
     verify_body_consistency(name, body_metrics)
@@ -841,7 +1000,7 @@ def build_variant(src_dir, name, mode):
 
     # Quantize & pack atlas
     indexed_frames, pal_img = quantize_to_indexed_atlas(frames)
-    atlas, packed_frames, unique_count = pack_sprite_atlas(indexed_frames, share_mirrors=True)
+    atlas, packed_frames, unique_count = pack_sprite_atlas(indexed_frames, share_mirrors=False)
 
     # Helper to build action dirs: each frame entry is [frameIdx, 0, -50]
     def mk(seq):
