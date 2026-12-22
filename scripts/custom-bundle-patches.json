@@ -353,6 +353,12 @@
       "find": "job:a.job,...a.promotion?{",
       "replace": "job:a.job,...equip.formless?{formless:!0}:{},...a.promotion?{",
       "marker": "job:a.job,...equip.formless?{formless:!0}:{},...a.promotion?{"
+    },
+    {
+      "id": "main-60",
+      "find": "deja de salir para mejorarlo.\",cost:[3,4,6,8]}",
+      "replace": "deja de salir para mejorarlo.\",cost:[3,4,6,8,10,12,14,16,18,20]}",
+      "marker": "deja de salir para mejorarlo.\",cost:[3,4,6,8,10,12,14,16,18,20]}"
     }
   ],
   "soul_linker": [
