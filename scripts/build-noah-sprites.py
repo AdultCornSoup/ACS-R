@@ -720,6 +720,239 @@ def dribble_repose_arm(body, side, dy, dx):
     return Image.fromarray(a, "RGBA"), P
 
 
+
+# ---------------------------------------------------------------------------
+# V3 fixes: briefcase standing pose + constant-size dribbling basketball
+# ---------------------------------------------------------------------------
+_FX_W = _FX_H = 200
+_FX_AX = 100
+_FX_FEET = 150  # exclusive bottom edge of the feet on the work canvas
+_FX_AY = _FX_FEET - BASELINE_PAD
+
+
+def _fx_canvas(im, anc):
+    c = np.zeros((_FX_H, _FX_W, 4), np.uint8)
+    a = np.array(im.convert("RGBA"))
+    h, w = a.shape[:2]
+    x0 = _FX_AX - anc[0]
+    y0 = _FX_AY - anc[1]
+    c[y0:y0 + h, x0:x0 + w] = a
+    return c
+
+
+def _fx_shift(c, dx, dy):
+    o = np.zeros_like(c)
+    ys = slice(max(0, dy), min(_FX_H, _FX_H + dy))
+    xs = slice(max(0, dx), min(_FX_W, _FX_W + dx))
+    ys2 = slice(max(0, -dy), min(_FX_H, _FX_H - dy))
+    xs2 = slice(max(0, -dx), min(_FX_W, _FX_W - dx))
+    o[ys, xs] = c[ys2, xs2]
+    return o
+
+
+def _fx_trim(c):
+    m = c[:, :, 3] > 0
+    ys, xs = np.where(m)
+    x0, x1 = int(xs.min()), int(xs.max()) + 1
+    y0, y1 = int(ys.min()), int(ys.max()) + 1
+    return Image.fromarray(c[y0:y1, x0:x1].copy(), "RGBA"), (_FX_AX - x0, _FX_AY - y0)
+
+
+def _fx_dil(m, r=1):
+    o = m.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            o |= np.roll(np.roll(m, dy, 0), dx, 1)
+    return o
+
+
+def _fx_score(A, B, r0, r1):
+    m = (A[:, :, 3] > 0) | (B[:, :, 3] > 0)
+    m[:r0] = False
+    m[r1:] = False
+    dd = np.abs(A.astype(int) - B.astype(int)).sum(2)
+    return dd[m].mean() if m.any() else 1e9
+
+
+def _fx_best(A, B, rng, r0, r1):
+    best = None
+    for dy in range(-rng, rng + 1):
+        for dx in range(-rng, rng + 1):
+            sc = _fx_score(A, _fx_shift(B, dx, dy), r0, r1)
+            if best is None or sc < best[0]:
+                best = (sc, dx, dy)
+    return best[1], best[2]
+
+
+def _fx_align_bare_to_prop(Bw, Gw):
+    best = None
+    for dy in range(-3, 4):
+        for dx in range(-3, 4):
+            S = _fx_shift(Bw, dx, dy)
+            m = (S[:, :, 3] > 0) & (Gw[:, :, 3] > 0)
+            dd = np.abs(S.astype(int) - Gw.astype(int))[:, :, :3].sum(axis=2)
+            sc = (dd[m] < 30).mean() - 0.001 * (abs(dx) + abs(dy))
+            if best is None or sc > best[0]:
+                best = (sc, dx, dy)
+    return best[1], best[2]
+
+
+def _fx_headmatch(I, Bw):
+    best = None
+    mi = I[:, :, 3] > 0
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            S = _fx_shift(Bw, dx, dy)
+            ms = S[:, :, 3] > 0
+            top = slice(_FX_FEET - 74, _FX_FEET - 40)
+            sc = (mi[top] != ms[top]).sum() + (np.abs(I[top].astype(int) - S[top].astype(int)).sum() / 255) * 0.2
+            if best is None or sc < best[0]:
+                best = (sc, dx, dy)
+    return best[1], best[2]
+
+
+def build_bag_idle_v3(idle_img, bare_walk, bag_walk, thr=70):
+    """Standing briefcase frame: take the bare standing pose and copy the briefcase
+    (plus the hand holding it) from V3 walk frame 0 of the same direction, after
+    aligning bare-walk to bag-walk and bare-walk head to the standing head."""
+    I = _fx_canvas(*place_locked(idle_img))
+    Bw = _fx_canvas(bare_walk[0], bare_walk[1])
+    Gw = _fx_canvas(bag_walk[0], bag_walk[1])
+    dx, dy = _fx_align_bare_to_prop(Bw, Gw)
+    Bw = _fx_shift(Bw, dx, dy)
+    sx, sy = _fx_headmatch(I, Bw)
+    Bw = _fx_shift(Bw, sx, sy)
+    Gw = _fx_shift(Gw, sx, sy)
+    dd = np.abs(Gw.astype(int) - Bw.astype(int)).sum(axis=2)
+    diff = (dd > thr) | ((Gw[:, :, 3] > 0) & (Bw[:, :, 3] == 0))
+    lower = np.zeros_like(diff)
+    lower[_FX_FEET - 40:, :] = True
+    m = diff & lower
+    prot = (Gw[:, :, 3] > 0) & (Bw[:, :, 3] == 0) & lower
+    lab = _fast_cc(m)
+    ids = set(np.unique(lab[_fx_dil(prot, 1) & m]).tolist()) - {0}
+    keep = np.isin(lab, list(ids)) if ids else np.zeros_like(m)
+    pm = keep & (Gw[:, :, 3] > 0)
+    o = I.copy()
+    o[pm] = Gw[pm]
+    return _fx_trim(o)
+
+
+BALL_WALK_DIAM = 18  # constant dribbling basketball diameter (game px) on every walk frame
+_BALL_SIDE = {0: (4, 34), 1: (-4, 30), 2: (-26, 14), 3: (-34, -4), 4: (-36, -4), 5: (4, 36), 6: (-14, 26), 7: (-30, 4)}
+_BALL_BEHIND = {3, 4, 5}  # NW, N, NE: ball is carried behind the body
+
+
+def _ball_templates(src_dir, diams):
+    out = []
+    for ti, t in enumerate(load_pink_basketball_frames(src_dir)):
+        for dia in diams:
+            h = max(1, round(t.height * dia / t.width))
+            tt = np.array(t.resize((dia, h), Image.Resampling.LANCZOS))
+            m = tt[:, :, 3] > 128
+            g = tt[:, :, :3].astype(np.float32).mean(2)
+            out.append((ti, dia, g, m, dia, h))
+    return out
+
+
+def _ball_match(img, T, region):
+    from numpy.lib.stride_tricks import sliding_window_view as swv
+    G = img[:, :, :3].astype(np.float32).mean(2)
+    M = img[:, :, 3] > 0
+    x0, y0, x1, y1 = region
+    best = None
+    for ti, dia, g, m, w, h in T:
+        win = swv(G, (h, w))
+        wm = swv(M, (h, w))
+        tv = g[m]
+        tv = tv - tv.mean()
+        tn = np.sqrt((tv * tv).sum()) + 1e-6
+        wv = win[:, :, m]
+        wc = wv - wv.mean(2, keepdims=True)
+        sc = (wc * tv).sum(2) / (np.sqrt((wc * wc).sum(2)) * tn + 1e-6)
+        sc = np.where(wm[:, :, m].mean(2) > 0.85, sc, -1)
+        cx = np.arange(sc.shape[1])[None, :] + w / 2
+        cy = np.arange(sc.shape[0])[:, None] + h / 2
+        sc = np.where((cx >= x0) & (cx <= x1) & (cy >= y0) & (cy <= y1), sc, -1)
+        k = np.unravel_index(np.argmax(sc), sc.shape)
+        if best is None or sc[k] > best[0]:
+            best = (float(sc[k]), dia, int(k[1]), int(k[0]), w, h, ti)
+    return best
+
+
+def _ball_diff_center(G, B, d):
+    dd = np.abs(G.astype(int) - B.astype(int)).sum(2)
+    sx0, sx1 = _BALL_SIDE[d]
+    reg = np.zeros(dd.shape, bool)
+    reg[_FX_FEET - 36:_FX_FEET + 10, _FX_AX + sx0 - 4:_FX_AX + sx1 + 4] = True
+    changed = (dd > 60) & reg & (G[:, :, 3] > 0)
+    prot = changed & (B[:, :, 3] == 0)
+    lab = _fast_cc(changed)
+    ids = set(np.unique(lab[_fx_dil(prot, 1) & changed]).tolist()) - {0}
+    if not ids:
+        ids = set(np.unique(lab[changed]).tolist()) - {0}
+    if not ids:
+        return None
+    k = max(ids, key=lambda k: ((lab == k) & prot).sum() * 10 + (lab == k).sum())
+    cy_, cx_ = np.where(lab == k)
+    return ((cx_.min() + cx_.max() + 1) / 2, (cy_.min() + cy_.max() + 1) / 2)
+
+
+def build_ball_walk_v3(src_dir, walk_v5):
+    """Dribbling walk: bare V3 walk body + one constant-size basketball placed at the
+    ball centre detected on each V3 basketball walk frame. Returns [d][i] -> (img, anc)."""
+    T = _ball_templates(src_dir, range(14, 23))
+    balls = [scale_pink_ball(f, BALL_WALK_DIAM) for f in load_pink_basketball_frames(src_dir)]
+    out = []
+    for d in range(8):
+        bases, centers = [], []
+        for i in range(8):
+            G = _fx_canvas(walk_v5["ball"][d][i][0], walk_v5["ball"][d][i][1])
+            B0 = _fx_canvas(walk_v5["bare"][d][i][0], walk_v5["bare"][d][i][1])
+            dx, dy = _fx_best(G, B0, 4, _FX_AY - 85, _FX_FEET - 26)
+            B = _fx_shift(B0, dx, dy)
+            sx0, sx1 = _BALL_SIDE[d]
+            v, dia, x, y, w, h, ti = _ball_match(G, T, (_FX_AX + sx0, _FX_FEET - 34, _FX_AX + sx1, _FX_FEET + 8))
+            tc = (x + w / 2, y + h / 2, v)
+            dc = _ball_diff_center(G, B, d)
+            if dc is None:
+                c = tc[:2]
+            else:
+                dist = ((tc[0] - dc[0]) ** 2 + (tc[1] - dc[1]) ** 2) ** 0.5
+                c = tc[:2] if (v >= 0.75 or dist <= 5) else dc
+            # express the centre relative to the unshifted bare body
+            centers.append([c[0] - dx, c[1] - dy, tc[:2], dc, (dx, dy)])
+            bases.append(B0)
+        mx = float(np.median([c[0] for c in centers]))
+        my = float(np.median([c[1] for c in centers]))
+        seq = []
+        for i, c in enumerate(centers):
+            cx, cy = c[0], c[1]
+            if ((cx - mx) ** 2 + (cy - my) ** 2) ** 0.5 > 9:
+                alts = []
+                ddx, ddy = c[4]
+                if c[3] is not None:
+                    alts.append((c[3][0] - ddx, c[3][1] - ddy))
+                alts.append((c[2][0] - ddx, c[2][1] - ddy))
+                ok = [a for a in alts if ((a[0] - mx) ** 2 + (a[1] - my) ** 2) ** 0.5 <= 9]
+                cx, cy = ok[0] if ok else (mx, my)
+            base = bases[i]
+            ball = np.array(balls[i % 8])
+            bh, bw = ball.shape[:2]
+            x0 = int(round(cx - bw / 2))
+            y0 = int(round(cy - bh / 2))
+            lay = np.zeros_like(base)
+            lay[y0:y0 + bh, x0:x0 + bw] = ball
+            m = lay[:, :, 3] > 0
+            if d in _BALL_BEHIND:
+                m &= ~(base[:, :, 3] > 0)
+            res = base.copy()
+            res[m] = lay[m]
+            seq.append(_fx_trim(res))
+        out.append(seq)
+    return out
+
+
 def build_variant(src_dir, name, mode):
     """Build one Noah body sprite sheet: mode in ('bare', 'bag', 'ball')."""
     prefix = "01_bag" if mode == "bag" else "08_bare"
@@ -904,16 +1137,33 @@ def build_variant(src_dir, name, mode):
                 placed, anc = overlay_sprite_at(placed, anc, balls_rot[0], cx_off, idle_above, behind=behind)
         return placed, anc
 
+    walk_v5 = load_walk_v5(src_dir)
     idle_ids = []
     for d in range(8):
-        im, anc = dress(v2["idle"][d], d, 0, "idle")
+        if mode == "bag" and walk_v5 is not None:
+            # Standing briefcase follows the V3 walk carry (same hand, side and height).
+            im, anc = build_bag_idle_v3(v2["idle"][d], walk_v5["bare"][d][0], walk_v5["bag"][d][0])
+            a = np.array(v2["idle"][d])[:, :, 3] > 0
+            rows = np.where(a.any(axis=1))[0]
+            body_metrics.append(("idle", d, 0, v2["idle"][d].width, int(rows.max() - rows.min() + 1), anc[0], anc[1], anc[1] + BASELINE_PAD))
+        else:
+            im, anc = dress(v2["idle"][d], d, 0, "idle")
         idle_ids.append(add_frame(im, anc))
 
-    walk_v5 = load_walk_v5(src_dir)
     walk_ids = []  # walk_ids[d] = list of 8 frame indices
     for d in range(8):
         seq = []
-        if walk_v5 is not None:
+        if walk_v5 is not None and mode == "ball":
+            # Constant-size basketball: bare V3 body + uniform ball at the detected centre.
+            if d == 0:
+                ball_walk_fixed = build_ball_walk_v3(src_dir, walk_v5)
+            for i, (im, anc) in enumerate(ball_walk_fixed[d]):
+                bim = walk_v5["bare"][d][i][0]
+                a = np.array(bim)[:, :, 3] > 0
+                rows = np.where(a.any(axis=1))[0]
+                body_metrics.append(("walk", d, i, bim.width, nv2.TARGET_H, anc[0], anc[1], anc[1] + BASELINE_PAD))
+                seq.append(add_frame(im, anc))
+        elif walk_v5 is not None:
             for i, (im, anc, bh) in enumerate(walk_v5[mode][d]):
                 body_metrics.append(("walk", d, i, im.width, bh, anc[0], anc[1], anc[1] + BASELINE_PAD))
                 seq.append(add_frame(im, anc))
