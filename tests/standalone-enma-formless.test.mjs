@@ -87,3 +87,55 @@ test("「無形」只改外觀：閻魔刀的次元斬仍照常武裝", () => {
   assert.ok(weapon.cfg.cone, "normal attack is still 次元斬");
   enmaRelease(game);
 });
+
+// Minimal stand-ins for the Pixi Sprite / Texture used by the in-game petals.
+class FakeSprite {
+  constructor(texture) {
+    this.texture = texture; this.visible = true; this.rotation = 0; this.alpha = 1;
+    this.x = 0; this.y = 0;
+    this.anchor = { set() {} };
+    this.position = { set: (x, y) => { this.x = x; this.y = y; } };
+    this.scale = { set() {} };
+  }
+}
+const FakeTexture = { from: canvas => ({ canvas, uploads: 0, source: { update() { this.uploads++; } } }) };
+function fakeCharacter() {
+  const children = [];
+  return {
+    sheets: { formless: true }, children,
+    addChild(c) { children.push(c); },
+    addChildAt(c, i) { children.splice(i, 0, c); },
+  };
+}
+
+test("遊戲內（廣場、戰鬥）角色待機時，周身櫻花每一幀都會隨時間飄動", async () => {
+  const { syncSakuraSprite } = await import("../ro-survivors-frontend-2026-12-02/standalone-enma-formless.js");
+  const hadDocument = "document" in globalThis;
+  if (!hadDocument) globalThis.document = { createElement: () => ({ getContext: () => ({ beginPath() {}, ellipse() {}, fill() {} }) }) };
+  try {
+    const hero = fakeCharacter();
+    const realNow = performance.now;
+    let now = 10000;
+    performance.now = () => now;
+    try {
+      syncSakuraSprite(hero, null, FakeSprite, FakeTexture);
+      assert.equal(hero.sakura.petals.length, 18);
+      assert.ok(!hero.sakura.canvas, "no per-frame canvas texture");
+      const snap = () => hero.sakura.petals.map(p => [p.x, p.y, p.rotation, p.alpha, p.visible]);
+      const a = snap();
+      now += 500;
+      syncSakuraSprite(hero, null, FakeSprite, FakeTexture); // next frame, character still idle
+      const b = snap();
+      const moved = a.filter((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]) > 2 || Math.abs(p[2] - b[i][2]) > .1).length;
+      assert.ok(moved >= 14, `petals moved between frames: ${moved}/18`);
+      // petal textures are generated once and never re-uploaded
+      assert.equal(hero.sakura.textures.pink.source.uploads ?? 0, 0);
+      // switching away from 無形 hides every petal
+      hero.sheets = { formless: false };
+      syncSakuraSprite(hero, null, FakeSprite, FakeTexture);
+      assert.ok(hero.sakura.petals.every(p => !p.visible));
+    } finally { performance.now = realNow; }
+  } finally { if (!hadDocument) delete globalThis.document; }
+  // the character sprite refreshes the petals on every update, idle included
+  assert.match(soul, /update\(a\)\{this\.time\+=a\*this\.speed[^}]*this\.refresh\(\)\}/);
+});
