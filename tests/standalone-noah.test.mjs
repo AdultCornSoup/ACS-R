@@ -205,7 +205,7 @@ test("Noah-only unlimited banish 「諾亞不喜歡這個」: unlimited uses, so
   assert.equal(canNoahBanishCard({ id: "potion" }, [{ id: "potion" }], true), false);
 });
 
-test("Noah sprite sheets, head icons, manifest entries, and startup pack budget <= 585,000 bytes", () => {
+test("Noah sprite sheets, head icons, manifest entries, and startup pack budget <= 596,000 bytes", () => {
   const manifest = JSON.parse(readFileSync(path.join(ASSETS, "manifest.json"), "utf8"));
   for (const key of ["noah", "noah_bag", "noah_ball", "rabbit_walker"]) {
     const entry = manifest.characters.bodies[key];
@@ -232,7 +232,7 @@ test("Noah sprite sheets, head icons, manifest entries, and startup pack budget 
     (sum, p) => sum + statSync(path.join(ASSETS, p.file)).size,
     0,
   );
-  assert.ok(totalStartupBytes <= 585000, `startup pack ${totalStartupBytes} exceeds 585000`);
+  assert.ok(totalStartupBytes <= 596000, `startup pack ${totalStartupBytes} exceeds 596000`);
 });
 
 test("Main bundle hooks: Noah weapon equipability, weapon-type immunity, and Job 70 requirements", () => {

@@ -1,0 +1,480 @@
+{
+  "main": [
+    {
+      "id": "main-01",
+      "find": "presets.js\";\nimport { cr",
+      "replace": "presets.js\";\nimport { mountLili, liliStatBonus } from \"../standalone-lili.js\";\nimport { petTransmogLook, mountPetTransmog } from \"../standalone-pet-transmog.js\";\nimport { petDisplayName } from \"../standalone-pet-names.js\";\nimport { CHUNG_E_ID, CHUNG_E_EGG, CHUNG_E_PET, chungEBonuses, isChungEPet } from \"../standalone-chung-e-pet.js\";\nimport { ERDI_STAGE, ERDI_EGG, ERDI_BONUSES, ERDI_PET, ERDI_SCRIPT, ERDI_MONSTER, mountErdi, erdiTick, erdiGuard, erdiBlocksHurt, erdiPetAllowed, erdiSettlementExpMult, erdiDropRate } from \"../standalone-erdi.js\";\nimport { mountErdiSkill, erdiRoarBuffInfo, erdiSkillLabel, ERDI_SKILL } from \"../standalone-erdi-skill.js\";\nimport { ENMA_ID, registerEnmaGear, makeEnmaItem, armEnma, enmaTick, enmaName } from \"../standalone-enma.js\";\nimport { ENMA_FORMLESS, enmaFormlessName, enmaFormlessDesc } from \"../standalone-enma-formless.js\";\nimport { NOAH_JOB_ID, NOAH_UNLOCK_COST, isNoahJob, isNoahCharacter, noahStatBonus, noahJobCap, noahTier, isNoahUnlocked, unlockNoahWithKafra, noahLangText, noahBanishLabel, noahBanishTitle, canNoahBanishCard, performNoahBanish, drawNoahCanvasAura, createNoahPixiAura, armNoah, noahTick } from \"../standalone-noah.js\";\nimport { cr",
+      "marker": "presets.js\";\nimport { mountLili, liliStatBonus } from \"../standalone-lili.js\";\nimport { petTransmogLook, mountPetTransmog } from \"../standalone-pet-transmog.js\";\nimport { petDisplayName } from \"../standalone-pet-names.js\";\nimport { CHUNG_E_ID, CHUNG_E_EGG, CHUNG_E_PET, chungEBonuses, isChungEPet } from \"../standalone-chung-e-pet.js\";\nimport { ERDI_STAGE, ERDI_EGG, ERDI_BONUSES, ERDI_PET, ERDI_SCRIPT, ERDI_MONSTER, mountErdi, erdiTick, erdiGuard, erdiBlocksHurt, erdiPetAllowed, erdiSettlementExpMult, erdiDropRate } from \"../standalone-erdi.js\";\nimport { mountErdiSkill, erdiRoarBuffInfo, erdiSkillLabel, ERDI_SKILL } from \"../standalone-erdi-skill.js\";\nimport { ENMA_ID, registerEnmaGear, makeEnmaItem, armEnma, enmaTick, enmaName } from \"../standalone-enma.js\";\nimport { ENMA_FORMLESS, enmaFormlessName, enmaFormlessDesc } from \"../standalone-enma-formless.js\";\nimport { NOAH_JOB_ID, NOAH_UNLOCK_COST, isNoahJob, isNoahCharacter, noahStatBonus, noahJobCap, noahTier, isNoahUnlocked, unlockNoahWithKafra, noahLangText, noahBanishLabel, noahBanishTitle, canNoahBanishCard, performNoahBanish, drawNoahCanvasAura, createNoahPixiAura, armNoah, noahTick } from \"../standalone-noah.js\";\nimport { cr"
+    },
+    {
+      "id": "main-02",
+      "find": "0,MAYA_PET);\nif(isStanda",
+      "replace": "0,MAYA_PET); if(isStandaloneGame()){const mayaBonuses=Fo.find(a=>a.id===\"maya\").bonuses;Ft(CHUNG_E_ID,CHUNG_E_EGG,void 0,[...mayaBonuses,...chungEBonuses(d)],void 0,CHUNG_E_PET);} if(isStandaloneGame()){Xe[ERDI_MONSTER.id]=ERDI_MONSTER;pt[ERDI_STAGE]=ERDI_SCRIPT;Ft(\"erdi\",ERDI_EGG,void 0,ERDI_BONUSES,void 0,ERDI_PET);}\nif(isStanda",
+      "marker": "0,MAYA_PET); if(isStandaloneGame()){const mayaBonuses=Fo.find(a=>a.id===\"maya\").bonuses;Ft(CHUNG_E_ID,CHUNG_E_EGG,void 0,[...mayaBonuses,...chungEBonuses(d)],void 0,CHUNG_E_PET);} if(isStandaloneGame()){Xe[ERDI_MONSTER.id]=ERDI_MONSTER;pt[ERDI_STAGE]=ERDI_SCRIPT;Ft(\"erdi\",ERDI_EGG,void 0,ERDI_BONUSES,void 0,ERDI_PET);}\nif(isStanda"
+    },
+    {
+      "id": "main-03",
+      "find": "ext(n*i)}))}function vu(",
+      "replace": "ext(n*i)}))}if(isStandaloneGame()){registerEnmaGear(Ae);ns.tick.push(enmaTick);}if(isStandaloneGame()){ns.tick.push(noahTick);}function vu(",
+      "marker": "ext(n*i)}))}if(isStandaloneGame()){registerEnmaGear(Ae);ns.tick.push(enmaTick);}if(isStandaloneGame()){ns.tick.push(noahTick);}function vu("
+    },
+    {
+      "id": "main-04",
+      "find": "return a===\"maya\"?d(\"Maya\"):$n[a]?.petName?d($n[a].petName):((e=Xe[a])==null?void 0:e.name)??a}",
+      "replace": "return a===\"maya\"?d(\"Maya\"):$n[a]?.petName?d($n[a].petName):petDisplayName(a,((e=Xe[a])==null?void 0:e.name)??a,d,Be.lang)}",
+      "marker": "return a===\"maya\"?d(\"Maya\"):$n[a]?.petName?d($n[a].petName):petDisplayName(a,((e=Xe[a])==null?void 0:e.name)??a,d,Be.lang)}"
+    },
+    {
+      "id": "main-05",
+      "find": "function oo(a,e=Ln()){var t;return(t=e.pets[a])!=null&&t.acc&&z5.has(a)?`${a}_acc`:a}",
+      "replace": "function oo(a,e=Ln(),raw=!1){var t;const look=(t=e.pets[a])!=null&&t.acc&&z5.has(a)?`${a}_acc`:a;return raw?look:petTransmogLook(a,look,e,{pets:$n,accSheets:z5})}",
+      "marker": "function oo(a,e=Ln(),raw=!1){var t;const look=(t=e.pets[a])!=null&&t.acc&&z5.has(a)?`${a}_acc`:a;return raw?look:petTransmogLook(a,look,e,{pets:$n,accSheets:z5})}"
+    },
+    {
+      "id": "main-06",
+      "find": "\n  return iI(a, s, cosmetics);",
+      "replace": "\n  const gear = iI(a, s, cosmetics);\n  if (cosmetics.weapon === ENMA_FORMLESS && gear.weapon === 1199 && !gear.offhand) {\n    delete gear.weapon;\n    gear.formless = true;\n  }\n  return gear;",
+      "marker": "\n  const gear = iI(a, s, cosmetics);\n  if (cosmetics.weapon === ENMA_FORMLESS && gear.weapon === 1199 && !gear.offhand) {\n    delete gear.weapon;\n    gear.formless = true;\n  }\n  return gear;"
+    },
+    {
+      "id": "main-07",
+      "find": "i&&e.weapon&&!e.offhand&&((l=Ae[e.weapon])==null?void 0:l.wtype)===((c=_a[i])==null?void 0:c.wtype)&&lm(\"weapon\",s,n,i)&&(e.weapon=i);",
+      "replace": "i&&!e.offhand&&(i===1199?!e.weapon||(Ae[e.weapon]==null?void 0:Ae[e.weapon].slot)===\"weapon\":e.weapon&&((l=Ae[e.weapon])==null?void 0:l.wtype)===((c=_a[i])==null?void 0:c.wtype))&&lm(\"weapon\",s,n,i)&&(e.weapon=i);",
+      "marker": "i&&!e.offhand&&(i===1199?!e.weapon||(Ae[e.weapon]==null?void 0:Ae[e.weapon].slot)===\"weapon\":e.weapon&&((l=Ae[e.weapon])==null?void 0:l.wtype)===((c=_a[i])==null?void 0:c.wtype))&&lm(\"weapon\",s,n,i)&&(e.weapon=i);"
+    },
+    {
+      "id": "main-08",
+      "find": "reach:.25}};function yg(",
+      "replace": "reach:.25}};function enmaAnyWeapon$(a){var e;if(!a||a.pvpWeapon)return false;if(a.job===\"noah\"||a.job===\"rabbit_walker\"||a.job===\"supernova_noah\")return true;return((e=zo(a).find(t=>t.slot===\"weapon\"))==null?void 0:e.inst.itemId)===1199}function yg(",
+      "marker": "reach:.25}};function enmaAnyWeapon$(a){var e;if(!a||a.pvpWeapon)return false;if(a.job===\"noah\"||a.job===\"rabbit_walker\"||a.job===\"supernova_noah\")return true;return((e=zo(a).find(t=>t.slot===\"weapon\"))==null?void 0:e.inst.itemId)===1199}function yg("
+    },
+    {
+      "id": "main-09",
+      "find": "for(const{id:x}of da)v[x]+=a.stats[x]-1;v.intPoints=a.stats.int}",
+      "replace": "const nb=noahStatBonus(a);for(const{id:x}of da)v[x]+=a.stats[x]-1+liliStatBonus(a,x)+nb;v.intPoints=a.stats.int+nb}",
+      "marker": "const nb=noahStatBonus(a);for(const{id:x}of da)v[x]+=a.stats[x]-1+liliStatBonus(a,x)+nb;v.intPoints=a.stats.int+nb}"
+    },
+    {
+      "id": "main-10",
+      "find": "\n    if(!(!k||x<=0||!i.includes(k.job))&&(k.learn&&n.push(k.learn),!!AE(k,c,u))){if(k.stat&&o.push(M=>k.stat(M,x)),(p=k.gearStat)!=null&&p.weapons.includes(c??\"\")&&o.push(M=>k.gearStat.stat(M,x)),k.mod)for(const M of[k.mod.skill,...k.mod.also??[]]){",
+      "replace": "\n    if(!(!k||x<=0||!i.includes(k.job))&&(k.learn&&n.push(k.learn),!!AE(k,c,u,enmaAnyWeapon$(a)))){if(k.stat&&o.push(M=>k.stat(M,x)),(p=k.gearStat)!=null&&(enmaAnyWeapon$(a)||p.weapons.includes(c??\"\"))&&o.push(M=>k.gearStat.stat(M,x)),k.mod)for(const M of[k.mod.skill,...k.mod.also??[]]){",
+      "marker": "\n    if(!(!k||x<=0||!i.includes(k.job))&&(k.learn&&n.push(k.learn),!!AE(k,c,u,enmaAnyWeapon$(a)))){if(k.stat&&o.push(M=>k.stat(M,x)),(p=k.gearStat)!=null&&(enmaAnyWeapon$(a)||p.weapons.includes(c??\"\"))&&o.push(M=>k.gearStat.stat(M,x)),k.mod)for(const M of[k.mod.skill,...k.mod.also??[]]){"
+    },
+    {
+      "id": "main-11",
+      "find": "if(m)for(const v of F5(m,a.pvpPets??Ln()))o.push(x=>v.apply(x,1));",
+      "replace": "if(m&&erdiPetAllowed(a,m))for(const v of F5(m,a.pvpPets??Ln()))o.push(x=>v.apply(x,1));",
+      "marker": "if(m&&erdiPetAllowed(a,m))for(const v of F5(m,a.pvpPets??Ln()))o.push(x=>v.apply(x,1));"
+    },
+    {
+      "id": "main-12",
+      "find": "ter, item) {\n  if (item.",
+      "replace": "ter, item) {\n  if (isNoahCharacter(character) && item.slot === \"weapon\") return true;\n  if (item.",
+      "marker": "ter, item) {\n  if (isNoahCharacter(character) && item.slot === \"weapon\") return true;\n  if (item."
+    },
+    {
+      "id": "main-13",
+      "find": "const i=stagePrerequisite(s),r=!i||Xm(n,i.mvp.id),l=t>=s.gsMin,c=!s.jobLvMin||a.jobLevel>=s.jobLvMin,u=!s.story||(a.stagesCleared??[]).includes(s.story),h=!!s.storyOnly&&(!!a.promotion||(a.stagesCleared??[]).includes(s.id));",
+      "replace": "const i=stagePrerequisite(s),r=!i||Xm(n,i.mvp.id),l=t>=s.gsMin,c=!(s.id===\"prt_castle\"&&a.job===NOAH_JOB_ID?70:s.jobLvMin)||a.jobLevel>=(s.id===\"prt_castle\"&&a.job===NOAH_JOB_ID?70:s.jobLvMin),u=!s.story||(a.stagesCleared??[]).includes(s.story),h=!!s.storyOnly&&(!!a.promotion||(a.stagesCleared??[]).includes(s.id));",
+      "marker": "const i=stagePrerequisite(s),r=!i||Xm(n,i.mvp.id),l=t>=s.gsMin,c=!(s.id===\"prt_castle\"&&a.job===NOAH_JOB_ID?70:s.jobLvMin)||a.jobLevel>=(s.id===\"prt_castle\"&&a.job===NOAH_JOB_ID?70:s.jobLvMin),u=!s.story||(a.stagesCleared??[]).includes(s.story),h=!!s.storyOnly&&(!!a.promotion||(a.stagesCleared??[]).includes(s.id));"
+    },
+    {
+      "id": "main-14",
+      "find": "\n  const normal = { ...status, gsMin: stage.gsMin, jobLvMin: stage.jobLvMin }",
+      "replace": "\n  const stageJobMin = stage.id === \"prt_castle\" && character.job === NOAH_JOB_ID ? 70 : stage.jobLvMin;\n  const normal = { ...status, gsMin: stage.gsMin, jobLvMin: stageJobMin }",
+      "marker": "\n  const stageJobMin = stage.id === \"prt_castle\" && character.job === NOAH_JOB_ID ? 70 : stage.jobLvMin;\n  const normal = { ...status, gsMin: stage.gsMin, jobLvMin: stageJobMin }"
+    },
+    {
+      "id": "main-15",
+      "find": "\n  const jobOk = character.jobLevel >= GLAST_STORY_JOB_MIN;\n  return { ...status, gsMin: 0, jobLvMin: GLAST_STORY_JOB_MIN, gsOk: true, jobOk, unlocked: status.mvpOk && jobOk }",
+      "replace": "\n  const glastJobMin = character.job === \"rabbit_walker\" ? 70 : GLAST_STORY_JOB_MIN;\n  const jobOk = character.jobLevel >= glastJobMin;\n  return { ...status, gsMin: 0, jobLvMin: glastJobMin, gsOk: true, jobOk, unlocked: status.mvpOk && jobOk }",
+      "marker": "\n  const glastJobMin = character.job === \"rabbit_walker\" ? 70 : GLAST_STORY_JOB_MIN;\n  const jobOk = character.jobLevel >= glastJobMin;\n  return { ...status, gsMin: 0, jobLvMin: glastJobMin, gsOk: true, jobOk, unlocked: status.mvpOk && jobOk }"
+    },
+    {
+      "id": "main-16",
+      "find": " hormigas\");const e=We.f",
+      "replace": " hormigas\");if(a===ERDI_STAGE)return S(\"Prueba de Erdi\",\"Erdi's trial\",\"二弟的試煉\",\"Prova do Erdi\",\"二弟の試練\");const e=We.f",
+      "marker": " hormigas\");if(a===ERDI_STAGE)return S(\"Prueba de Erdi\",\"Erdi's trial\",\"二弟的試煉\",\"Prova do Erdi\",\"二弟の試練\");const e=We.f"
+    },
+    {
+      "id": "main-17",
+      "find": "\n  // Keep already invested mastery IDs usable when old saves move into the three native branches.\n  return new Set(isStandaloneGame() ? (character.warTalentIds??advancedTalentIdsFor(character)).map(id=>It[id])\n    .filter(talent=>talent&&(chosen.includes(talent.branch)||(character.talents[talent.id]??0)>0)) : []);",
+      "replace": "\n  // Keep already invested mastery IDs usable when old saves move into the three native branches.\n  return new Set(isStandaloneGame() ? (character.warTalentIds??advancedTalentIdsFor(character)).map(id=>It[id])\n    .filter(talent=>talent&&(isNoahCharacter(character)||chosen.includes(talent.branch)||(character.talents[talent.id]??0)>0)) : []);",
+      "marker": "\n  // Keep already invested mastery IDs usable when old saves move into the three native branches.\n  return new Set(isStandaloneGame() ? (character.warTalentIds??advancedTalentIdsFor(character)).map(id=>It[id])\n    .filter(talent=>talent&&(isNoahCharacter(character)||chosen.includes(talent.branch)||(character.talents[talent.id]??0)>0)) : []);"
+    },
+    {
+      "id": "main-18",
+      "find": "eturn Oa[3];\n  return aw",
+      "replace": "eturn Oa[3];\n  if (job === \"noah\" || job === \"rabbit_walker\") return awakenJobCap$(character, 70);\n  return aw",
+      "marker": "eturn Oa[3];\n  if (job === \"noah\" || job === \"rabbit_walker\") return awakenJobCap$(character, 70);\n  return aw"
+    },
+    {
+      "id": "main-19",
+      "find": "const n=Math.round(e.baseExp),o=a.level;[a.level,a.exp]=Qu(a.level,a.exp,n,Zr,kh);const i=a.promotion&&!(isStandaloneGame()&&(_e(a.job).rank??1)===2)?0:Math.round(e.jobExp);",
+      "replace": "const erdiExp$=typeof erdiSettlementExpMult===\"function\"?erdiSettlementExpMult(a,Ln()):1;const n=Math.round(e.baseExp*erdiExp$),o=a.level;[a.level,a.exp]=Qu(a.level,a.exp,n,Zr,kh);const i=a.promotion&&!(isStandaloneGame()&&(_e(a.job).rank??1)===2)?0:Math.round(e.jobExp*erdiExp$);",
+      "marker": "const erdiExp$=typeof erdiSettlementExpMult===\"function\"?erdiSettlementExpMult(a,Ln()):1;const n=Math.round(e.baseExp*erdiExp$),o=a.level;[a.level,a.exp]=Qu(a.level,a.exp,n,Zr,kh);const i=a.promotion&&!(isStandaloneGame()&&(_e(a.job).rank??1)===2)?0:Math.round(e.jobExp*erdiExp$);"
+    },
+    {
+      "id": "main-20",
+      "find": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this)}update(){this.battleControls?.update();",
+      "replace": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this);this.erdiSkill=mountErdiSkill({game:e,text:S,icon:()=>re.icons.get(ERDI_SKILL.icon)??\"\",kit:{strFx:xt,audio:H}})}update(){this.battleControls?.update();this.erdiSkill?.update();",
+      "marker": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this);this.erdiSkill=mountErdiSkill({game:e,text:S,icon:()=>re.icons.get(ERDI_SKILL.icon)??\"\",kit:{strFx:xt,audio:H}})}update(){this.battleControls?.update();this.erdiSkill?.update();"
+    },
+    {
+      "id": "main-21",
+      "find": "?.destroy();this.dps.des",
+      "replace": "?.destroy();this.erdiSkill?.destroy();this.dps.des",
+      "marker": "?.destroy();this.erdiSkill?.destroy();this.dps.des"
+    },
+    {
+      "id": "main-22",
+      "find": "const s=2.2,n=RE(e,\"idle\",0,0,0).layers.find(l=>l.role===\"head\"),o=n&&n.sheet.frames[n.frame],i=o?n.x-o.ox+o.w/2:0,r=o?n.y-o.oy+o.h/2:-70;",
+      "replace": "const s=2.2,L=RE(e,\"idle\",0,0,0).layers,n=L.find(l=>l.role===\"head\"),o=n&&n.sheet.frames[n.frame],nb=!o&&L.find(l=>l.role===\"body\"),nf=nb&&nb.sheet.frames[nb.frame],i=o?n.x-o.ox+o.w/2:0,r=o?n.y-o.oy+o.h/2:nf?nb.y-nf.oy+nf.h*.44:-70;",
+      "marker": "const s=2.2,L=RE(e,\"idle\",0,0,0).layers,n=L.find(l=>l.role===\"head\"),o=n&&n.sheet.frames[n.frame],nb=!o&&L.find(l=>l.role===\"body\"),nf=nb&&nb.sheet.frames[nb.frame],i=o?n.x-o.ox+o.w/2:0,r=o?n.y-o.oy+o.h/2:nf?nb.y-nf.oy+nf.h*.44:-70;"
+    },
+    {
+      "id": "main-23",
+      "find": "t.skill===\"dark_lord_silence\"?d(\"Silencio de área\"):(s==null?void 0:s.name)??t.skill}",
+      "replace": "t.skill===\"dark_lord_silence\"?d(\"Silencio de área\"):(s==null?void 0:s.name)??erdiSkillLabel(t.skill)}",
+      "marker": "t.skill===\"dark_lord_silence\"?d(\"Silencio de área\"):(s==null?void 0:s.name)??erdiSkillLabel(t.skill)}"
+    },
+    {
+      "id": "main-24",
+      "find": ")&&n(e,[])}}),i(\"banish\")&&h.push({label:d(\"Ban",
+      "replace": ")&&n(e,[])}}),i(\"banish\")&&!isNoahJob(a.classDef?.id)&&h.push({label:d(\"Ban",
+      "marker": ")&&n(e,[])}}),i(\"banish\")&&!isNoahJob(a.classDef?.id)&&h.push({label:d(\"Ban"
+    },
+    {
+      "id": "main-25",
+      "find": "n\"?[u]:[])}}),h}}}function I",
+      "replace": "n\"?[u]:[])}}),isNoahJob(a.classDef?.id)&&c.id!==\"potion\"&&(()=>{const noahOthers=[...a.freshChoices(),...a.upgradeChoices()].filter(x=>x.id!==c.id&&!e.some(y=>y.id===x.id));const canB=canNoahBanishCard(c,e,noahOthers.length>0);h.push({label:noahBanishLabel(),title:noahBanishTitle(),left:\"∞\",disabled:!canB,run:()=>{const res=performNoahBanish(a,c,e);if(!res.ok)return;res.replacement?e[u]=res.replacement:e.splice(u,1),e.length||e.push({id:\"potion\",rank:0,isNew:!1,rarity:0}),n(e,res.replacement||e[0].id===\"potion\"?[u]:[])}})})(),h}}}function I",
+      "marker": "n\"?[u]:[])}}),isNoahJob(a.classDef?.id)&&c.id!==\"potion\"&&(()=>{const noahOthers=[...a.freshChoices(),...a.upgradeChoices()].filter(x=>x.id!==c.id&&!e.some(y=>y.id===x.id));const canB=canNoahBanishCard(c,e,noahOthers.length>0);h.push({label:noahBanishLabel(),title:noahBanishTitle(),left:\"∞\",disabled:!canB,run:()=>{const res=performNoahBanish(a,c,e);if(!res.ok)return;res.replacement?e[u]=res.replacement:e.splice(u,1),e.length||e.push({id:\"potion\",rank:0,isNew:!1,rarity:0}),n(e,res.replacement||e[0].id===\"potion\"?[u]:[])}})})(),h}}}function I"
+    },
+    {
+      "id": "main-26",
+      "find": "const i=n.sheets,r=2.2,l=RE(i,\"idle\",0,0,0).layers.find(m=>m.role===\"head\"),c=l&&l.sheet.frames[l.frame],u=c?l.x-c.ox+c.w/2:0,h=c?l.y-c.oy+c.h/2:-70;",
+      "replace": "const i=n.sheets,r=2.2,L2=RE(i,\"idle\",0,0,0).layers,l=L2.find(m=>m.role===\"head\"),c=l&&l.sheet.frames[l.frame],nb2=!c&&L2.find(m=>m.role===\"body\"),nf2=nb2&&nb2.sheet.frames[nb2.frame],u=c?l.x-c.ox+c.w/2:0,h=c?l.y-c.oy+c.h/2:nf2?nb2.y-nb2.oy+nb2.h*.44:-70;",
+      "marker": "const i=n.sheets,r=2.2,L2=RE(i,\"idle\",0,0,0).layers,l=L2.find(m=>m.role===\"head\"),c=l&&l.sheet.frames[l.frame],nb2=!c&&L2.find(m=>m.role===\"body\"),nf2=nb2&&nb2.sheet.frames[nb2.frame],u=c?l.x-c.ox+c.w/2:0,h=c?l.y-c.oy+c.h/2:nf2?nb2.y-nb2.oy+nb2.h*.44:-70;"
+    },
+    {
+      "id": "main-27",
+      "find": "repel\"],d7={silence:{color:123601",
+      "replace": "repel\"],d7={erdiRoar:erdiRoarBuffInfo,silence:{color:123601",
+      "marker": "repel\"],d7={erdiRoar:erdiRoarBuffInfo,silence:{color:123601"
+    },
+    {
+      "id": "main-28",
+      "find": "n.pet&&(this.pet=new M1(n.petLook??oo(n.pet),this.player.x,this.player.y),this.entityLayer.addChild(this.pet.view),this.petTalk=new JH(this,this.pet,n.petLook??oo(n.pet)),this.schedule(1.2,()=>{",
+      "replace": "n.pet&&(this.pet=new M1(n.petLook??oo(n.pet),this.player.x,this.player.y),this.entityLayer.addChild(this.pet.view),this.petTalk=new JH(this,this.pet,n.pet),this.schedule(1.2,()=>{",
+      "marker": "n.pet&&(this.pet=new M1(n.petLook??oo(n.pet),this.player.x,this.player.y),this.entityLayer.addChild(this.pet.view),this.petTalk=new JH(this,this.pet,n.pet),this.schedule(1.2,()=>{"
+    },
+    {
+      "id": "main-29",
+      "find": ";b&&kj(b,y);for(const O ",
+      "replace": ";b&&kj(b,y);b&&armEnma(this,b,n.weapon,{coneFx:mj,strFx:xt,audio:H,text:S,icon:()=>Ee(ENMA_ID),trueHit:(g,e,v,c)=>{g.logDamage(g.basicAttack,\"Golpe\",v,e.hp),subtractEnemyHp(g,e,v),g.addNumber(v,e.x,e.y,50*(e.def.scale??1),c,1.4),e.hp<=0&&!e.dead&&g.killEnemy(e)}});this._noahPixi={Container:be,Graphics:no,Sprite:ja,Texture:Mn};armNoah(this,b,n.weapon,{PIXI:this._noahPixi,character:Ht});for(const O ",
+      "marker": ";b&&kj(b,y);b&&armEnma(this,b,n.weapon,{coneFx:mj,strFx:xt,audio:H,text:S,icon:()=>Ee(ENMA_ID),trueHit:(g,e,v,c)=>{g.logDamage(g.basicAttack,\"Golpe\",v,e.hp),subtractEnemyHp(g,e,v),g.addNumber(v,e.x,e.y,50*(e.def.scale??1),c,1.4),e.hp<=0&&!e.dead&&g.killEnemy(e)}});this._noahPixi={Container:be,Graphics:no,Sprite:ja,Texture:Mn};armNoah(this,b,n.weapon,{PIXI:this._noahPixi,character:Ht});for(const O "
+    },
+    {
+      "id": "main-30",
+      "find": "of VE(this.classDef.id,this.loadout.learned))we[s].needsShield&&!this.loadout.shield||we[s].weapons&&!we[s].weapons.includes(((t=this.loadout.weapon)==null?void 0:t.wtype)??\"\")||!this.skillLevel(s)&&!this.banished.has(s)&&e.push({",
+      "replace": "of VE(this.classDef.id,this.loadout.learned))we[s].needsShield&&!this.loadout.shield||!isNoahJob(this.classDef.id)&&we[s].weapons&&this.loadout.weapon?.itemId!==1199&&!we[s].weapons.includes(((t=this.loadout.weapon)==null?void 0:t.wtype)??\"\")||!this.skillLevel(s)&&!this.banished.has(s)&&e.push({",
+      "marker": "of VE(this.classDef.id,this.loadout.learned))we[s].needsShield&&!this.loadout.shield||!isNoahJob(this.classDef.id)&&we[s].weapons&&this.loadout.weapon?.itemId!==1199&&!we[s].weapons.includes(((t=this.loadout.weapon)==null?void 0:t.wtype)??\"\")||!this.skillLevel(s)&&!this.banished.has(s)&&e.push({"
+    },
+    {
+      "id": "main-31",
+      "find": "k)A(this,e);this.time>=t",
+      "replace": "k)A(this,e);this.stageId===ERDI_STAGE&&erdiTick(this,e,{strFx:xt,Sprite:cs,Container:be,assets:re,audio:H});this.time>=t",
+      "marker": "k)A(this,e);this.stageId===ERDI_STAGE&&erdiTick(this,e,{strFx:xt,Sprite:cs,Container:be,assets:re,audio:H});this.time>=t"
+    },
+    {
+      "id": "main-32",
+      "find": "o&&ge()<u&&(this.difficulty.easy!==1||this.easyCards++<SN)&&this.dropPickup(\"card\",e.x-14,e.y+4,0,o,Gn),this.serverDrops&&this.dropCap&&!this.isStory&&!r.length&&this.mysteryDrop(e,o,c,i);// A festival pet (Evil Snake Lord, Garm Baby) is the only egg a seasonal stage can drop, and only in its own stage.\n  const h=$n[e.def.id],festivalEgg=this.localStageLoot&&(this.stageId===\"louyang\"&&isStandaloneSnakePet(h)||!!h?.festivalStage&&h.festivalStage===this.stageId);\n  h&&!h.from&&(!h.secret||festivalEgg)&&!l&&(!this.script.season||festivalEgg)&&(!h.canDrop||h.canDrop(this,e))&&(this.partyEggs?.canDrop(h.egg)??!this.noEgg.has(h.id))&&\n    (h.fixedEggChance == null ? ge()<un(!!e.def.boss)*c : ge() < h.fixedEggChance) &&\n    (this.noEgg.add(h.id),this.dropPickup(\"egg\",e.x+14,e.y+4,0,h.egg,Gn));",
+      "replace": "o&&ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&(this.difficulty.easy!==1||this.easyCards++<SN)&&this.dropPickup(\"card\",e.x-14,e.y+4,0,o,Gn),this.serverDrops&&this.dropCap&&!this.isStory&&!r.length&&this.mysteryDrop(e,o,c,i);// A festival pet (Evil Snake Lord, Garm Baby) is the only egg a seasonal stage can drop, and only in its own stage.\n  const h=$n[e.def.id],festivalEgg=this.localStageLoot&&(this.stageId===\"louyang\"&&(isStandaloneSnakePet(h)||isChungEPet(h))||!!h?.festivalStage&&h.festivalStage===this.stageId);\n  h&&!h.from&&(!h.secret||festivalEgg)&&!l&&(!this.script.season||festivalEgg)&&(!h.canDrop||h.canDrop(this,e))&&(this.partyEggs?.canDrop(h.egg)??!this.noEgg.has(h.id))&&\n    (h.fixedEggChance == null ? ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,un(!!e.def.boss)*c):un(!!e.def.boss)*c) : ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,h.fixedEggChance):h.fixedEggChance)) &&\n    (this.noEgg.add(h.id),this.dropPickup(\"egg\",e.x+14,e.y+4,0,h.egg,Gn));",
+      "marker": "o&&ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&(this.difficulty.easy!==1||this.easyCards++<SN)&&this.dropPickup(\"card\",e.x-14,e.y+4,0,o,Gn),this.serverDrops&&this.dropCap&&!this.isStory&&!r.length&&this.mysteryDrop(e,o,c,i);// A festival pet (Evil Snake Lord, Garm Baby) is the only egg a seasonal stage can drop, and only in its own stage.\n  const h=$n[e.def.id],festivalEgg=this.localStageLoot&&(this.stageId===\"louyang\"&&(isStandaloneSnakePet(h)||isChungEPet(h))||!!h?.festivalStage&&h.festivalStage===this.stageId);\n  h&&!h.from&&(!h.secret||festivalEgg)&&!l&&(!this.script.season||festivalEgg)&&(!h.canDrop||h.canDrop(this,e))&&(this.partyEggs?.canDrop(h.egg)??!this.noEgg.has(h.id))&&\n    (h.fixedEggChance == null ? ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,un(!!e.def.boss)*c):un(!!e.def.boss)*c) : ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,h.fixedEggChance):h.fixedEggChance)) &&\n    (this.noEgg.add(h.id),this.dropPickup(\"egg\",e.x+14,e.y+4,0,h.egg,Gn));"
+    },
+    {
+      "id": "main-33",
+      "find": "e.def.boss===\"mvp\"&&!this.bosses.some(k=>k.def.boss===\"mvp\")&&H.music(this.script.bgm),(x=this.story)==null||x.onKill(e)}",
+      "replace": "e.def.boss===\"mvp\"&&!this.bosses.some(k=>k.def.boss===\"mvp\")&&H.music(this.script.bgm),(x=this.story)==null||x.onKill(e),(e.def.boss===\"boss\"||e.def.boss===\"mvp\"||e.def.boss===\"mini\")&&this.vacuum()}",
+      "marker": "e.def.boss===\"mvp\"&&!this.bosses.some(k=>k.def.boss===\"mvp\")&&H.music(this.script.bgm),(x=this.story)==null||x.onKill(e),(e.def.boss===\"boss\"||e.def.boss===\"mvp\"||e.def.boss===\"mini\")&&this.vacuum()}"
+    },
+    {
+      "id": "main-34",
+      "find": "t&&!r&&!(i&&this.difficulty.easy===1)&&this.mysteryCards<o.card&&u(1)<(i?kl.boss:this.difficulty.easy===1?kl.mob*Lk:kl.mob)*s&&(this.mysteryCards++,this.dropMystery(e,1,l,t));",
+      "replace": "t&&!r&&!(i&&this.difficulty.easy===1)&&this.mysteryCards<o.card&&u(1)<(typeof erdiDropRate===\"function\"?erdiDropRate(this,(i?kl.boss:this.difficulty.easy===1?kl.mob*Lk:kl.mob)*s):(i?kl.boss:this.difficulty.easy===1?kl.mob*Lk:kl.mob)*s)&&(this.mysteryCards++,this.dropMystery(e,1,l,t));",
+      "marker": "t&&!r&&!(i&&this.difficulty.easy===1)&&this.mysteryCards<o.card&&u(1)<(typeof erdiDropRate===\"function\"?erdiDropRate(this,(i?kl.boss:this.difficulty.easy===1?kl.mob*Lk:kl.mob)*s):(i?kl.boss:this.difficulty.easy===1?kl.mob*Lk:kl.mob)*s)&&(this.mysteryCards++,this.dropMystery(e,1,l,t));"
+    },
+    {
+      "id": "main-35",
+      "find": "(c!==null?rr(c,e.def.id,y,0):ge())>=m||(this.bossDrops.set(f,p+1),this.dropMystery(e,0,y,t))}return}else{if(this.mobLoot>=o.mob||u(0)>=m)return;",
+      "replace": "(c!==null?rr(c,e.def.id,y,0):ge())>=(typeof erdiDropRate===\"function\"?erdiDropRate(this,m):m)||(this.bossDrops.set(f,p+1),this.dropMystery(e,0,y,t))}return}else{if(this.mobLoot>=o.mob||u(0)>=(typeof erdiDropRate===\"function\"?erdiDropRate(this,m):m))return;",
+      "marker": "(c!==null?rr(c,e.def.id,y,0):ge())>=(typeof erdiDropRate===\"function\"?erdiDropRate(this,m):m)||(this.bossDrops.set(f,p+1),this.dropMystery(e,0,y,t))}return}else{if(this.mobLoot>=o.mob||u(0)>=(typeof erdiDropRate===\"function\"?erdiDropRate(this,m):m))return;"
+    },
+    {
+      "id": "main-36",
+      "find": "\n      if (ge() < bossChance) drop(weights.length === 1 ? weights[0][0] : bP(ge(), weights));",
+      "replace": "\n      if (ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,bossChance):bossChance)) drop(weights.length === 1 ? weights[0][0] : bP(ge(), weights));",
+      "marker": "\n      if (ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,bossChance):bossChance)) drop(weights.length === 1 ? weights[0][0] : bP(ge(), weights));"
+    },
+    {
+      "id": "main-37",
+      "find": "\n    if (ge() < ry(id, rate, false) * multiplier * 2) {",
+      "replace": "\n    if (ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,ry(id, rate, false) * multiplier * 2):ry(id, rate, false) * multiplier * 2)) {",
+      "marker": "\n    if (ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,ry(id, rate, false) * multiplier * 2):ry(id, rate, false) * multiplier * 2)) {"
+    },
+    {
+      "id": "main-38",
+      "find": "\n  if(roll(4)>=(easy?Kl:m_))return;",
+      "replace": "\n  if(roll(4)>=(typeof erdiDropRate===\"function\"?erdiDropRate(this,easy?Kl:m_):easy?Kl:m_))return;",
+      "marker": "\n  if(roll(4)>=(typeof erdiDropRate===\"function\"?erdiDropRate(this,easy?Kl:m_):easy?Kl:m_))return;"
+    },
+    {
+      "id": "main-39",
+      "find": "t&&H.play(t,.3,3),e.def.boss&&(this.bossKills++,this.rareBossDown(e),this.bosses=this.bosses.filter(n=>n!==e),this.events.onBosses(this.bosses),e.def.boss===\"mvp\"&&!this.bosses.some(n=>n.def.boss===\"mvp\")&&H.music(this.script.bgm)),this.endless.onKill(e)}",
+      "replace": "t&&H.play(t,.3,3),e.def.boss&&(this.bossKills++,this.rareBossDown(e),this.bosses=this.bosses.filter(n=>n!==e),this.events.onBosses(this.bosses),e.def.boss===\"mvp\"&&!this.bosses.some(n=>n.def.boss===\"mvp\")&&H.music(this.script.bgm)),(e.def.boss===\"boss\"||e.def.boss===\"mvp\"||e.def.boss===\"mini\")&&this.vacuum(),this.endless.onKill(e)}",
+      "marker": "t&&H.play(t,.3,3),e.def.boss&&(this.bossKills++,this.rareBossDown(e),this.bosses=this.bosses.filter(n=>n!==e),this.events.onBosses(this.bosses),e.def.boss===\"mvp\"&&!this.bosses.some(n=>n.def.boss===\"mvp\")&&H.music(this.script.bgm)),(e.def.boss===\"boss\"||e.def.boss===\"mvp\"||e.def.boss===\"mini\")&&this.vacuum(),this.endless.onKill(e)}"
+    },
+    {
+      "id": "main-40",
+      "find": "){var h,m,f;if(this.wbSa",
+      "replace": "){var h,m,f;if(erdiBlocksHurt(this))return;if(this.wbSa",
+      "marker": "){var h,m,f;if(erdiBlocksHurt(this))return;if(this.wbSa"
+    },
+    {
+      "id": "main-41",
+      "find": "     }\n    }\n    this.hp",
+      "replace": "     }\n    }\n    l = erdiGuard(this,l);\n    this.hp",
+      "marker": "     }\n    }\n    l = erdiGuard(this,l);\n    this.hp"
+    },
+    {
+      "id": "main-42",
+      "find": "const A=document.createElement(\"button\"),_=O.rank===2?void 0:ox(O.id),F=_!==void 0;A.className=`ro-btn job-btn${O.id===n?\" active\":\"\"}${F?\" locked\":\"\"}`;const V=O.rank===2?`job_${O.id===\"bard\"&&t.gender===\"f\"?\"dancer\":O.id}`:we[O.start].icon;A.innerHTML=`<img src=\"${re.icons.get(V)??re.icons.get(we[O.start].icon)}\"><span>${La(O,t.gender)}</span>${F?'<i class=\"job-lock\">🔒</i>':\"\"}`,A.title=F?DM(O.name,_):O.desc,A.onclick=()=>{if(F){Ve(\"cc-error\").textContent=`🔒 ${DM(O.name,_)}`;",
+      "replace": "const A=document.createElement(\"button\"),noahLocked=O.id===NOAH_JOB_ID&&!isNoahUnlocked(Pt()),_=O.rank===2?void 0:ox(O.id),F=_!==void 0||noahLocked;A.className=\"ro-btn job-btn\"+(O.id===n?\" active\":\"\")+(F?\" locked\":\"\");const V=O.id===NOAH_JOB_ID?\"job_noah\":O.rank===2?(\"job_\"+(O.id===\"bard\"&&t.gender===\"f\"?\"dancer\":O.id)):we[O.start].icon;A.innerHTML='<img src=\"'+(re.icons.get(V)??re.icons.get(we[O.start].icon))+'\"><span>'+La(O,t.gender)+\"</span>\"+(noahLocked?'<i class=\"job-lock\">🔒30k</i>':F?'<i class=\"job-lock\">🔒</i>':\"\");A.title=noahLocked?noahLangText(\"Desbloquear Noah por 30,000 Puntos Kafra (permanente)\",\"Unlock Noah for 30,000 Kafra Points (permanent)\",\"花費 30,000 卡普拉幣永久解鎖諾亞\"):F?DM(O.name,_):O.desc;A.onclick=()=>{if(_!==void 0){Ve(\"cc-error\").textContent=\"🔒 \"+DM(O.name,_);",
+      "marker": "const A=document.createElement(\"button\"),noahLocked=O.id===NOAH_JOB_ID&&!isNoahUnlocked(Pt()),_=O.rank===2?void 0:ox(O.id),F=_!==void 0||noahLocked;A.className=\"ro-btn job-btn\"+(O.id===n?\" active\":\"\")+(F?\" locked\":\"\");const V=O.id===NOAH_JOB_ID?\"job_noah\":O.rank===2?(\"job_\"+(O.id===\"bard\"&&t.gender===\"f\"?\"dancer\":O.id)):we[O.start].icon;A.innerHTML='<img src=\"'+(re.icons.get(V)??re.icons.get(we[O.start].icon))+'\"><span>'+La(O,t.gender)+\"</span>\"+(noahLocked?'<i class=\"job-lock\">🔒30k</i>':F?'<i class=\"job-lock\">🔒</i>':\"\");A.title=noahLocked?noahLangText(\"Desbloquear Noah por 30,000 Puntos Kafra (permanente)\",\"Unlock Noah for 30,000 Kafra Points (permanent)\",\"花費 30,000 卡普拉幣永久解鎖諾亞\"):F?DM(O.name,_):O.desc;A.onclick=()=>{if(_!==void 0){Ve(\"cc-error\").textContent=\"🔒 \"+DM(O.name,_);"
+    },
+    {
+      "id": "main-43",
+      "find": "Ve(\"cc-jobinfo\").innerHTML=`<b>${La(R,t.gender)}</b> — ${R.desc}<br>HP <b>${R.hp}</b> · ${d(\"Velocidad\")} <b>${R.speed}</b> · ${d(\"Armadura\")} <b>${R.armor}</b><br>${d(\"Empieza con el ataque de su arma\")} · ${d(\"Emblemática\")}: ${U(B.id)} <b>${B.name}</b> (${d(\"en la 1.ª subida\")})<div class=\"tree\"><span>${d(\"Habilidades\")}</span>${Y}</div>${G}`}",
+      "replace": "const noahLockedNow=R.id===NOAH_JOB_ID&&!isNoahUnlocked(Pt());const noahInfoExtra=isNoahJob(R.id)?(\"<br>✨ <b>\"+noahLangText(\"Clase superior: todos los atributos +10 · Job Lv 70 · Todas las armas\",\"Upper-tier class: All stats +10 · Job Lv 70 · All weapons\",\"上位職業加成：開局全能力 +10 · Job 上限 70 · 全武器可裝備\")+\"</b>\"):\"\";const noahUnlockHtml=noahLockedNow?('<div style=\"margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap\"><button type=\"button\" id=\"cc-unlock-noah\" class=\"ro-btn primary\">🔓 '+noahLangText(\"Desbloquear Noah (30,000 Kafra)\",\"Unlock Noah (30,000 Kafra)\",\"解鎖諾亞（30,000 卡普拉幣）\")+'</button><span style=\"font-size:12px;opacity:.9\">'+noahLangText(\"Tienes\",\"Balance\",\"目前擁有\")+\": <b>\"+Ho().toLocaleString()+\"</b></span></div>\"):\"\";Ve(\"cc-jobinfo\").innerHTML=\"<b>\"+La(R,t.gender)+\"</b> — \"+R.desc+\"<br>HP <b>\"+R.hp+\"</b> · \"+d(\"Velocidad\")+\" <b>\"+R.speed+\"</b> · \"+d(\"Armadura\")+\" <b>\"+R.armor+\"</b>\"+noahInfoExtra+\"<br>\"+d(\"Empieza con el ataque de su arma\")+\" · \"+d(\"Emblemática\")+\": \"+U(B.id)+\" <b>\"+B.name+\"</b> (\"+d(\"en la 1.ª subida\")+\")<div class=\\\"tree\\\"><span>\"+d(\"Habilidades\")+\"</span>\"+Y+\"</div>\"+G+noahUnlockHtml;const unlockBtn=Ve(\"cc-unlock-noah\");if(unlockBtn)unlockBtn.onclick=()=>{const res=unlockNoahWithKafra({getStash:Pt,saveStash:Yo,spendKafra:qw});if(!res.ok){Ve(\"cc-error\").textContent=noahLangText(\"Puntos Kafra insuficientes (necesitas 30,000).\",\"Insufficient Kafra Points (30,000 required).\",\"卡普拉幣不足（需要 30,000，目前 \"+res.have.toLocaleString()+\"）。\");return}Ve(\"cc-error\").textContent=\"\",H.ui(\"ef_coin\",.5),k()};const okBtn=Ve(\"cc-ok\");if(okBtn)okBtn.disabled=noahLockedNow;}",
+      "marker": "const noahLockedNow=R.id===NOAH_JOB_ID&&!isNoahUnlocked(Pt());const noahInfoExtra=isNoahJob(R.id)?(\"<br>✨ <b>\"+noahLangText(\"Clase superior: todos los atributos +10 · Job Lv 70 · Todas las armas\",\"Upper-tier class: All stats +10 · Job Lv 70 · All weapons\",\"上位職業加成：開局全能力 +10 · Job 上限 70 · 全武器可裝備\")+\"</b>\"):\"\";const noahUnlockHtml=noahLockedNow?('<div style=\"margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap\"><button type=\"button\" id=\"cc-unlock-noah\" class=\"ro-btn primary\">🔓 '+noahLangText(\"Desbloquear Noah (30,000 Kafra)\",\"Unlock Noah (30,000 Kafra)\",\"解鎖諾亞（30,000 卡普拉幣）\")+'</button><span style=\"font-size:12px;opacity:.9\">'+noahLangText(\"Tienes\",\"Balance\",\"目前擁有\")+\": <b>\"+Ho().toLocaleString()+\"</b></span></div>\"):\"\";Ve(\"cc-jobinfo\").innerHTML=\"<b>\"+La(R,t.gender)+\"</b> — \"+R.desc+\"<br>HP <b>\"+R.hp+\"</b> · \"+d(\"Velocidad\")+\" <b>\"+R.speed+\"</b> · \"+d(\"Armadura\")+\" <b>\"+R.armor+\"</b>\"+noahInfoExtra+\"<br>\"+d(\"Empieza con el ataque de su arma\")+\" · \"+d(\"Emblemática\")+\": \"+U(B.id)+\" <b>\"+B.name+\"</b> (\"+d(\"en la 1.ª subida\")+\")<div class=\\\"tree\\\"><span>\"+d(\"Habilidades\")+\"</span>\"+Y+\"</div>\"+G+noahUnlockHtml;const unlockBtn=Ve(\"cc-unlock-noah\");if(unlockBtn)unlockBtn.onclick=()=>{const res=unlockNoahWithKafra({getStash:Pt,saveStash:Yo,spendKafra:qw});if(!res.ok){Ve(\"cc-error\").textContent=noahLangText(\"Puntos Kafra insuficientes (necesitas 30,000).\",\"Insufficient Kafra Points (30,000 required).\",\"卡普拉幣不足（需要 30,000，目前 \"+res.have.toLocaleString()+\"）。\");return}Ve(\"cc-error\").textContent=\"\",H.ui(\"ef_coin\",.5),k()};const okBtn=Ve(\"cc-ok\");if(okBtn)okBtn.disabled=noahLockedNow;}"
+    },
+    {
+      "id": "main-44",
+      "find": "const R=s.filter(z=>z.rank===2||ox(z.id)===void 0);",
+      "replace": "const R=s.filter(z=>(z.rank===2||ox(z.id)===void 0)&&(z.id!==NOAH_JOB_ID||isNoahUnlocked(Pt())));",
+      "marker": "const R=s.filter(z=>(z.rank===2||ox(z.id)===void 0)&&(z.id!==NOAH_JOB_ID||isNoahUnlocked(Pt())));"
+    },
+    {
+      "id": "main-45",
+      "find": "if(T)return;const D=Mb(b",
+      "replace": "if(T)return;if(n===NOAH_JOB_ID&&!isNoahUnlocked(Pt())){Ve(\"cc-error\").textContent=noahLangText(\"Desbloquea a Noah primero (30,000 Puntos Kafra).\",\"Unlock Noah first (30,000 Kafra Points).\",\"請先花費 30,000 卡普拉幣永久解鎖諾亞！\");return}const D=Mb(b",
+      "marker": "if(T)return;if(n===NOAH_JOB_ID&&!isNoahUnlocked(Pt())){Ve(\"cc-error\").textContent=noahLangText(\"Desbloquea a Noah primero (30,000 Puntos Kafra).\",\"Unlock Noah first (30,000 Kafra Points).\",\"請先花費 30,000 卡普拉幣永久解鎖諾亞！\");return}const D=Mb(b"
+    },
+    {
+      "id": "main-46",
+      "find": "const $t=P(Ye.id),Ce=$t?Tt(Wo(oo(Ye.id,I))):\"\",wt=$t&&Ce?`<img class=\"pet-pic\" src=\"${",
+      "replace": "const $t=P(Ye.id),Ce=$t?Tt(Wo(oo(Ye.id,I,!0))):\"\",wt=$t&&Ce?`<img class=\"pet-pic\" src=\"${",
+      "marker": "const $t=P(Ye.id),Ce=$t?Tt(Wo(oo(Ye.id,I,!0))):\"\",wt=$t&&Ce?`<img class=\"pet-pic\" src=\"${"
+    },
+    {
+      "id": "main-47",
+      "find": "const pe=I.pets[ae.id],de=Tt(Wo(pe?oo(ae.id,I):ae.id),1.5),le=wa().kills,Ge=ae.hint?ae.hint(S):isStandaloneSnakePet(ae)?S(\"Derrota a Evil Snake Lord en el Festival de los Faroles: un 1% de probabilidad base de que caiga su huevo.\",\"Defeat Evil Snake Lord in the Lantern Festival for a 1% base chance to drop its pet egg.\",\"在龍之城燈籠祭擊敗蛇王，有 1% 基礎機率掉落寵物蛋。\",\"Derrote Evil Snake Lord no Festival das Lanternas para ter 1% de chance base de obter seu ovo.\",\"灯籠祭でEvil Snake Lordを倒すと、基本確率1%でペットの卵をドロップします。\"):ae.secret?d(\"Pet única: no sale de ningún huevo ni de ninguna evolución.\"):ae.from?petEvolutionHint(ae):d(\"Su huevo cae de {",
+      "replace": "const pe=I.pets[ae.id],de=Tt(Wo(pe?oo(ae.id,I):ae.id),1.5),le=wa().kills,Ge=ae.hint?ae.hint(S):isStandaloneSnakePet(ae)?S(\"Derrota a Evil Snake Lord en el Festival de los Faroles: un 1% de probabilidad base de que caiga su huevo.\",\"Defeat Evil Snake Lord in the Lantern Festival for a 1% base chance to drop its pet egg.\",\"在龍之城燈籠祭擊敗墨蛇君，有 1% 基礎機率掉落寵物蛋。\",\"Derrote Evil Snake Lord no Festival das Lanternas para ter 1% de chance base de obter seu ovo.\",\"灯籠祭でEvil Snake Lordを倒すと、基本確率1%でペットの卵をドロップします。\"):ae.secret?d(\"Pet única: no sale de ningún huevo ni de ninguna evolución.\"):ae.from?petEvolutionHint(ae):d(\"Su huevo cae de {",
+      "marker": "const pe=I.pets[ae.id],de=Tt(Wo(pe?oo(ae.id,I):ae.id),1.5),le=wa().kills,Ge=ae.hint?ae.hint(S):isStandaloneSnakePet(ae)?S(\"Derrota a Evil Snake Lord en el Festival de los Faroles: un 1% de probabilidad base de que caiga su huevo.\",\"Defeat Evil Snake Lord in the Lantern Festival for a 1% base chance to drop its pet egg.\",\"在龍之城燈籠祭擊敗墨蛇君，有 1% 基礎機率掉落寵物蛋。\",\"Derrote Evil Snake Lord no Festival das Lanternas para ter 1% de chance base de obter seu ovo.\",\"灯籠祭でEvil Snake Lordを倒すと、基本確率1%でペットの卵をドロップします。\"):ae.secret?d(\"Pet única: no sale de ningún huevo ni de ninguna evolución.\"):ae.from?petEvolutionHint(ae):d(\"Su huevo cae de {"
+    },
+    {
+      "id": "main-48",
+      "find": "),De(),zh()})});let he=\"",
+      "replace": "),De(),zh()}),mountPetTransmog({root:Z,petId:ae.id,readPets:Ln,writePets:ww,pets:$n,petList:N_(Bc()),portrait:x=>Tt(Wo(x)),name:Aa,translate:S,onChange:()=>{n(),De(),zh()}})});let he=\"",
+      "marker": "),De(),zh()}),mountPetTransmog({root:Z,petId:ae.id,readPets:Ln,writePets:ww,pets:$n,petList:N_(Bc()),portrait:x=>Tt(Wo(x)),name:Aa,translate:S,onChange:()=>{n(),De(),zh()}})});let he=\""
+    },
+    {
+      "id": "main-49",
+      "find": "if((Z==null?void 0:Z.wtype)!==P.wtype)return d(\"Se ve con un arma de tipo {",
+      "replace": "if(I!==1199&&(Z==null?void 0:Z.wtype)!==P.wtype)return d(\"Se ve con un arma de tipo {",
+      "marker": "if(I!==1199&&(Z==null?void 0:Z.wtype)!==P.wtype)return d(\"Se ve con un arma de tipo {"
+    },
+    {
+      "id": "main-50",
+      "find": "Ocultar\")));\n    const s",
+      "replace": "Ocultar\")));\n    const enmaShown = he === \"weapon\" && Qs(t, {}).weapon === 1199;\n    const formlessCell = enmaShown || (he === \"weapon\" && wardrobe.weapon === ENMA_FORMLESS);\n    if (formlessCell) cells.push(cellMarkup(String(ENMA_FORMLESS),\n      '<span class=\"cos-mark enma-formless-mark\" style=\"display:inline-block;line-height:1;font-size:22px\">🌸</span>', enmaFormlessName(S)));\n    const s",
+      "marker": "Ocultar\")));\n    const enmaShown = he === \"weapon\" && Qs(t, {}).weapon === 1199;\n    const formlessCell = enmaShown || (he === \"weapon\" && wardrobe.weapon === ENMA_FORMLESS);\n    if (formlessCell) cells.push(cellMarkup(String(ENMA_FORMLESS),\n      '<span class=\"cos-mark enma-formless-mark\" style=\"display:inline-block;line-height:1;font-size:22px\">🌸</span>', enmaFormlessName(S)));\n    const s"
+    },
+    {
+      "id": "main-51",
+      "find": "\n    const title = previewId === null ? currentLabel : previewId === rm ? d(\"Ocultar\") : ot(kt(previewId));\n    const owned = !previewId || unlocked.has(previewId);\n    const reason = owned ? (previewId ? Z1(previewId) : null) : B3(previewId);\n    const covers = previewId ? (_a[previewId].covers ?? []).map(Q1) : [];\n    const description = previewId === null ? (equippedId ? ot(kt(equippedId)) : d(\"Nada equipado\"))\n      : previewId === rm ? d(\"No se dibuja la pieza que lleves en esa ranura.\")\n      : [covers.length ? d(\"Tapa también: {",
+      "replace": "\n    const previewFormless = he === \"weapon\" && previewId === ENMA_FORMLESS;\n    const title = previewId === null ? currentLabel : previewId === rm ? d(\"Ocultar\") : previewFormless ? enmaFormlessName(S) : ot(kt(previewId));\n    const owned = !previewId || previewFormless || unlocked.has(previewId);\n    const reason = owned ? (previewId && !previewFormless ? Z1(previewId) : null) : B3(previewId);\n    const covers = previewId && !previewFormless ? (_a[previewId].covers ?? []).map(Q1) : [];\n    const description = previewId === null ? (equippedId ? ot(kt(equippedId)) : d(\"Nada equipado\"))\n      : previewId === rm ? d(\"No se dibuja la pieza que lleves en esa ranura.\")\n      : previewFormless ? enmaFormlessDesc(S)\n      : [covers.length ? d(\"Tapa también: {",
+      "marker": "\n    const previewFormless = he === \"weapon\" && previewId === ENMA_FORMLESS;\n    const title = previewId === null ? currentLabel : previewId === rm ? d(\"Ocultar\") : previewFormless ? enmaFormlessName(S) : ot(kt(previewId));\n    const owned = !previewId || previewFormless || unlocked.has(previewId);\n    const reason = owned ? (previewId && !previewFormless ? Z1(previewId) : null) : B3(previewId);\n    const covers = previewId && !previewFormless ? (_a[previewId].covers ?? []).map(Q1) : [];\n    const description = previewId === null ? (equippedId ? ot(kt(equippedId)) : d(\"Nada equipado\"))\n      : previewId === rm ? d(\"No se dibuja la pieza que lleves en esa ranura.\")\n      : previewFormless ? enmaFormlessDesc(S)\n      : [covers.length ? d(\"Tapa también: {"
+    },
+    {
+      "id": "main-52",
+      "find": "const i=T1(a),r=e.weapons.includes(i??\"\"),l=r?d(\"Activo con tu arma actual.\"):i?d(\"Ahora no hace nada: llevas {",
+      "replace": "const i=T1(a),r=enmaAnyWeapon$(a)||e.weapons.includes(i??\"\"),l=r?d(\"Activo con tu arma actual.\"):i?d(\"Ahora no hace nada: llevas {",
+      "marker": "const i=T1(a),r=enmaAnyWeapon$(a)||e.weapons.includes(i??\"\"),l=r?d(\"Activo con tu arma actual.\"):i?d(\"Ahora no hace nada: llevas {"
+    },
+    {
+      "id": "main-53",
+      "find": "return(M.weapons||M.needsShield)&&$.push(\"wpn\"),M.learn&&$.push(\"learn\"),E>0&&!AE(M,T1(a),NA(a))&&$.push(\"inactive\"),E===0&&M.advanced&&!activeAdvancedTalents(a).has(M)?$.push(\"locked\"):E===0&&a5(M,a.talents)?$.push(\"locked\",\"path-closed\"):(!s5(M,a.talents)||!GP(M,a.talents))&&E===0?$.push(\"locked\"):E>=M.maxRank?$.push(\"maxed\"):E>0?$.push(\"some\"):!t&&ob(M,a.job,a.jobLevel,a.talents,selection)&&$.push(\"can\"),`<div class=\"${",
+      "replace": "return(M.weapons||M.needsShield)&&$.push(\"wpn\"),M.learn&&$.push(\"learn\"),E>0&&!AE(M,T1(a),NA(a),enmaAnyWeapon$(a))&&$.push(\"inactive\"),E===0&&M.advanced&&!activeAdvancedTalents(a).has(M)?$.push(\"locked\"):E===0&&a5(M,a.talents)?$.push(\"locked\",\"path-closed\"):(!s5(M,a.talents)||!GP(M,a.talents))&&E===0?$.push(\"locked\"):E>=M.maxRank?$.push(\"maxed\"):E>0?$.push(\"some\"):!t&&ob(M,a.job,a.jobLevel,a.talents,selection)&&$.push(\"can\"),`<div class=\"${",
+      "marker": "return(M.weapons||M.needsShield)&&$.push(\"wpn\"),M.learn&&$.push(\"learn\"),E>0&&!AE(M,T1(a),NA(a),enmaAnyWeapon$(a))&&$.push(\"inactive\"),E===0&&M.advanced&&!activeAdvancedTalents(a).has(M)?$.push(\"locked\"):E===0&&a5(M,a.talents)?$.push(\"locked\",\"path-closed\"):(!s5(M,a.talents)||!GP(M,a.talents))&&E===0?$.push(\"locked\"):E>=M.maxRank?$.push(\"maxed\"):E>0?$.push(\"some\"):!t&&ob(M,a.job,a.jobLevel,a.talents,selection)&&$.push(\"can\"),`<div class=\"${"
+    },
+    {
+      "id": "main-54",
+      "find": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{",
+      "replace": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),(()=>{const nt=noahTier(Ht);if(nt>=2){const na=createNoahPixiAura({Container:be,Graphics:no,Sprite:ja,Texture:Mn},nt);if(na){this.player.view.addChildAt(na.view,0);this._noahTownAura=na}}})(),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{",
+      "marker": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),(()=>{const nt=noahTier(Ht);if(nt>=2){const na=createNoahPixiAura({Container:be,Graphics:no,Sprite:ja,Texture:Mn},nt);if(na){this.player.view.addChildAt(na.view,0);this._noahTownAura=na}}})(),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{"
+    },
+    {
+      "id": "main-55",
+      "find": "),this.player=o,this.entityLayer.addChild(o.view),t&&(this.look=t,(i=this.net)==null||i.send({",
+      "replace": "),this.player=o,(()=>{const nt=noahTier(Ht);if(nt>=2){const na=createNoahPixiAura({Container:be,Graphics:no,Sprite:ja,Texture:Mn},nt);if(na){o.view.addChildAt(na.view,0);this._noahTownAura=na}}})(),this.entityLayer.addChild(o.view),t&&(this.look=t,(i=this.net)==null||i.send({",
+      "marker": "),this.player=o,(()=>{const nt=noahTier(Ht);if(nt>=2){const na=createNoahPixiAura({Container:be,Graphics:no,Sprite:ja,Texture:Mn},nt);if(na){o.view.addChildAt(na.view,0);this._noahTownAura=na}}})(),this.entityLayer.addChild(o.view),t&&(this.look=t,(i=this.net)==null||i.send({"
+    },
+    {
+      "id": "main-56",
+      "find": "[i,r]=this.inPlaza(i,r),[n.x,n.y]=this.walk?this.walk.resolve(n.x,n.y,i,r):[i,r],n.update(e,t,s),(u=this.pet)==null||u.update(e,n.x,n.y,this.walk?(h,m,f,g)=>this.walk.resolve(h,m,...this.inPlaza(f,g)):void 0),this.sendPosition(e),this.emotes=this.emotes.filter(h=>(!h.destroyed&&!h.finished&&h.update(e*1e3),h.destroyed||h.finished?(h.destroyed||h.destroy(),!1):!0));",
+      "replace": "[i,r]=this.inPlaza(i,r),[n.x,n.y]=this.walk?this.walk.resolve(n.x,n.y,i,r):[i,r],n.update(e,t,s),this._noahTownAura?.update(e),(u=this.pet)==null||u.update(e,n.x,n.y,this.walk?(h,m,f,g)=>this.walk.resolve(h,m,...this.inPlaza(f,g)):void 0),this.sendPosition(e),this.emotes=this.emotes.filter(h=>(!h.destroyed&&!h.finished&&h.update(e*1e3),h.destroyed||h.finished?(h.destroyed||h.destroy(),!1):!0));",
+      "marker": "[i,r]=this.inPlaza(i,r),[n.x,n.y]=this.walk?this.walk.resolve(n.x,n.y,i,r):[i,r],n.update(e,t,s),this._noahTownAura?.update(e),(u=this.pet)==null||u.update(e,n.x,n.y,this.walk?(h,m,f,g)=>this.walk.resolve(h,m,...this.inPlaza(f,g)):void 0),this.sendPosition(e),this.emotes=this.emotes.filter(h=>(!h.destroyed&&!h.finished&&h.update(e*1e3),h.destroyed||h.finished?(h.destroyed||h.destroy(),!1):!0));"
+    },
+    {
+      "id": "main-57",
+      "find": "\n    return (!skill.needsShield||loadout.shield)&&(!skill.weapons||skill.weapons.includes(loadout.weapon?.wtype??\"\"));",
+      "replace": "\n    return (!skill.needsShield||loadout.shield)&&(!skill.weapons||loadout.weapon?.itemId===1199||skill.weapons.includes(loadout.weapon?.wtype??\"\"));",
+      "marker": "\n    return (!skill.needsShield||loadout.shield)&&(!skill.weapons||loadout.weapon?.itemId===1199||skill.weapons.includes(loadout.weapon?.wtype??\"\"));"
+    },
+    {
+      "id": "main-58",
+      "find": "??null))}));{const l=ce;",
+      "replace": "??null))}));mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});mountErdi({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},ERDI_STAGE)},endBattle:()=>(td(a),cl(),os(a)),pets:{read:Ln,write:ww},pendingRun:()=>Ah(a),dropRun:()=>td(a),makeEnma:c=>makeEnmaItem(c,{uid:hC,roll:Sh,slots:ig}),enmaName,cameraYaw:()=>ut.yaw});{const l=ce;",
+      "marker": "??null))}));mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});mountErdi({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},ERDI_STAGE)},endBattle:()=>(td(a),cl(),os(a)),pets:{read:Ln,write:ww},pendingRun:()=>Ah(a),dropRun:()=>td(a),makeEnma:c=>makeEnmaItem(c,{uid:hC,roll:Sh,slots:ig}),enmaName,cameraYaw:()=>ut.yaw});{const l=ce;"
+    },
+    {
+      "id": "main-59",
+      "find": "job:a.job,...a.promotion?{",
+      "replace": "job:a.job,...equip.formless?{formless:!0}:{},...a.promotion?{",
+      "marker": "job:a.job,...equip.formless?{formless:!0}:{},...a.promotion?{"
+    }
+  ],
+  "soul_linker": [
+    {
+      "id": "soul_linker-01",
+      "find": "import { isProgressKey, progress",
+      "replace": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress",
+      "marker": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress"
+    },
+    {
+      "id": "soul_linker-02",
+      "find": "ng:\"ranged\"}],sc=[{id:\"k",
+      "replace": "ng:\"ranged\"},{id:\"noah\",name:\"諾亞\",desc:\"花費 30,000 卡普拉幣永久解鎖的全能兔兔上位職業：全能力 +10、全武器皆可裝備、跨職混搭全技能。\",hp:135,speed:165,armor:1,start:\"bash\",castAction:\"attack\",tier:\"special\",scaling:\"melee\"}],sc=[{id:\"k",
+      "marker": "ng:\"ranged\"},{id:\"noah\",name:\"諾亞\",desc:\"花費 30,000 卡普拉幣永久解鎖的全能兔兔上位職業：全能力 +10、全武器皆可裝備、跨職混搭全技能。\",hp:135,speed:165,armor:1,start:\"bash\",castAction:\"attack\",tier:\"special\",scaling:\"melee\"}],sc=[{id:\"k"
+    },
+    {
+      "id": "soul_linker-03",
+      "find": "gic\",rank:2}];for(const ",
+      "replace": "gic\",rank:2},{id:\"rabbit_walker\",base:\"noah\",name:\"兔行者\",desc:\"諾亞二轉：腳踏粉色光環，習得全二轉職業技能並自由混搭。\",hp:360,speed:170,armor:2,start:\"bash\",castAction:\"attack\",tier:\"special\",scaling:\"melee\",rank:2}];for(const ",
+      "marker": "gic\",rank:2},{id:\"rabbit_walker\",base:\"noah\",name:\"兔行者\",desc:\"諾亞二轉：腳踏粉色光環，習得全二轉職業技能並自由混搭。\",hp:360,speed:170,armor:2,start:\"bash\",castAction:\"attack\",tier:\"special\",scaling:\"melee\",rank:2}];for(const "
+    },
+    {
+      "id": "soul_linker-04",
+      "find": "return new Set(Sl().owned.filter(t=>en[t]))}",
+      "replace": "const t=new Set(Sl().owned.filter(t=>en[t]));en[1199]&&t.add(1199);return t}",
+      "marker": "const t=new Set(Sl().owned.filter(t=>en[t]));en[1199]&&t.add(1199);return t}"
+    },
+    {
+      "id": "soul_linker-05",
+      "find": "t(ownedIds);\n  let resul",
+      "replace": "t(ownedIds);\n  if (en[1199]) owned.add(1199);\n  let resul",
+      "marker": "t(ownedIds);\n  if (en[1199]) owned.add(1199);\n  let resul"
+    },
+    {
+      "id": "soul_linker-06",
+      "find": "\n    else if (owned.has(item) && en[item]?.slot === slot) result = Kb(result, slot, item);",
+      "replace": "\n    else if (slot === \"weapon\" && item === ENMA_FORMLESS) result.weapon = ENMA_FORMLESS; // 「無形」\n    else if (owned.has(item) && en[item]?.slot === slot) result = Kb(result, slot, item);",
+      "marker": "\n    else if (slot === \"weapon\" && item === ENMA_FORMLESS) result.weapon = ENMA_FORMLESS; // 「無形」\n    else if (owned.has(item) && en[item]?.slot === slot) result = Kb(result, slot, item);"
+    },
+    {
+      "id": "soul_linker-07",
+      "find": ".wtype}:{}}}const YO={st",
+      "replace": ".wtype}:{}}}en[1199]??={id:1199,slot:\"weapon\",wtype:\"양손검\"};const YO={st",
+      "marker": ".wtype}:{}}}en[1199]??={id:1199,slot:\"weapon\",wtype:\"양손검\"};const YO={st"
+    },
+    {
+      "id": "soul_linker-08",
+      "find": "er } = look;\n  const { c",
+      "replace": "er } = look;\n  if (isNoahJob(job)) {\n    const formless = equip.formless === true || look.formless === true;\n    const wtype = !formless && equip.weapon ? af(equip.weapon) : undefined;\n    const noahBodyJob = noahBodyForWeapon(wtype);\n    const bodyPart = _1(noahBodyJob, \"m\") ?? _1(\"noah\", \"m\");\n    if (!bodyPart) throw new Error(\"Apariencia no disponible: \" + job);\n    const body = await loadPart(bodyPart.json, 0);\n    return { body, head: undefined, weapon: undefined, shield: undefined, hideShield: true, cart: undefined, falcon: undefined, weaponType: wtype, headgear: [], ...(formless ? { formless: true } : {}) };\n  }\n  const { c",
+      "marker": "er } = look;\n  if (isNoahJob(job)) {\n    const formless = equip.formless === true || look.formless === true;\n    const wtype = !formless && equip.weapon ? af(equip.weapon) : undefined;\n    const noahBodyJob = noahBodyForWeapon(wtype);\n    const bodyPart = _1(noahBodyJob, \"m\") ?? _1(\"noah\", \"m\");\n    if (!bodyPart) throw new Error(\"Apariencia no disponible: \" + job);\n    const body = await loadPart(bodyPart.json, 0);\n    return { body, head: undefined, weapon: undefined, shield: undefined, hideShield: true, cart: undefined, falcon: undefined, weaponType: wtype, headgear: [], ...(formless ? { formless: true } : {}) };\n  }\n  const { c"
+    },
+    {
+      "id": "soul_linker-09",
+      "find": "\n  const { weapon, offhand, shield, cart, falcon } = equip;",
+      "replace": "\n  const formlessLook = equip.formless === true || look.formless === true;\n  const { offhand, shield, cart, falcon } = equip;\n  const weapon = formlessLook ? undefined : equip.weapon;",
+      "marker": "\n  const formlessLook = equip.formless === true || look.formless === true;\n  const { offhand, shield, cart, falcon } = equip;\n  const weapon = formlessLook ? undefined : equip.weapon;"
+    },
+    {
+      "id": "soul_linker-10",
+      "find": "\n    body,head,weapon:weaponSheet,shield:shieldSheet,hideShield,cart:cartSheet,falcon:falconSheet,\n    weaponType:weapon?af(weapon):undefined,headgear:headgear.filter(Boolean),\n  }",
+      "replace": "\n    body,head,weapon:weaponSheet,shield:shieldSheet,hideShield,cart:cartSheet,falcon:falconSheet,\n    weaponType:weapon?af(weapon):undefined,headgear:headgear.filter(Boolean),\n    ...(formlessLook ? { formless: true } : {}),\n  }",
+      "marker": "\n    body,head,weapon:weaponSheet,shield:shieldSheet,hideShield,cart:cartSheet,falcon:falconSheet,\n    weaponType:weapon?af(weapon):undefined,headgear:headgear.filter(Boolean),\n    ...(formlessLook ? { formless: true } : {}),\n  }"
+    },
+    {
+      "id": "soul_linker-11",
+      "find": "e),a,o,s,0);for(const d ",
+      "replace": "e),a,o,s,0);if(e.formless)drawSakuraCanvas(t,\"back\",n,r,i);for(const d ",
+      "marker": "e),a,o,s,0);if(e.formless)drawSakuraCanvas(t,\"back\",n,r,i);for(const d "
+    },
+    {
+      "id": "soul_linker-12",
+      "find": ".w*i,c.h*i)}return l}con",
+      "replace": ".w*i,c.h*i)}if(e.formless)drawSakuraCanvas(t,\"front\",n,r,i);return l}con",
+      "marker": ".w*i,c.h*i)}if(e.formless)drawSakuraCanvas(t,\"front\",n,r,i);return l}con"
+    },
+    {
+      "id": "soul_linker-13",
+      "find": "falconPerch$(this),falconAway$(this)&&(this.sprites.get(\"falconBack\").visible=!1,this.sprites.get(\"falconFront\").visible=!1)}",
+      "replace": "falconPerch$(this),falconAway$(this)&&(this.sprites.get(\"falconBack\").visible=!1,this.sprites.get(\"falconFront\").visible=!1),syncSakuraSprite(this,Qe,Pt,Ra)}",
+      "marker": "falconPerch$(this),falconAway$(this)&&(this.sprites.get(\"falconBack\").visible=!1,this.sprites.get(\"falconFront\").visible=!1),syncSakuraSprite(this,Qe,Pt,Ra)}"
+    },
+    {
+      "id": "soul_linker-14",
+      "find": "this.dead=!0,this.sprite.play(\"dead\",!1,!0),this.sprite.tint=16777215}",
+      "replace": "this.dead=!0,this.sprite.play(\"dead\",!1,!0),this.sprite.speed=1,this.sprite.tint=16777215}",
+      "marker": "this.dead=!0,this.sprite.play(\"dead\",!1,!0),this.sprite.speed=1,this.sprite.tint=16777215}"
+    },
+    {
+      "id": "soul_linker-15",
+      "find": " kQ(t,e=[]){const a=[...",
+      "replace": " kQ(t,e=[]){if(isNoahJob(t))return noahSkillPool(e,rt);const a=[...",
+      "marker": " kQ(t,e=[]){if(isNoahJob(t))return noahSkillPool(e,rt);const a=[..."
+    },
+    {
+      "id": "soul_linker-16",
+      "find": "function qQ(t,e,a){return(!t.weapons||t.weapons.includes(e??\"\"))&&(!t.needsShield||a)}",
+      "replace": "function qQ(t,e,a,o=!1){return(!t.weapons||o||t.weapons.includes(e??\"\"))&&(!t.needsShield||a)}",
+      "marker": "function qQ(t,e,a,o=!1){return(!t.weapons||o||t.weapons.includes(e??\"\"))&&(!t.needsShield||a)}"
+    },
+    {
+      "id": "soul_linker-17",
+      "find": "return a===t?e:Wd(t).includes(a)?XK[$n(a).rank??1]:0}",
+      "replace": "return a===t?e:Wd(t).includes(a)?((a===\"noah\"||a===\"rabbit_walker\")?70:XK[$n(a).rank??1]):0}",
+      "marker": "return a===t?e:Wd(t).includes(a)?((a===\"noah\"||a===\"rabbit_walker\")?70:XK[$n(a).rank??1]):0}"
+    },
+    {
+      "id": "soul_linker-18",
+      "find": "branch,row){\n  // These ",
+      "replace": "branch,row){\n  if(job===\"noah\"||job===\"rabbit_walker\")return 0;\n  // These ",
+      "marker": "branch,row){\n  if(job===\"noah\"||job===\"rabbit_walker\")return 0;\n  // These "
+    },
+    {
+      "id": "soul_linker-19",
+      "find": "return true;return e5(t.",
+      "replace": "return true;\n  if(t.job===\"noah\"||t.job===\"rabbit_walker\")return true;return e5(t.",
+      "marker": "return true;\n  if(t.job===\"noah\"||t.job===\"rabbit_walker\")return true;return e5(t."
+    },
+    {
+      "id": "soul_linker-20",
+      "find": ",5)]},Ta)]);export{Mn as Active",
+      "replace": ",5)]},Ta)]);registerNoahTalentTrees({registerTree:cr,firstSkillsByJob:XT,secondSkillsByJob:Dp,skillsRegistry:rt,helpers:{P,se,la,cs}});\nexport{Mn as Active",
+      "marker": ",5)]},Ta)]);registerNoahTalentTrees({registerTree:cr,firstSkillsByJob:XT,secondSkillsByJob:Dp,skillsRegistry:rt,helpers:{P,se,la,cs}});\nexport{Mn as Active"
+    }
+  ]
+}
