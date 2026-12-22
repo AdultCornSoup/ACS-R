@@ -14,7 +14,11 @@
 // Every release that starts the attack cooldown (a swing with nothing hit
 // still counts) adds 1 to the counter shown above the basic attack slot.
 // At ENMA.release the counter goes back to 0 and 「次元斬絕」 fires: a
-// full-screen slash that kills every non-boss enemy on screen once. Bosses and
+// full-screen slash that kills every non-boss enemy on screen. The cut lands
+// ENMA.delay s after the cut-in and then repeats every ENMA.storm.interval s
+// for the rest of the full-screen effect (ENMA.storm.seconds after the cut),
+// so enemies that spawn or walk on screen while the effect plays are cut too;
+// it stops cleanly when the effect ends. Bosses and
 // MVPs on screen are instead slowed 50%, deal 30% less damage (the engine's
 // weakUntil / weak) and bleed 1% of max HP per second, all for 5 s.
 // Every enemy a 次元斬 actually damages gets a 「斬痕」 (slash mark): three
@@ -38,6 +42,10 @@ export const ENMA = Object.freeze({
   boss: Object.freeze({ slow: .5, weak: .3, bleed: .01, seconds: 5 }),
   color: 0xff5fa8,
   delay: .55,              // seconds from the cut-in to the cut
+  storm: Object.freeze({
+    seconds: 1.3,          // the full-screen effect lasts this long after the cut (overlay: cutAt + 1300 ms)
+    interval: .15,         // the full-screen cut repeats this often until the effect ends
+  }),
   hitFx: Object.freeze({
     ms: 400,               // a slash mark lasts 0.4 s
     cap: 32,               // slash marks on screen at once; past it the oldest goes
@@ -65,11 +73,11 @@ export function enmaText() {
       "普攻變為「次元斬」：前方 {a}° 扇形斬擊，範圍內所有敵人各受 100% 普攻傷害",
       "Ataque normal → “Corte dimensional”: corte em leque de {a}° que atinge todos os inimigos à frente (100% do dano)",
       "通常攻撃→「次元斬」：前方{a}°の扇形斬撃、範囲内の敵すべてに100%ダメージ").replace("{a}", String(ENMA.angle)),
-    t("Cada {n} ataques: «Corte dimensional definitivo», mata a todo enemigo en pantalla salvo jefes; a los jefes: −50% velocidad, −30% de daño y sangrado 1% HP/s durante {s} s",
-      "Every {n} attacks: “Dimension Slash: Zetsu” kills every non-boss on screen; bosses: 50% slower, 30% less damage dealt and 1% max HP bleed per second for {s} s",
-      "每成功釋放 {n} 次觸發「次元斬絕」：秒殺畫面上所有非BOSS敵人；BOSS 改為緩速 50%、造成傷害 -30%、每秒流血 1% 最大HP，持續 {s} 秒",
-      "A cada {n} ataques: “Corte dimensional supremo” mata todo inimigo na tela exceto chefes; chefes: −50% de velocidade, −30% de dano e sangramento de 1% do HP/s por {s} s",
-      "{n}回攻撃ごとに「次元斬・絶」：ボス以外の画面内の敵を即死；ボスは{s}秒間 速度-50%・与ダメ-30%・毎秒最大HP1%の出血")
+    t("Cada {n} ataques: «Corte dimensional definitivo», que mata una y otra vez a todo enemigo en pantalla salvo jefes mientras dura su efecto; a los jefes: −50% velocidad, −30% de daño y sangrado 1% HP/s durante {s} s",
+      "Every {n} attacks: “Dimension Slash: Zetsu” keeps killing every non-boss on screen while its effect lasts; bosses: 50% slower, 30% less damage dealt and 1% max HP bleed per second for {s} s",
+      "每成功釋放 {n} 次觸發「次元斬絕」：特效持續期間連續秒殺畫面上所有非BOSS敵人，直到特效結束；BOSS 改為緩速 50%、造成傷害 -30%、每秒流血 1% 最大HP，持續 {s} 秒",
+      "A cada {n} ataques: “Corte dimensional supremo” mata repetidamente todo inimigo na tela exceto chefes enquanto dura seu efeito; chefes: −50% de velocidade, −30% de dano e sangramento de 1% do HP/s por {s} s",
+      "{n}回攻撃ごとに「次元斬・絶」：演出中、ボス以外の画面内の敵を演出が終わるまで連続で即死；ボスは{s}秒間 速度-50%・与ダメ-30%・毎秒最大HP1%の出血")
       .replace("{n}", String(ENMA.release)).replace("{s}", String(ENMA.boss.seconds)),
     t("Equipada, cuenta como cualquier tipo de arma para los talentos pasivos y skills que exigen un arma concreta, en todas las clases",
       "While equipped, it counts as every weapon type for weapon-restricted passive talents and skills of every class",
@@ -182,20 +190,56 @@ export function enmaZetsu(game, kit = game?.enma?.kit ?? {}) {
   try { kit.audio?.play?.("sonicblow", .6, 2); } catch {}
   game.events?.onAnnounce?.(enmaZetsuName() + "！");
   zetsuOverlay(game);
-  const cut = () => enmaCut(game, kit);
+  const cut = () => {
+    const result = enmaCut(game, kit);
+    beginStorm(game, state);
+    return result;
+  };
   if (typeof game.schedule === "function" && ENMA.delay > 0) game.schedule(ENMA.delay, cut);
   else return cut();
   return state;
 }
 
+// The cut has landed: keep repeating the full-screen cut until the effect ends.
+function beginStorm(game, state) {
+  if (!game || game.state === "over" || game.destroyed) { state.storm = null; return; }
+  const now = game.time ?? 0;
+  state.storm = { until: now + ENMA.storm.seconds, next: now + ENMA.storm.interval, cuts: 0 };
+}
+
+// Every battle step while the effect plays: repeat the cut on its interval,
+// one last cut when the effect ends, then clear the storm.
+function stormTick(game, state) {
+  const storm = state.storm;
+  if (!storm) return;
+  if (game.state === "over" || game.destroyed) { state.storm = null; return; }
+  const now = game.time ?? 0, eps = 1e-6, kit = state.kit ?? {};
+  let guard = 0;
+  while (state.storm === storm && storm.next <= storm.until + eps && now + eps >= storm.next && guard++ < 64) {
+    storm.next += ENMA.storm.interval;
+    storm.cuts++;
+    enmaCut(game, kit, { repeat: true });
+  }
+  if (state.storm !== storm || now + eps < storm.until) return;
+  // the effect ends between two interval cuts: one last cut as it ends
+  if (storm.next - ENMA.storm.interval < storm.until - eps) enmaCut(game, kit, { repeat: true });
+  state.storm = null;
+}
+
 // The cut itself: kills the mobs, marks the bosses. Returns what it did.
-export function enmaCut(game, kit = game?.enma?.kit ?? {}) {
+// opts.repeat: a follow-up cut during the same effect (quieter sound, no shake).
+export function enmaCut(game, kit = game?.enma?.kit ?? {}, opts = {}) {
   if (!game || game.state === "over") return null;
   const state = game.enma ?? (game.enma = { count: 0, triggers: 0, marks: [], kit });
+  const repeat = !!opts.repeat;
   const { mobs, bosses } = enmaTargets(game);
   const result = { killed: 0, bosses: 0 };
-  try { kit.audio?.play?.("bowling_bash", .7, 2); kit.audio?.play?.("ef_magnumbreak", .5, 2); } catch {}
-  game.shake?.(.45, 12);
+  if (repeat) {
+    try { if (mobs.length) kit.audio?.play?.("bowling_bash", .3, 2); } catch {}
+  } else {
+    try { kit.audio?.play?.("bowling_bash", .7, 2); kit.audio?.play?.("ef_magnumbreak", .5, 2); } catch {}
+    game.shake?.(.45, 12);
+  }
   let fx = 0;
   for (const enemy of mobs) {
     if (enemy.dead || enemy.hpFloor > 0) continue; // scripted enemies that must not die
@@ -215,10 +259,13 @@ export function enmaCut(game, kit = game?.enma?.kit ?? {}) {
       enemy.speedMult = (enemy.speedMult ?? 1) * (1 - b.slow);
       mark = { enemy, until: 0, next: 0, ticks: 0 };
       state.marks.push(mark);
+      mark.next = now + 1;
+    } else if (!repeat) {
+      // a new 次元斬絕 restarts the bleed; follow-up cuts of the same effect only refresh it
+      mark.next = now + 1;
+      mark.ticks = 0;
     }
     mark.until = now + b.seconds;
-    mark.next = now + 1;
-    mark.ticks = 0;
     enemy.enmaUntil = mark.until;
     enemy.weak = Math.max(enemy.weakUntil > now ? enemy.weak ?? 0 : 0, b.weak);
     enemy.weakUntil = Math.max(enemy.weakUntil ?? 0, mark.until);
@@ -253,6 +300,7 @@ const kit = game => game?.enma?.kit ?? {};
 export function enmaTick(game, dt) {
   const state = game?.enma;
   if (!state) return;
+  stormTick(game, state);
   const b = ENMA.boss, now = game.time ?? 0;
   if (state.marks.length) {
     state.marks = state.marks.filter(mark => {
@@ -280,6 +328,7 @@ export function releaseEnma(game) {
     mark.enemy.enmaUntil = 0;
   }
   state.marks = [];
+  state.storm = null;
 }
 
 // ---- 斬痕: the slash mark on every enemy a 次元斬 hits ------------------------
@@ -546,7 +595,7 @@ function zetsuOverlay(game, doc = globalThis.document, win = globalThis.window) 
   const ctx = canvas.getContext("2d");
   if (!ctx) { canvas.remove(); return null; }
   ctx.scale(dpr, dpr);
-  const cutAt = ENMA.delay * 1000, total = cutAt + 1300;
+  const cutAt = ENMA.delay * 1000, total = cutAt + ENMA.storm.seconds * 1000;
   const diag = Math.hypot(W, H);
   const rnd = (a, b) => a + Math.random() * (b - a);
   const lines = Array.from({ length: 15 }, (_, i) => {

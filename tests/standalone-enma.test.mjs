@@ -275,3 +275,118 @@ test("斬痕: the engine calls hit.afterHit for every landed hit", () => {
   const bundle = readFileSync(new URL("build/main-B5fPZH1M.js", front), "utf8");
   assert.equal(bundle.split("($=s.afterHit)==null||$.call(s,this,e,y,s)").length, 2);
 });
+
+// ---- 次元斬絕: the full-screen cut keeps repeating while the effect plays ----
+
+// A battle whose game.schedule queues callbacks like the engine (game time).
+function scheduledBattle(enemies = []) {
+  const b = battle(enemies);
+  const queue = [];
+  b.sounds = [];
+  b.game.schedule = (t, fn) => queue.push({ t, fn });
+  b.kit.audio = { play: (name, vol) => b.sounds.push([name, vol]) };
+  b.advance = dt => {
+    b.game.time += dt;
+    for (const job of queue) job.t -= dt;
+    const due = queue.filter(j => j.t <= 1e-9);
+    for (const job of due) queue.splice(queue.indexOf(job), 1);
+    enmaTick(b.game, dt);
+    for (const job of due) job.fn();
+  };
+  b.run = (seconds, step = 1 / 60) => { for (let t = 0; t < seconds - 1e-9; t += step) b.advance(Math.min(step, seconds - t)); };
+  return b;
+}
+function fireZetsu(game, kit) {
+  const weapon = basicAttack();
+  armEnma(game, weapon, { itemId: ENMA_ID }, kit);
+  for (let i = 0; i < ENMA.release; i++) weapon.startCooldown(game);
+  return weapon;
+}
+
+test("次元斬絕: the cut lands after the cut-in, then repeats until the effect ends", () => {
+  const { game, kit, advance, run, sounds } = scheduledBattle([enemy("poring", 0, 100)]);
+  fireZetsu(game, kit);
+  assert.equal(game.enma.storm ?? null, null, "no storm before the cut");
+  run(ENMA.delay - .05);
+  assert.equal(game.enemies[0].dead, undefined, "no cut before ENMA.delay");
+  run(.1);
+  assert.equal(game.enemies[0].dead, true, "the cut lands at ENMA.delay");
+  assert.ok(game.enma.storm, "the storm starts with the cut");
+  const cutAt = game.time;
+  let waves = 0, lastKilled = 1;
+  const spawned = [];
+  // new enemies keep spawning while the effect plays
+  let cuts = 0;
+  while (game.time < cutAt + ENMA.storm.seconds - .25) {
+    const e = enemy("spawn" + spawned.length, 50, 300);
+    spawned.push(e); game.enemies.push(e);
+    run(.2);
+    if (e.dead) waves++;
+    cuts = Math.max(cuts, game.enma.storm?.cuts ?? cuts);
+  }
+  assert.ok(spawned.length >= 5, "several waves spawned during the effect");
+  assert.ok(spawned.every(e => e.dead), "every enemy spawned during the effect is cut");
+  assert.ok(cuts >= 5, "the cut repeated several times: " + cuts);
+  assert.ok(sounds.filter(([n]) => n === "bowling_bash").length >= 2, "repeat cuts are heard");
+  assert.ok(sounds.filter(([n, v]) => n === "bowling_bash" && v === .3).length >= 1, "repeat cuts are quieter");
+  // the effect ends: one last cut, then the storm is cleared
+  const late = enemy("late", -50, 300); game.enemies.push(late);
+  run(.2);
+  assert.equal(late.dead, true, "an enemy present as the effect ends is cut");
+  assert.equal(game.enma.storm, null, "the storm stops when the effect ends");
+  const after = enemy("after", 0, 300); game.enemies.push(after);
+  run(2);
+  assert.equal(after.dead, undefined, "nothing is cut after the effect ended");
+  assert.equal(game.enma.storm, null);
+  assert.equal(game.enma.triggers, 1);
+});
+
+test("次元斬絕: bosses are slowed once and bleed normally through the repeated cuts", () => {
+  const boss = enemy("baphomet", 200, 100000, "mvp");
+  const { game, kit, run } = scheduledBattle([boss]);
+  let lateBoss = null;
+  fireZetsu(game, kit);
+  run(ENMA.delay + .01);
+  assert.equal(boss.speedMult, .5);
+  lateBoss = enemy("eddga", -200, 50000, "mvp");
+  game.enemies.push(lateBoss);
+  run(.3);
+  assert.equal(lateBoss.speedMult, .5, "a boss that arrives during the effect is marked too");
+  assert.equal(boss.speedMult, .5, "repeated cuts never stack the slow");
+  run(ENMA.storm.seconds);
+  assert.equal(game.enma.storm, null);
+  assert.equal(boss.speedMult, .5);
+  assert.ok(Math.abs(game.enma.marks.find(m => m.enemy === boss).until - (ENMA.delay + ENMA.storm.seconds + ENMA.boss.seconds)) < .05,
+    "the boss debuff lasts 5 s after the last cut");
+  run(7);
+  assert.equal(boss.speedMult, 1, "slow restored");
+  assert.equal(lateBoss.speedMult, 1, "slow restored");
+  assert.equal(game.enma.marks.length, 0);
+  // 1% max HP per second for 5 s each: the repeats did not restart or multiply the bleed
+  assert.ok(boss.hp <= 95000 && boss.hp >= 94000, "boss bleed about 5%: " + boss.hp);
+  assert.ok(lateBoss.hp <= 47500 && lateBoss.hp >= 47000, "late boss bleed about 5%: " + lateBoss.hp);
+});
+
+test("次元斬絕: the storm is cleared when the battle ends", () => {
+  const { game, kit, run } = scheduledBattle([]);
+  fireZetsu(game, kit);
+  run(ENMA.delay + .1);
+  assert.ok(game.enma.storm);
+  game.state = "over";
+  enmaTick(game, .1);
+  assert.equal(game.enma.storm, null);
+  const e = enemy("x", 0, 10); game.enemies.push(e);
+  game.state = "playing";
+  run(1);
+  assert.equal(e.dead, undefined, "no leftover cuts");
+  fireZetsu(game, kit);
+  run(ENMA.delay + .1);
+  releaseEnma(game);
+  assert.equal(game.enma.storm, null, "releaseEnma clears the storm");
+});
+
+test("次元斬絕: the item text says the kill repeats while the effect lasts", () => {
+  assert.match(enmaText()[1], /特效持續期間連續秒殺畫面上所有非BOSS敵人，直到特效結束/);
+  assert.equal(ENMA.storm.seconds, 1.3);
+  assert.ok(ENMA.storm.interval > 0 && ENMA.storm.interval < ENMA.storm.seconds);
+});
