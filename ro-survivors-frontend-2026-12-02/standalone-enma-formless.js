@@ -77,47 +77,75 @@ export function drawSakuraCanvas(ctx, layer, footX, footY, scale = 1, seconds = 
   ctx.restore();
 }
 
-// Pixi Graphics (battle, plaza, south gate, other players).
-export function drawSakuraGraphics(graphics, layer, seconds = performance.now() / 1000) {
-  graphics.clear();
-  eachSakuraPetal(layer, seconds, (x, y, rot, size, alpha, pale, flip) => {
-    const rx = size * flip, ry = size * .58, c = Math.cos(rot), s = Math.sin(rot), pts = [];
-    for (let k = 0; k < 8; k++) {
-      const a = k / 8 * Math.PI * 2, px = Math.cos(a) * rx, py = Math.sin(a) * ry;
-      pts.push(x + px * c - py * s, y + px * s + py * c);
-    }
-    graphics.poly(pts).fill({ color: pale ? 0xfff0f6 : 0xffb3d1, alpha });
-  });
+// State of petal i at a time, written into `out` (reused, no allocation).
+// Returns false while the petal is fully faded out.
+const petalState = { x: 0, y: 0, rot: 0, size: 0, alpha: 0, pale: false, flip: 1, back: false };
+export function sakuraPetalState(i, seconds, out = petalState) {
+  const p = PETALS[i];
+  const u = (seconds * p.speed + p.phase) % 1;
+  out.back = p.back;
+  out.pale = p.pale;
+  out.y = TOP + (BOTTOM - TOP) * u;
+  out.x = p.x * p.radius + Math.sin(seconds * p.swayRate + p.phase * 6.28) * p.sway + p.drift * u;
+  const fade = Math.min(1, u / .15, (1 - u) / .2);
+  out.alpha = .85 * Math.max(0, fade);
+  out.rot = seconds * p.spin + p.phase * 6.28;
+  out.flip = .45 + .55 * Math.abs(Math.cos(seconds * 2.1 + p.phase * 9));
+  out.size = p.size;
+  return out.alpha > 0;
 }
 
-// Keeps the petal layers of a Pixi character sprite in sync with its sheets.
-// The plaza / battle Pixi scene does not paint Graphics children of the
-// character sprite, so the petals are drawn on a small canvas and shown as a
-// Sprite, the same way the Noah aura is drawn.
-export const SAKURA_CANVAS = Object.freeze({ w: 112, h: 112, ax: 56, ay: 96 });
+// Pixi (battle, plaza, south gate, other players): one small sprite per petal.
+// Each petal texture is generated once; every frame only moves, rotates,
+// scales and fades the petal sprites, so nothing is redrawn or re-uploaded
+// and the petals keep drifting even while the character stands idle.
+export const PETAL_TEXTURE = Object.freeze({ w: 16, h: 10, rx: 7, ry: 4 });
+let petalTextures = null;
+function makePetalTexture(Texture, color) {
+  const canvas = document.createElement("canvas");
+  canvas.width = PETAL_TEXTURE.w; canvas.height = PETAL_TEXTURE.h;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(PETAL_TEXTURE.w / 2, PETAL_TEXTURE.h / 2, PETAL_TEXTURE.rx, PETAL_TEXTURE.ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  return Texture.from(canvas);
+}
+
 export function syncSakuraSprite(sprite, _Graphics, Sprite, Texture) {
   const on = sprite.sheets?.formless === true;
   if (!on) {
-    if (sprite.sakura) sprite.sakura.view.visible = false;
+    if (sprite.sakura) for (const petal of sprite.sakura.petals) petal.visible = false;
     return;
   }
   if (!Sprite || !Texture || typeof document === "undefined") return;
   if (!sprite.sakura) {
-    const canvas = document.createElement("canvas");
-    canvas.width = SAKURA_CANVAS.w; canvas.height = SAKURA_CANVAS.h;
-    const texture = Texture.from(canvas);
-    const view = new Sprite(texture);
-    view.label = "enma-sakura";
-    view.anchor.set(SAKURA_CANVAS.ax / SAKURA_CANVAS.w, SAKURA_CANVAS.ay / SAKURA_CANVAS.h);
-    sprite.addChild(view);
-    sprite.sakura = { view, canvas, ctx: canvas.getContext("2d"), texture };
+    petalTextures ??= { pink: makePetalTexture(Texture, "#ffb3d1"), pale: makePetalTexture(Texture, "#fff0f6") };
+    const petals = [];
+    for (let i = 0; i < SAKURA.count; i++) {
+      const petal = new Sprite(petalTextures.pink);
+      petal.anchor.set(.5);
+      petal.label = PETALS[i].back ? "enma-sakura-back" : "enma-sakura-front";
+      petal.visible = false;
+      // Back-layer petals sit behind the body; front-layer petals on top.
+      if (PETALS[i].back) sprite.addChildAt(petal, 0);
+      else sprite.addChild(petal);
+      petals.push(petal);
+    }
+    sprite.sakura = { petals, textures: petalTextures };
   }
-  const s = sprite.sakura;
-  s.view.visible = true;
+  const { petals, textures } = sprite.sakura;
   const seconds = performance.now() / 1000;
-  s.ctx.clearRect(0, 0, s.canvas.width, s.canvas.height);
-  drawSakuraCanvas(s.ctx, "back", SAKURA_CANVAS.ax, SAKURA_CANVAS.ay, 1, seconds);
-  drawSakuraCanvas(s.ctx, "front", SAKURA_CANVAS.ax, SAKURA_CANVAS.ay, 1, seconds);
-  if (s.texture.source) s.texture.source.update();
-  else s.texture.update?.();
+  for (let i = 0; i < petals.length; i++) {
+    const petal = petals[i];
+    if (!sakuraPetalState(i, seconds)) { petal.visible = false; continue; }
+    const st = petalState;
+    const texture = st.pale ? textures.pale : textures.pink;
+    if (petal.texture !== texture) petal.texture = texture;
+    petal.visible = true;
+    petal.position.set(st.x, st.y);
+    petal.rotation = st.rot;
+    petal.alpha = st.alpha;
+    petal.scale.set(st.size * st.flip / PETAL_TEXTURE.rx, st.size * .58 / PETAL_TEXTURE.ry);
+  }
 }
