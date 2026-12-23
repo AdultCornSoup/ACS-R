@@ -33,7 +33,10 @@ function balanced(startMarker) {
 const defs = slice('const bd=["g","r","y","o","b"]', "const bc={");
 const applySrc = balanced("function applyEquippedJewels(");
 const socketSrc = balanced("function saveLocalJewelSocket(");
-const listFilter = bundle.match(/j=\(\)=>t\.inventory\.filter\((G=>.*?)\)\.sort/)?.[1];
+// Upstream 2.8.0 rewrote j() to score each piece once and page the list (24 per page);
+// the eligibility filter is now the first .filter inside j(), before .map/.sort.
+const listFilter = (bundle.match(/j=\(\)=>t\.inventory\.filter\((G=>.*?)\)\.sort/)
+  ?? bundle.match(/j=\(\)=>\{[\s\S]*?return t\.inventory\.filter\((G=>.*?)\)\s*\.map\(item=>/))?.[1];
 const uiList = bundle.match(/Ie=v\(\)\.filter\((Me=>.*?)\)(?:,|;)/)?.[1];
 const uiAdmit = bundle.match(/rt=bd\.filter\((Me=>.*?)\)\.map/)?.[1];
 assert.ok(listFilter && uiList && uiAdmit, "jeweler list/UI filters found");
