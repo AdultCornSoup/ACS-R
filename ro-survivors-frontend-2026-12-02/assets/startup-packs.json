@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "manifestHash": "cb6ae56ad77199c41f3eba7f72a31d7837df53695678a40e63b39bda5be3dbfd",
+  "manifestHash": "8d51381dad6514026c4f79f163320decf562b19cde3a5ac82eeecf928e2886a0",
   "silentMaps": [
     "prt_fild08",
     "prontera",
@@ -477,8 +477,8 @@
         ]
       },
       {
-        "file": "packs/entry-faces-50c54c6e5b940e08.bin",
-        "sha256": "50c54c6e5b940e082fae5d100863e3aeacbfb72869dd209f41b3dd3a85dfab4a",
+        "file": "packs/entry-faces-aa0327ef72886d6f.bin",
+        "sha256": "aa0327ef72886d6f67d2940fd5f8ba5a4bd4e61d19a16507591c05a1af9c52a7",
         "keys": [
           "khalitzburg",
           "killer_mantis",
@@ -512,6 +512,8 @@
           "maya_enraged",
           "merman",
           "mimic",
+          "mooncake",
+          "mooncake_yolk",
           "moonlight_pet",
           "mummy",
           "munak",
@@ -568,14 +570,14 @@
           "npc_weapons",
           "obeaune",
           "orc_archer",
-          "orc_baby",
-          "orc_lady"
+          "orc_baby"
         ]
       },
       {
-        "file": "packs/entry-faces-400cd104d731688d.bin",
-        "sha256": "400cd104d731688da4240b9f3386014d1e10f3fa5f5bcd2b977a2e95807efa59",
+        "file": "packs/entry-faces-1b4d132a539de262.bin",
+        "sha256": "1b4d132a539de26274a951167f616d16014a08cd5d8e54d6447c3d699b1960ea",
         "keys": [
+          "orc_lady",
           "orc_skeleton",
           "orc_warrior",
           "peco_egg",
@@ -1794,23 +1796,23 @@
     }
   },
   "startup": {
-    "entries": 398,
+    "entries": 402,
     "packs": [
       {
         "file": "packs/startup-a86e7484928d874c.bin",
         "sha256": "a86e7484928d874c53c387cbf3f41335cc87ee086e9a8c4b6fcf24c992cd3ceb"
       },
       {
-        "file": "packs/startup-10517bf097c72bf0.bin",
-        "sha256": "10517bf097c72bf0a42b9b87b58c116d1c809520afac432579897cb2a4087ba0"
+        "file": "packs/startup-e416d41ec32b2b1e.bin",
+        "sha256": "e416d41ec32b2b1ee617685c38d283c8f52fd7e230e674dd80a6c4ce43508ea3"
       },
       {
-        "file": "packs/startup-dc695a5442ecca16.bin",
-        "sha256": "dc695a5442ecca1636ee760a1d123ad23fb23c44682faf069116c04bfb73aadc"
+        "file": "packs/startup-5da97c4c770b56f7.bin",
+        "sha256": "5da97c4c770b56f7ec38949a9e87f541d23757d4d834c46fa4131e570760001c"
       },
       {
-        "file": "packs/startup-cb7f6f7cde24d7f9.bin",
-        "sha256": "cb7f6f7cde24d7f9d1819609f400f5e685a476d3e24d83abb776e63b9966e3b2"
+        "file": "packs/startup-b56cb14a4d2c41b9.bin",
+        "sha256": "b56cb14a4d2c41b90e8b6308feb7a42d2b75a0471c4a049540611607d063e9f4"
       }
     ]
   },

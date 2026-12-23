@@ -351,7 +351,12 @@
     "acidus_silver": "sprites/abyss_03/acidus_silver.json",
     "dragon_egg": "sprites/abyss_03/dragon_egg.json",
     "hydrolancer": "sprites/abyss_03/hydrolancer.json",
-    "detale": "sprites/abyss_03/detale.json"
+    "detale": "sprites/abyss_03/detale.json",
+    "mooncake": "sprites/mooncake.json",
+    "mooncake_yolk": "sprites/mooncake.json",
+    "fx_mooncake_ball": "sprites/fx_mooncake_ball.json",
+    "fx_mooncake_yolk": "sprites/fx_mooncake_yolk.json",
+    "fx_mooncake_stamp": "sprites/fx_mooncake_stamp.json"
   },
   "icons": {
     "job_knight": "icons/job_knight.png",
@@ -2554,7 +2559,8 @@
     "xmas_fild01": "maps/xmas_fild01/map.json",
     "gl_knt01": "maps/gl_knt01/map.json",
     "gl_prison1": "maps/gl_prison1/map.json",
-    "abyss_lake": "maps/abyss_lake/map.json"
+    "abyss_lake": "maps/abyss_lake/map.json",
+    "mooncake_grove": "maps/mooncake_grove/map.json"
   },
   "characters": {
     "bodies": {

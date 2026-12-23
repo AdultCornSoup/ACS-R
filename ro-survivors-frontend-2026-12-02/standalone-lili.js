@@ -1,3 +1,4 @@
+import { createMooncakeDialogs, mooncakeMenuLabels } from "./standalone-mooncake-stage.js";
 // 力力: a husky on the fountain plaza who plays 猜拳 (rock-paper-scissors)
 // and hosts the 神秘挑戰 (Mystery Challenge) single-player minigame.
 // He stands where players arrive, just north of the arrival point between the
@@ -90,7 +91,7 @@ export function playLili({ hand, getCharacter, saveCharacter, random = Math.rand
 // translate(es, en, zh-TW, pt-BR, ja) is the game's S() helper.
 export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, translate = (es, en, zh) => zh,
   audio = null, openMysteryChallenge = null,
-  random = () => Math.random(), now = () => new Date(), position = LILI_NPC }) {
+  random = () => Math.random(), now = () => new Date(), position = LILI_NPC, mooncake = globalThis.__liliMooncakeBridge ?? null }) {
   const t = translate;
   const name = t("Lili", "Lili", "力力", "Lili", "リリ");
   const hands = {
@@ -103,6 +104,8 @@ export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, tran
   const rpsLabel = () => t("Piedra, papel o tijera", "Rock-Paper-Scissors", "猜拳", "Pedra, Papel e Tesoura", "じゃんけん");
   const mysteryLabel = () => t("Desafío misterioso", "Mystery Challenge", "神秘挑戰", "Desafio Misterioso", "ミステリーチャレンジ");
   let destroyed = false;
+  const mooncakeDialogs = mooncake ? createMooncakeDialogs({ ...mooncake, showDialog, getCharacter, saveCharacter,
+    stop: () => stop(), back: () => open() }) : null;
   const stop = () => {
     lobby.keys?.clear?.();
     lobby.movePath = null;
@@ -163,6 +166,10 @@ export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, tran
       [
         { label: "✊ " + rpsLabel(), primary: true, run: openRps },
         { label: mysteryLabel(), run: launchMystery },
+        ...(mooncakeDialogs ? [
+          { label: mooncakeMenuLabels(getCharacter?.()).stage, run: mooncakeDialogs.openStage },
+          { label: mooncakeMenuLabels(getCharacter?.()).gifts, run: () => mooncakeDialogs.openGifts() },
+        ] : []),
         leave(),
       ]);
   }

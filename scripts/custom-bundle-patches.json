@@ -16,7 +16,7 @@
       "id": "main-03",
       "find": "ext(n*i)}))}function vu(",
       "replace": "ext(n*i)}))}if(isStandaloneGame()){registerEnmaGear(Ae);ns.tick.push(enmaTick);}if(isStandaloneGame()){ns.tick.push(noahTick);}function vu(",
-      "marker": "ext(n*i)}))}if(isStandaloneGame()){registerEnmaGear(Ae);ns.tick.push(enmaTick);}if(isStandaloneGame()){ns.tick.push(noahTick);}function vu("
+      "marker": "ext(n*i)}))}if(isStandaloneGame()){registerEnmaGear(Ae);ns.tick.push(enmaTick);}if(isStandaloneGame()){ns.tick.push(noahTick);ns.tick.push(game=>mooncakeTick(game,0,{sheets:re.sheets}));ns.kill.push((game,enemy)=>mooncakeKill(game,enemy,{gearPool:collectGearPool(Ae),character:Ht,saveCharacter:io,dropMultiplier:Dr(game.difficulty)}));}function vu("
     },
     {
       "id": "main-04",
@@ -346,7 +346,7 @@
       "id": "main-58",
       "find": "??null))}));{const l=ce;",
       "replace": "??null))}));mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});mountErdi({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},ERDI_STAGE)},endBattle:()=>(td(a),cl(),os(a)),pets:{read:Ln,write:ww},pendingRun:()=>Ah(a),dropRun:()=>td(a),makeEnma:c=>makeEnmaItem(c,{uid:hC,roll:Sh,slots:ig}),enmaName,cameraYaw:()=>ut.yaw});{const l=ce;",
-      "marker": "??null))}));mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});mountErdi({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},ERDI_STAGE)},endBattle:()=>(td(a),cl(),os(a)),pets:{read:Ln,write:ww},pendingRun:()=>Ah(a),dropRun:()=>td(a),makeEnma:c=>makeEnmaItem(c,{uid:hC,roll:Sh,slots:ig}),enmaName,cameraYaw:()=>ut.yaw});{const l=ce;"
+      "marker": "endBattle:()=>(td(a),cl(),os(a)),pets:{read:Ln,write:ww}"
     },
     {
       "id": "main-59",
@@ -437,6 +437,48 @@
       "find": "if (goal > j_() && A$(item)) prompt += `<div class=\"ref-warn\">${d(\"También se pierden sus gemas.\")}</div>`;",
       "replace": "if (goal > j_() && A$(item)) prompt += `<div class=\"ref-warn\">${d(\"También se pierden sus gemas.\")}</div>`;\n    prompt += liliBlessingConfirmHtml(item, t, S);",
       "marker": "if (goal > j_() && A$(item)) prompt += `<div class=\"ref-warn\">${d(\"También se pierden sus gemas.\")}</div>`;\n    prompt += liliBlessingConfirmHtml(item, t, S);"
+    },
+    {
+      "id": "main-74",
+      "find": "import { uiText } from \"../standalone-pt-br.js\";",
+      "replace": "import { MOONCAKE_STAGE, MOONCAKE_NAME, registerMooncakeStage, mooncakeTick, mooncakeKill, settleMooncakeClear, collectCardPool, collectGearPool, MOONCAKE_ITEM_LEVEL, MOONCAKE_ITEM_TIER } from \"../standalone-mooncake-stage.js\";\nimport { mooncakeSkills } from \"../extensions/mooncake/king.js\";\nimport { uiText } from \"../standalone-pt-br.js\";",
+      "marker": "import { MOONCAKE_STAGE, MOONCAKE_NAME, registerMooncakeStage, mooncakeTick, mooncakeKill, settleMooncakeClear, collectCardPool, collectGearPool, MOONCAKE_ITEM_LEVEL, MOONCAKE_ITEM_TIER } from \"../standalone-mooncake-stage.js\";\nimport { mooncakeSkills } from \"../extensions/mooncake/king.js\";\nimport { uiText } from \"../standalone-pt-br.js\";"
+    },
+    {
+      "id": "main-75",
+      "find": "Ft(\"erdi\",ERDI_EGG,void 0,ERDI_BONUSES,void 0,ERDI_PET);}\n",
+      "replace": "Ft(\"erdi\",ERDI_EGG,void 0,ERDI_BONUSES,void 0,ERDI_PET);}\nif(isStandaloneGame()){globalThis.__registerMooncakeStage?.(Xe,pt);}\n",
+      "marker": "Ft(\"erdi\",ERDI_EGG,void 0,ERDI_BONUSES,void 0,ERDI_PET);}\nif(isStandaloneGame()){globalThis.__registerMooncakeStage?.(Xe,pt);}\n"
+    },
+    {
+      "id": "main-76",
+      "find": "\neclipse:[K(",
+      "replace": "\nmooncake_king: mooncakeSkills({K,warn:ke,hurt:ue,impact:Fe,spriteFx:ze,summon:Vt,lane:pyramidChargeDistance,Box:be,sound:(n,v,m)=>H.play(n,v,m)}),\neclipse:[K(",
+      "marker": "\nmooncake_king: mooncakeSkills({K,warn:ke,hurt:ue,impact:Fe,spriteFx:ze,summon:Vt,lane:pyramidChargeDistance,Box:be,sound:(n,v,m)=>H.play(n,v,m)}),\neclipse:[K("
+    },
+    {
+      "id": "main-77",
+      "find": "mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});",
+      "replace": "globalThis.__liliMooncakeBridge={launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},MOONCAKE_STAGE)},getKafra:()=>Pt().kafra??0,spendKafra:delta=>qw(delta),catalog:{get cards(){return collectCardPool(re.manifest.cards,Zt)},get gear(){return collectGearPool(Ae)},cardName:id=>jt(id),gearName:id=>kt(id),makeGear:(id,quality)=>({...Lh(id,ig(id,quality)),quality,affixes:Sh(quality,MOONCAKE_ITEM_TIER,id,st(a)?.job??\"novice\"),ilvl:MOONCAKE_ITEM_LEVEL,tier:MOONCAKE_ITEM_TIER,isNew:!0})}};mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});",
+      "marker": "globalThis.__liliMooncakeBridge={launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},MOONCAKE_STAGE)},getKafra:()=>Pt().kafra??0,spendKafra:delta=>qw(delta),catalog:{get cards(){return collectCardPool(re.manifest.cards,Zt)},get gear(){return collectGearPool(Ae)},cardName:id=>jt(id),gearName:id=>kt(id),makeGear:(id,quality)=>({...Lh(id,ig(id,quality)),quality,affixes:Sh(quality,MOONCAKE_ITEM_TIER,id,st(a)?.job??\"novice\"),ilvl:MOONCAKE_ITEM_LEVEL,tier:MOONCAKE_ITEM_TIER,isNew:!0})}};mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});"
+    },
+    {
+      "id": "main-78",
+      "find": "if(isStandaloneGame()){ns.tick.push(noahTick);}",
+      "replace": "if(isStandaloneGame()){ns.tick.push(noahTick);ns.tick.push(game=>mooncakeTick(game,0,{sheets:re.sheets}));ns.kill.push((game,enemy)=>mooncakeKill(game,enemy,{gearPool:collectGearPool(Ae),character:Ht,saveCharacter:io,dropMultiplier:Dr(game.difficulty)}));}",
+      "marker": "if(isStandaloneGame()){ns.tick.push(noahTick);ns.tick.push(game=>mooncakeTick(game,0,{sheets:re.sheets}));ns.kill.push((game,enemy)=>mooncakeKill(game,enemy,{gearPool:collectGearPool(Ae),character:Ht,saveCharacter:io,dropMultiplier:Dr(game.difficulty)}));}"
+    },
+    {
+      "id": "main-79",
+      "find": "if(standaloneReviveOffer(a,e))return;",
+      "replace": "if(standaloneReviveOffer(a,e))return;\n  if(W&&Ht&&W.stageId===\"mooncake_battle\"){const gift=globalThis.__settleMooncakeClear?.({game:W,win:a,character:Ht,saveCharacter:io});if(gift.awarded)setTimeout(()=>qe(\"力力\",`<p><b>謝謝你幫我解決月餅怪！！這是給你的「力力的禮物」！</b></p><p>目前持有 ${gift.count} 個，可以到力力這裡打開。</p>`,[{label:\"收下\",primary:!0}]),50);}",
+      "marker": "if(standaloneReviveOffer(a,e))return;\n  if(W&&Ht&&W.stageId===\"mooncake_battle\"){const gift=globalThis.__settleMooncakeClear?.({game:W,win:a,character:Ht,saveCharacter:io});if(gift.awarded)setTimeout(()=>qe(\"力力\",`<p><b>謝謝你幫我解決月餅怪！！這是給你的「力力的禮物」！</b></p><p>目前持有 ${gift.count} 個，可以到力力這裡打開。</p>`,[{label:\"收下\",primary:!0}]),50);}"
+    },
+    {
+      "id": "main-80",
+      "find": "if(e)return e.name;const t=We.find(s=>s.story===a);",
+      "replace": "if(e)return e.name;if(a===\"mooncake_battle\")return \"消滅月餅怪大作戰\";const t=We.find(s=>s.story===a);",
+      "marker": "if(e)return e.name;if(a===\"mooncake_battle\")return \"消滅月餅怪大作戰\";const t=We.find(s=>s.story===a);"
     }
   ],
   "soul_linker": [
