@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import {
-  MOONCAKE_STAGE, MOONCAKE_SCRIPT, MOONCAKE_MONSTERS, MOONCAKE_ENTRY_COST, POISON_CHECK_TIMES,
+  MOONCAKE_STAGE, MOONCAKE_SCRIPT, MOONCAKE_MONSTERS, MOONCAKE_ENTRY_COST, POISON_CHECK_TIMES, HORDE_TIMES, KING_CARD_CHANCE, MOONCAKE_FREE_VERSION, spawnMooncakeHorde,
   GIFT_QUALITY_WEIGHTS, chargeMooncakeEntry, mooncakeFreeAvailable, liliGiftCount, addLiliGifts,
   openLiliGifts, collectCardPool, collectGearPool, mooncakeTick, mooncakeKill, settleMooncakeClear,
   createMooncakeDialogs, alignYolkAttack, pickWeightedQuality,
@@ -75,7 +75,8 @@ test("first entry is free per character, later entries cost 100,000 kafra", () =
   h.api.openStage();
   h.press("協助");
   assert.equal(h.launches(), 1);
-  assert.equal(h.hero.mooncakeFreeUsed, true);
+  assert.equal(h.hero.mooncakeFreeVersion, MOONCAKE_FREE_VERSION);
+  assert.equal(mooncakeFreeAvailable(h.hero), false);
   assert.equal(h.stash.kafra, 250000);
 
   h.api.openStage();
@@ -94,13 +95,42 @@ test("first entry is free per character, later entries cost 100,000 kafra", () =
 });
 
 test("insufficient kafra refuses entry", () => {
-  const h = dialogHarness({ jobLevel: 45, kafra: 99999, character: { mooncakeFreeUsed: true } });
+  const h = dialogHarness({ jobLevel: 45, kafra: 99999, character: { mooncakeFreeUsed: true, mooncakeFreeVersion: 2 } });
   h.api.openStage();
   h.press("協助");
   assert.ok(h.dialogs.at(-1).html.includes("卡普拉幣不足"));
   assert.equal(h.launches(), 0);
   assert.equal(h.stash.kafra, 99999);
   assert.equal(MOONCAKE_ENTRY_COST, 100000);
+});
+
+test("free entry reset: old saves that used the v1 free entry get one free entry again", () => {
+  assert.equal(MOONCAKE_FREE_VERSION, 2);
+  // Old save from before this update: mooncakeFreeUsed true, no version.
+  const h = dialogHarness({ jobLevel: 45, kafra: 250000, character: { mooncakeFreeUsed: true } });
+  assert.equal(mooncakeFreeAvailable(h.hero), true);
+  // Round-trip through JSON like a save code / export.
+  const restored = JSON.parse(JSON.stringify(h.hero));
+  assert.equal(mooncakeFreeAvailable(restored), true);
+  h.api.openStage();
+  assert.ok(h.dialogs.at(-1).html.includes("本角色本次免費"));
+  h.press("協助");
+  assert.equal(h.launches(), 1);
+  assert.equal(h.stash.kafra, 250000);
+  assert.equal(h.hero.mooncakeFreeVersion, 2);
+  assert.equal(mooncakeFreeAvailable(JSON.parse(JSON.stringify(h.hero))), false);
+
+  // Next entry costs 100,000 kafra.
+  h.api.openStage();
+  assert.ok(h.dialogs.at(-1).html.includes("需花費 100,000 卡普拉幣"));
+  h.press("協助");
+  assert.equal(h.launches(), 2);
+  assert.equal(h.stash.kafra, 150000);
+
+  // Version 1 recorded explicitly is reset too; a brand-new character is free once.
+  assert.equal(mooncakeFreeAvailable({ mooncakeFreeUsed: true, mooncakeFreeVersion: 1 }), true);
+  assert.equal(mooncakeFreeAvailable({}), true);
+  assert.equal(mooncakeFreeAvailable({ mooncakeFreeVersion: 2 }), false);
 });
 
 test("力力 menu offers the stage and the gift box", () => {
@@ -116,7 +146,7 @@ test("力力 menu offers the stage and the gift box", () => {
 test("stage parameters: 10 minutes, exp multipliers, biolab curves at double density", () => {
   assert.equal(MOONCAKE_SCRIPT.runLength, 600);
   assert.equal(MOONCAKE_SCRIPT.charExp, 0.1);
-  assert.equal(MOONCAKE_SCRIPT.jobExp, 8);
+  assert.equal(MOONCAKE_SCRIPT.jobExp, 10);
   assert.equal(MOONCAKE_SCRIPT.jobCap, Infinity);
   assert.equal(MOONCAKE_SCRIPT.map, "mooncake_grove");
   assert.deepEqual(MOONCAKE_SCRIPT.bosses, [{ t: 600, id: "mooncake_king" }]);
@@ -182,8 +212,9 @@ function fakeGame(stageId = MOONCAKE_STAGE) {
   return {
     stageId, time: 0, mobHp: 1, enemies: spawned, spawned, announced,
     events: { onAnnounce: m => announced.push(m) },
-    spawnEnemy(id) {
-      const e = { def: { id }, x: 0, y: 0, sprite: { tint: 0xffffff }, dead: false };
+    player: { x: 1500, y: 1500 },
+    spawnEnemy(id, hp, elite, at) {
+      const e = { def: { id }, x: at?.x ?? 0, y: at?.y ?? 0, hpScale: hp, at, sprite: { tint: 0xffffff }, dead: false };
       spawned.push(e);
       return e;
     },
@@ -200,20 +231,25 @@ test("poison mooncakes: nine checks from 1:00 to 9:00, none at 10:00", () => {
     game.time = t;
     mooncakeTick(game, 0, { random: () => 0 });
   }
-  assert.equal(game.spawned.length, 9);
-  assert.equal(game.announced.length, 9);
-  assert.ok(game.spawned.every(e => e.def.id === "mooncake_poison" && e.sprite.tint === 0x9a6fd0));
+  const poison = g => g.spawned.filter(e => e.def.id === "mooncake_poison");
+  assert.equal(poison(game).length, 9);
+  assert.equal(game.announced.filter(m => m.includes("中毒特殊月餅")).length, 9);
+  assert.ok(game.announced.some(m => m.includes("傳說或聖物")));
+  assert.ok(poison(game).every(e => e.sprite.tint === 0x9a6fd0));
 
   // Always fail: none.
   const none = fakeGame();
   for (let t = 0; t <= 660; t += 5) { none.time = t; mooncakeTick(none, 0, { random: () => 0.1 }); }
-  assert.equal(none.spawned.length, 0);
+  assert.equal(poison(none).length, 0);
 
   // Exactly 10% boundary: 0.0999 succeeds, 0.1 fails; count the rolls.
-  let rolls = 0;
+  // Exactly 10% boundary: 0.0999 succeeds, 0.1 fails; each of the nine minutes is checked once.
   const counted = fakeGame();
-  for (let t = 0; t <= 700; t += 1) { counted.time = t; mooncakeTick(counted, 0, { random: () => { rolls++; return 0.5; } }); }
-  assert.equal(rolls, 9);
+  for (let t = 0; t <= 700; t += 1) { counted.time = t; mooncakeTick(counted, 0, { random: () => 0.5 }); }
+  assert.equal(counted.mooncakeState.nextCheck, 9);
+  const edge = fakeGame();
+  for (let t = 0; t <= 700; t += 1) { edge.time = t; mooncakeTick(edge, 0, { random: () => 0.0999 }); }
+  assert.equal(poison(edge).length, 9);
 
   const other = fakeGame("biolab_b1");
   other.time = 300;
@@ -225,7 +261,76 @@ test("poison mooncakes: nine checks from 1:00 to 9:00, none at 10:00", () => {
 
 const gearPool = [1101, 1201, 2301];
 
-test("normal mooncakes drop ordinary to epic gear at normal rates", () => {
+// ---- hordes ----------------------------------------------------------------
+
+test("mooncake hordes: fixed once per minute from 1:00 to 9:00, never repeated, none at 10:00", () => {
+  assert.deepEqual([...HORDE_TIMES], [60, 120, 180, 240, 300, 360, 420, 480, 540]);
+  const game = fakeGame();
+  game.nextHordeAt = 120;
+  const hordeAnnounces = () => game.announced.filter(m => m.includes("怪物潮")).length;
+  const seen = [];
+  for (let t = 0; t <= 660; t += 1) {
+    game.time = t;
+    mooncakeTick(game, 0, { random: () => 0.5 });   // poison roll 0.5 fails, so only hordes spawn
+    mooncakeTick(game, 0, { random: () => 0.5 });   // repeated tick in the same second
+    seen.push(hordeAnnounces());
+    assert.equal(game.nextHordeAt, Infinity, "default 2-minute horde disabled");
+  }
+  assert.equal(hordeAnnounces(), 9);
+  assert.equal(game.mooncakeState.hordes, 9);
+  for (const minute of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+    assert.equal(seen[minute * 60 - 1], minute - 1, "before " + minute);
+    assert.equal(seen[minute * 60], minute, "at " + minute);
+  }
+  assert.equal(seen[0], 0);
+  assert.equal(seen[600], 9);
+  assert.equal(seen[660], 9);
+
+  const horde = game.spawned.filter(e => e.mooncakeHorde);
+  assert.ok(horde.length > 300, String(horde.length));
+  assert.ok(horde.every(e => ["mooncake", "mooncake_yolk"].includes(e.def.id)));
+  const kinds = fakeGame();
+  kinds.time = 300;
+  spawnMooncakeHorde(kinds, seeded(9));
+  assert.ok(kinds.spawned.some(e => e.def.id === "mooncake") && kinds.spawned.some(e => e.def.id === "mooncake_yolk"));
+  // Surround the player: every horde member spawns on a ring around the player.
+  for (const e of horde) {
+    const d = Math.hypot(e.x - game.player.x, e.y - game.player.y);
+    assert.ok(d >= 980 && d <= 1220, String(d));
+  }
+  assert.equal(game.spawned.filter(e => e.def.id === "mooncake_poison").length, 0);
+
+  // A time jump across several minutes fires each missed horde once.
+  const jump = fakeGame();
+  jump.time = 250;
+  mooncakeTick(jump, 0, { random: () => 0.5 });
+  assert.equal(jump.mooncakeState.hordes, 4);
+  mooncakeTick(jump, 0, { random: () => 0.5 });
+  assert.equal(jump.mooncakeState.hordes, 4);
+
+  const other = fakeGame("biolab_b1");
+  other.nextHordeAt = 120;
+  other.time = 300;
+  mooncakeTick(other, 0, { random: () => 0 });
+  assert.equal(other.spawned.length, 0);
+  assert.equal(other.nextHordeAt, 120);
+});
+
+test("mooncake horde size follows the normal horde and respects the alive cap", () => {
+  const game = fakeGame();
+  game.time = 60;
+  assert.equal(spawnMooncakeHorde(game, seeded(1)), Math.round(36 + 60 / 8));
+  const late = fakeGame();
+  late.time = 540;
+  assert.equal(spawnMooncakeHorde(late, seeded(2)), Math.round(36 + 540 / 8));
+  // Crowded field: alive count is capped at 1.5x the current wave maxAlive.
+  const crowd = fakeGame();
+  crowd.time = 30;   // wave maxAlive 130 -> cap 195
+  for (let i = 0; i < 190; i++) crowd.enemies.push({ def: { id: "mooncake" }, dead: false });
+  assert.equal(spawnMooncakeHorde(crowd, seeded(3)), 5);
+});
+
+test("normal mooncakes drop ordinary to legendary gear at normal rates", () => {
   const random = seeded(7);
   const counts = [0, 0, 0, 0, 0, 0];
   let drops = 0;
@@ -238,8 +343,10 @@ test("normal mooncakes drop ordinary to epic gear at normal rates", () => {
     for (const d of r.drops) { counts[d.quality]++; drops++; }
   }
   assert.ok(drops > 0);
-  assert.equal(counts[4] + counts[5], 0);
+  assert.equal(counts[5], 0, "no relic");
+  assert.ok(counts[4] > 0, "legendary drops");
   assert.ok(counts[3] > 0, "epic drops");
+  for (const q of [0, 1, 2]) assert.ok(counts[q] > 0, "quality " + q);
   // Expected drop chance per kill: sum of two creamy rows times 2.
   const chance = rate => {
     const s = Math.min(1, Math.max(0, (Math.log(rate) - Math.log(2)) / (Math.log(2000) - Math.log(2))));
@@ -249,7 +356,7 @@ test("normal mooncakes drop ordinary to epic gear at normal rates", () => {
   assert.ok(Math.abs(drops / trials - expected) < expected * 0.1, `${drops / trials} vs ${expected}`);
 });
 
-test("poison mooncake always drops epic 90% or legendary 10%", () => {
+test("poison mooncake always drops legendary 90% or relic 10%", () => {
   const random = seeded(11);
   const counts = {};
   const n = 100000;
@@ -260,12 +367,12 @@ test("poison mooncake always drops epic 90% or legendary 10%", () => {
     assert.equal(game.drops.length, 1);
     counts[r.drops[0].quality] = (counts[r.drops[0].quality] ?? 0) + 1;
   }
-  assert.ok(Math.abs(counts[3] / n - 0.9) < 0.01);
-  assert.ok(Math.abs(counts[4] / n - 0.1) < 0.01);
+  assert.ok(Math.abs(counts[4] / n - 0.9) < 0.01);
+  assert.ok(Math.abs(counts[5] / n - 0.1) < 0.01);
   assert.equal(Object.keys(counts).length, 2);
 });
 
-test("king drops legendary~relic gear and one gift; clear adds one more", () => {
+test("king drops legendary 30% / relic 70% gear and one gift; clear adds one more", () => {
   const random = seeded(3);
   const character = { id: "hero", inventory: [], cards: {} };
   const game = fakeGame();
@@ -277,6 +384,16 @@ test("king drops legendary~relic gear and one gift; clear adds one more", () => 
   }
   assert.deepEqual([...qualities].sort(), [4, 5]);
   assert.equal(liliGiftCount(character), 1);
+
+  const q = { 4: 0, 5: 0 };
+  const r2 = seeded(5);
+  for (let i = 0; i < 100000; i++) {
+    const g = fakeGame();
+    q[mooncakeKill(g, { def: { id: "mooncake_king" }, x: 0, y: 0 }, { gearPool, random: r2 }).drops[0].quality]++;
+  }
+  assert.ok(Math.abs(q[4] / 100000 - 0.3) < 0.01, String(q[4] / 100000));
+  assert.ok(Math.abs(q[5] / 100000 - 0.7) < 0.01, String(q[5] / 100000));
+
   const clear = settleMooncakeClear({ game, win: true, character });
   assert.equal(clear.awarded, true);
   assert.equal(liliGiftCount(character), 2);
@@ -289,6 +406,57 @@ test("king drops legendary~relic gear and one gift; clear adds one more", () => 
   assert.equal(settleMooncakeClear({ game: g2, win: false, character: lost }).awarded, false);
   assert.equal(liliGiftCount(lost), 1);
   assert.ok(bundle.includes("globalThis.__settleMooncakeClear?.({game:W,win:a,character:Ht"));
+});
+
+test("king drops one random card from the whole card pool with 3% chance", () => {
+  assert.equal(KING_CARD_CHANCE, 0.03);
+  const sl = readdirSync(buildDir).filter(n => n.startsWith("soul_linker-") && n.endsWith(".js"))[0];
+  const data = readFileSync(new URL(sl, buildDir), "utf8");
+  const defs = {};
+  for (const m of data.matchAll(/(?<![\w$])de\((\d+),/g)) defs[m[1]] = {};
+  const cardPool = collectCardPool(manifest.cards, defs);
+  const random = seeded(21);
+  const n = 100000;
+  let cards = 0;
+  const seen = new Set();
+  for (let i = 0; i < n; i++) {
+    const g = fakeGame();
+    const r = mooncakeKill(g, { def: { id: "mooncake_king" }, x: 100, y: 100 }, { gearPool, cardPool, cardName: id => "卡" + id, random });
+    const cardDrops = (g.drops ?? []).filter(d => d[0] === "card");
+    if (r.card != null) {
+      cards++;
+      seen.add(r.card);
+      assert.ok(cardPool.includes(r.card));
+      assert.equal(cardDrops.length, 1);
+      assert.equal(cardDrops[0][4], r.card);
+      assert.ok(g.announced.some(m => m.includes("月餅大王掉落了卡片")));
+    } else {
+      assert.equal(cardDrops.length, 0);
+    }
+    assert.equal(r.drops.length, 1, "gear still drops");
+  }
+  assert.ok(Math.abs(cards / n - 0.03) < 0.003, String(cards / n));
+  assert.ok(seen.size > cardPool.length * 0.9, `${seen.size}/${cardPool.length}`);
+  assert.ok(!seen.has(94147));
+  for (const id of [4001, 4146, 4318, 4625]) assert.ok(cardPool.includes(id));
+
+  // Forced drop via the 力力 bridge catalog when no pool is passed; only once per king.
+  const prev = globalThis.__liliMooncakeBridge;
+  globalThis.__liliMooncakeBridge = { catalog: { cards: cardPool, cardName: () => "波利卡片" } };
+  try {
+    const g = fakeGame();
+    const r = mooncakeKill(g, { def: { id: "mooncake_king" }, x: 0, y: 0 }, { gearPool, random: () => 0.01 });
+    assert.ok(cardPool.includes(r.card));
+    assert.ok(g.announced.some(m => m.includes("波利卡片")));
+    const again = mooncakeKill(g, { def: { id: "mooncake_king" }, x: 0, y: 0 }, { gearPool, random: () => 0.01 });
+    assert.equal(again.card, null);
+  } finally {
+    if (prev === undefined) delete globalThis.__liliMooncakeBridge; else globalThis.__liliMooncakeBridge = prev;
+  }
+  // Other mooncakes never drop cards.
+  const poisonNoCard = fakeGame();
+  mooncakeKill(poisonNoCard, { def: { id: "mooncake_poison" }, x: 0, y: 0 }, { gearPool, cardPool, random: () => 0 });
+  assert.ok(!(poisonNoCard.drops ?? []).some(d => d[0] === "card"));
 });
 
 // ---- gifts -----------------------------------------------------------------
@@ -340,9 +508,9 @@ test("gift opening: 1% card, 99% gear with 12/12/12/26/26/12 qualities", () => {
 test("gift and free-entry flags live on the character save", () => {
   const c = {};
   addLiliGifts(c, 2);
-  const saved = JSON.parse(JSON.stringify({ ...c, mooncakeFreeUsed: true }));
+  const saved = JSON.parse(JSON.stringify({ ...c, mooncakeFreeUsed: true, mooncakeFreeVersion: 2 }));
   assert.equal(liliGiftCount(saved), 2);
-  assert.equal(saved.mooncakeFreeUsed, true);
+  assert.equal(saved.mooncakeFreeVersion, 2);
   const lili = read("standalone-lili.js");
   assert.ok(lili.includes("saveCharacter"));
 });
