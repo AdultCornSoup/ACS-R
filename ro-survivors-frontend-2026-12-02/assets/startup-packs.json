@@ -383,8 +383,8 @@
     },
     "morePortraits": [
       {
-        "file": "packs/entry-faces-2a0bd243d2d6d2ef.bin",
-        "sha256": "2a0bd243d2d6d2ef6933a89c2574ec7065178f4301265f39cf0c8bd95fa28b1e",
+        "file": "packs/entry-faces-4e3a7821c4b48c2d.bin",
+        "sha256": "4e3a7821c4b48c2df5ec4f46e4441089b4b6b780c18fb97703643bd59141a39e",
         "keys": [
           "abysmal_knight",
           "alarm",
@@ -475,15 +475,15 @@
           "kobold_2",
           "kobold_3",
           "kobold_archer",
-          "kobold_banner",
-          "kraken_leg",
-          "kukre"
+          "kobold_banner"
         ]
       },
       {
-        "file": "packs/entry-faces-20c09fc586f7a138.bin",
-        "sha256": "20c09fc586f7a138b497fe0a2742215d45bbd8d745be562766fb94193c3be079",
+        "file": "packs/entry-faces-87fd3a4744e77893.bin",
+        "sha256": "87fd3a4744e7789328cc128ac4b291ecfd4a94bd59c238ff2473ff8aff6e5bb8",
         "keys": [
+          "kraken_leg",
+          "kukre",
           "lab_assassin",
           "lab_blacksmith",
           "lab_hunter",
@@ -576,17 +576,17 @@
           "pirate_skel",
           "plankton",
           "poison_spore",
-          "poison_spore_acc",
-          "poison_spore_pet",
-          "poporing",
-          "poporing_acc",
-          "poporing_pet"
+          "poison_spore_acc"
         ]
       },
       {
-        "file": "packs/entry-faces-7677b77da260f461.bin",
-        "sha256": "7677b77da260f46102270e3ca708feed16d4880a4f38ba8eef9a043ceeded1ba",
+        "file": "packs/entry-faces-9f279a16c959b80c.bin",
+        "sha256": "9f279a16c959b80cc362138157f39bfce409a7d8b041806663f88ece994f6caf",
         "keys": [
+          "poison_spore_pet",
+          "poporing",
+          "poporing_acc",
+          "poporing_pet",
           "poring_acc",
           "poring_pet",
           "punk",
@@ -1777,8 +1777,8 @@
         "sha256": "a86e7484928d874c53c387cbf3f41335cc87ee086e9a8c4b6fcf24c992cd3ceb"
       },
       {
-        "file": "packs/startup-b85c047797fd72df.bin",
-        "sha256": "b85c047797fd72df7715c940e59c034a4c828fce825386ac9d97bb43eab34af9"
+        "file": "packs/startup-7c00b3d499615856.bin",
+        "sha256": "7c00b3d49961585678b3d30fb6ca122bad1e42574fa40477c4beee24ca952fa9"
       },
       {
         "file": "packs/startup-b083885f8cc0020d.bin",

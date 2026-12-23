@@ -55,3 +55,99 @@ export function chungEBonuses(translate) {
     }),
   ];
 }
+
+// 「靈魂顯化」: 小青's stand from RagnaPlace sprite 1631 (JT_CHUNG_E_), where a
+// translucent soul behind her fades in and out over 6 frames. The pet sheet
+// chung_e_pet has that stand as "idle" (default) and the same stand with the
+// soul removed as "idle_body". The switch is stored with 小青 in the pet store
+// (pets.chung_e.soul = false when off; absent = on), so it survives reloads and
+// travels with save codes / export like 寵物幻化.
+//
+// The loaded sheet keeps its frame textures, so switching swaps the contents of
+// the idle action's direction arrays in place: every sprite already playing it
+// (battle follower, town, other players' pets, a pet transmogged into 小青)
+// shows the new stand on its next frame.
+
+export const CHUNG_E_PET_SHEET = "chung_e_pet";
+export const CHUNG_E_SOUL_DEFAULT = true;
+
+// The soul is shown unless 小青's record says soul: false.
+export function chungESoulEnabled(store) {
+  return store?.pets?.[CHUNG_E_ID]?.soul !== false;
+}
+
+// Stores the choice on 小青's record. Returns false (and changes nothing) if
+// 小青 is not owned.
+export function setChungESoul(store, enabled) {
+  const entry = store?.pets?.[CHUNG_E_ID];
+  if (!entry) return false;
+  if (enabled) delete entry.soul;
+  else entry.soul = false;
+  return true;
+}
+
+const soulStands = new WeakMap();
+
+// Makes the loaded pet sheet show the stand with (on) or without (off) the soul.
+export function applyChungESoul(sheet, enabled) {
+  const idle = sheet?.actions?.idle, body = sheet?.actions?.idle_body;
+  if (!idle?.dirs || !body?.dirs) return false;
+  if (!soulStands.has(sheet)) {
+    soulStands.set(sheet, { delay: idle.delay, dirs: idle.dirs.map(dir => dir.slice()) });
+  }
+  const source = enabled ? soulStands.get(sheet) : body;
+  idle.delay = source.delay;
+  idle.dirs.forEach((dir, facing) => {
+    const frames = source.dirs[facing] ?? source.dirs[0];
+    dir.splice(0, dir.length, ...frames);
+  });
+  return true;
+}
+
+const soulText = {
+  label: ["Manifestar alma", "Soul manifestation", "靈魂顯化", "Manifestar alma", "魂の顕現"],
+  on: ["Activado", "On", "開", "Ativado", "オン"],
+  off: ["Desactivado", "Off", "關", "Desativado", "オフ"],
+  hint: [
+    "Muestra u oculta el alma translúcida detrás de Chung E cuando está quieta.",
+    "Show or hide the translucent soul behind Chung E while she stands.",
+    "開關小青站立時身後若隱若現的靈魂。",
+    "Mostra ou oculta a alma translúcida atrás de Chung E quando ela está parada.",
+    "チュンイーが立っている時、背後の半透明の魂を表示／非表示にします。",
+  ],
+};
+
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+}
+
+// Adds the 「靈魂顯化」 switch to the pet album detail (root) when the pet shown
+// there looks like 小青: 小青 herself, or another pet transmogged into 小青.
+// shownLook is the look id drawn for petId. sheet() returns the loaded pet sheet.
+export function mountChungESoul({ root, petId, shownLook, readPets, writePets, sheet, translate, onChange }) {
+  if (!root || shownLook !== CHUNG_E_ID) return null;
+  const store = readPets();
+  if (!store?.pets?.[petId] || !store.pets[CHUNG_E_ID]) return null;
+  const tr = translate ?? ((es, en, zh) => zh);
+  const t = key => tr(...soulText[key]);
+  applyChungESoul(sheet?.(), chungESoulEnabled(store));
+  const on = chungESoulEnabled(store);
+  const button = root.ownerDocument?.createElement("button") ?? document.createElement("button");
+  button.className = "ro-btn small chung-e-soul" + (on ? " primary" : "");
+  button.dataset.chungESoul = on ? "on" : "off";
+  button.setAttribute("aria-pressed", on ? "true" : "false");
+  button.title = t("hint");
+  button.innerHTML = esc(t("label")) + "：<b>" + esc(t(on ? "on" : "off")) + "</b>";
+  button.addEventListener("click", () => {
+    const next = readPets();
+    const enabled = !chungESoulEnabled(next);
+    if (!setChungESoul(next, enabled)) return;
+    writePets(next);
+    applyChungESoul(sheet?.(), enabled);
+    onChange?.();
+  });
+  const row = root.querySelector(".btn-row");
+  if (row) row.append(button);
+  else (root.querySelector(".eq-info") ?? root).append(button);
+  return { button };
+}
