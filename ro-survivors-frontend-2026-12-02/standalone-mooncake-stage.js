@@ -3,9 +3,10 @@
 // 入口在力力的選單：力力先說「我不喜歡吃月餅，因為他們超派！！幫我解決他們！！！」，
 // 再詢問是否協助。JOB 40 以上才能進場；每個角色第一次免費，之後每次 100,000 卡普拉幣。
 // 關卡 10 分鐘，小怪（月餅怪、流沙月餅怪）強度比照活體實驗研究所 B1，數量與上限為其 2 倍；
-// 1:00～9:00 每滿一分鐘有 10% 機率亂入一隻中毒特殊月餅；第 10 分鐘月餅大王登場，打倒即通關。
+// 1:00～9:00 每滿一分鐘固定觸發一次月餅怪物潮，另有 10% 機率亂入一隻中毒特殊月餅；第 10 分鐘月餅大王登場，打倒即通關。
 //
-// 存檔欄位（角色）：mooncakeFreeUsed（已用掉免費入場）、liliGifts（力力的禮物持有數，0 時不寫入）。
+// 存檔欄位（角色）：mooncakeFreeVersion（用掉免費入場時寫入的免費次數版本；本次更新版本 2，
+// 舊存檔只有 mooncakeFreeUsed 或版本較舊者會重新獲得 1 次免費）、liliGifts（力力的禮物持有數，0 時不寫入）。
 
 import { BIOLAB_STAGE } from "./standalone-biolab.js";
 
@@ -14,7 +15,9 @@ export const MOONCAKE_MAP = "mooncake_grove";
 export const MOONCAKE_NAME = "消滅月餅怪大作戰";
 export const MOONCAKE_JOB_LEVEL = 40;
 export const MOONCAKE_ENTRY_COST = 100000;
-export const MOONCAKE_FREE_FIELD = "mooncakeFreeUsed";
+export const MOONCAKE_FREE_FIELD = "mooncakeFreeUsed";   // 舊版（v1）旗標，僅保留相容，不再判定
+export const MOONCAKE_FREE_VERSION_FIELD = "mooncakeFreeVersion";
+export const MOONCAKE_FREE_VERSION = 2;                    // 本次更新後免費次數重置
 export const LILI_GIFT_FIELD = "liliGifts";
 export const LILI_GIFT_NAME = "力力的禮物";
 
@@ -26,6 +29,8 @@ export const MOONCAKE_MINIONS = Object.freeze([MOONCAKE_ID, MOONCAKE_YOLK_ID]);
 
 export const MOONCAKE_RUN_LENGTH = 600;
 export const POISON_CHECK_TIMES = Object.freeze([60, 120, 180, 240, 300, 360, 420, 480, 540]);
+export const HORDE_TIMES = POISON_CHECK_TIMES;   // 1:00～9:00 每滿一分鐘固定一次怪物潮
+export const KING_CARD_CHANCE = 0.03;
 export const POISON_CHANCE = 0.1;
 export const POISON_TINT = 0x9a6fd0;          // 中毒綠紫
 export const POISON_AURA = 0x7cff4a;          // 辨識用綠色光環
@@ -61,7 +66,7 @@ export const MOONCAKE_MONSTERS = Object.freeze([
 const biolabWaves = BIOLAB_STAGE.waves;
 export const MOONCAKE_SCRIPT = Object.freeze({
   map: MOONCAKE_MAP, bgm: "biolab_b1", runLength: MOONCAKE_RUN_LENGTH, mvpTime: 600,
-  charExp: 0.1, jobExp: 8, jobCap: Infinity, mobExp: BIOLAB_STAGE.mobExp,
+  charExp: 0.1, jobExp: 10, jobCap: Infinity, mobExp: BIOLAB_STAGE.mobExp,
   start: [48, 48],
   waves: biolabWaves.map((wave, i) => ({
     from: wave.from,
@@ -86,7 +91,9 @@ export function registerMooncakeStage(monsters, stages) {
 
 // ---- entry ------------------------------------------------------------------
 
-export const mooncakeFreeAvailable = character => !!character && character[MOONCAKE_FREE_FIELD] !== true;
+// Free while this character has not used the free entry of the current free-entry version.
+export const mooncakeFreeAvailable = character => !!character &&
+  !(Number(character[MOONCAKE_FREE_VERSION_FIELD]) >= MOONCAKE_FREE_VERSION);
 export const mooncakeJobLevel = character => Math.floor(Number(character?.jobLevel ?? 1)) || 1;
 
 // Checks and charges one entry. Returns { ok, reason, free, cost, kafra }.
@@ -94,6 +101,7 @@ export function chargeMooncakeEntry({ character, getKafra, spendKafra, saveChara
   if (!character) return { ok: false, reason: "no_character" };
   if (mooncakeJobLevel(character) < MOONCAKE_JOB_LEVEL) return { ok: false, reason: "job" };
   if (mooncakeFreeAvailable(character)) {
+    character[MOONCAKE_FREE_VERSION_FIELD] = MOONCAKE_FREE_VERSION;
     character[MOONCAKE_FREE_FIELD] = true;
     try { saveCharacter?.(character); } catch { /* keep going */ }
     return { ok: true, free: true, cost: 0, kafra: Math.max(0, Math.round(Number(getKafra?.() ?? 0))) };
@@ -187,12 +195,13 @@ function mobGearChance(rate) {
   return (15e-5 + 15e-5 * s) * 3;
 }
 
-function rollUpToEpic(game) {
+// 一般月餅：普通～傳說（0～4），沿用一般關卡的品質擲骰，只重擲聖物。
+function rollUpToLegendary(game) {
   for (let i = 0; i < 50; i++) {
     const q = game.rollGearQuality(0);
-    if (q <= 3) return q;
+    if (q <= 4) return q;
   }
-  return 3;
+  return 4;
 }
 
 function dropGear(game, enemy, gearPool, quality, random) {
@@ -220,10 +229,54 @@ export function alignYolkAttack(sheets) {
   return true;
 }
 
+// 月餅怪物潮：比照主程式 horde()，月餅怪與流沙月餅怪從玩家四周一圈湧出。
+// 數量同一般怪物潮 min(120, 36 + 時間/8)，但加上場上存活數不超過當前波次上限的 1.5 倍，避免爆量。
+export function spawnMooncakeHorde(game, random = Math.random) {
+  const waveTime = game.waveTime ?? game.time ?? 0;
+  const waves = MOONCAKE_SCRIPT.waves;
+  const wave = waves.find(w => waveTime >= w.from && waveTime < w.to) ?? waves[waves.length - 1];
+  const alive = (game.enemies ?? []).reduce((n, e) => n + (e && !e.dead ? 1 : 0), 0);
+  const want = Math.round(Math.min(120, 36 + (game.time ?? 0) / 8));
+  const count = Math.max(0, Math.min(want, Math.floor(wave.maxAlive * 1.5) - alive));
+  const hpScale = (1 + waveTime / (MOONCAKE_SCRIPT.hpGrowth ?? 240)) * (game.mobHp ?? 1);
+  const anchor = game.player ?? { x: 0, y: 0 };
+  const reach = (game.logicReach?.() ?? 900) + 90;
+  const bounds = game.bounds;
+  let spawned = 0;
+  for (let i = 0; i < count; i++) {
+    const angle = i / count * Math.PI * 2 + (random() - .5) * .04;
+    let spot;
+    for (const extra of [0, 90, 180]) {
+      const dist = reach + extra + random() * 40;
+      const x = anchor.x + Math.cos(angle) * dist, y = anchor.y + Math.sin(angle) * dist;
+      if (bounds && (x <= bounds.x0 || x >= bounds.x1 || y <= bounds.y0 || y >= bounds.y1)) continue;
+      if (game.walk && !(game.walk.walkable(x, y) && game.walk.reachable(x, y))) continue;
+      spot = { x, y };
+      break;
+    }
+    const id = MOONCAKE_MINIONS[Math.floor(random() * MOONCAKE_MINIONS.length)];
+    const enemy = game.spawnEnemy(id, hpScale, false, spot);
+    if (enemy) { enemy.speedMult = 0.5; enemy.mooncakeHorde = true; spawned++; }
+  }
+  return spawned;
+}
+
 export function mooncakeTick(game, dt, { random = Math.random, sheets = null } = {}) {
   if (!isMooncakeStage(game)) return;
   if (sheets) alignYolkAttack(sheets);
+  // 本關改用每分鐘一次的月餅怪物潮，關掉主程式每 2 分鐘的一般怪物潮（tick 在生成判定之前執行）。
+  if ("nextHordeAt" in game) game.nextHordeAt = Infinity;
   const state = game.mooncakeState ??= { nextCheck: 0, spawned: 0 };
+  state.nextHorde ??= 0;
+  state.hordes ??= 0;
+  while (state.nextHorde < HORDE_TIMES.length && game.time >= HORDE_TIMES[state.nextHorde]) {
+    state.nextHorde++;
+    if (game.bossArena || game.state === "over") continue;
+    const spawned = spawnMooncakeHorde(game, random);
+    state.hordes++;
+    state.hordeSpawned = (state.hordeSpawned ?? 0) + spawned;
+    game.events?.onAnnounce?.("🌊 月餅怪物潮來襲！大量月餅怪從四周湧出！");
+  }
   while (state.nextCheck < POISON_CHECK_TIMES.length && game.time >= POISON_CHECK_TIMES[state.nextCheck]) {
     state.nextCheck++;
     if (random() >= POISON_CHANCE) continue;
@@ -231,7 +284,7 @@ export function mooncakeTick(game, dt, { random = Math.random, sheets = null } =
     if (!enemy) continue;
     paintPoisonMooncake(enemy);
     state.spawned++;
-    game.events?.onAnnounce?.("☠ 中毒特殊月餅亂入了！打倒牠必定掉落史詩或傳說裝備！");
+    game.events?.onAnnounce?.("☠ 中毒特殊月餅亂入了！打倒牠必定掉落傳說或聖物裝備！");
   }
   // Keep the tint after hit flashes reset it.
   for (const enemy of game.enemies ?? []) {
@@ -239,26 +292,45 @@ export function mooncakeTick(game, dt, { random = Math.random, sheets = null } =
   }
 }
 
-export function mooncakeKill(game, enemy, { gearPool = [], character = null, saveCharacter = null, random = Math.random, dropMultiplier = 1 } = {}) {
+// 卡片池與卡片名稱：與「力力的禮物」相同，由力力橋接的 catalog 提供（全遊戲已登錄卡片）。
+function cardCatalog(cardPool, cardName) {
+  const bridge = globalThis.__liliMooncakeBridge?.catalog;
+  return { pool: cardPool ?? bridge?.cards ?? [], name: cardName ?? bridge?.cardName ?? null };
+}
+
+export function mooncakeKill(game, enemy, { gearPool = [], character = null, saveCharacter = null, random = Math.random, dropMultiplier = 1, cardPool = null, cardName = null } = {}) {
   if (!isMooncakeStage(game) || !enemy?.def) return null;
   const id = enemy.def.id;
   if (MOONCAKE_MINIONS.includes(id)) {
     const drops = [];
     for (const rate of NORMAL_DROP_RATES) {
       if (random() < mobGearChance(rate) * dropMultiplier * 2) {
-        const drop = dropGear(game, enemy, gearPool, rollUpToEpic(game), random);
+        const drop = dropGear(game, enemy, gearPool, rollUpToLegendary(game), random);
         if (drop) drops.push(drop);
       }
     }
     return { kind: "normal", drops };
   }
   if (id === MOONCAKE_POISON_ID) {
-    const quality = random() < 0.9 ? 3 : 4;
+    const quality = random() < 0.9 ? 4 : 5;   // 90% 傳說、10% 聖物
     return { kind: "poison", drops: [dropGear(game, enemy, gearPool, quality, random)].filter(Boolean) };
   }
   if (id === MOONCAKE_KING_ID) {
-    const quality = random() < 0.5 ? 4 : 5;
+    const quality = random() < 0.3 ? 4 : 5;   // 30% 傳說、70% 聖物
     const drop = dropGear(game, enemy, gearPool, quality, random);
+    // 3% 掉 1 張隨機卡片：和一般怪物掉卡一樣掉在地上成為卡片掉落物；
+    // 打倒 MVP 時主程式會接著 vacuum() 把地上的戰利品吸過來，卡片收取後進入本局卡片，結算時寫入卡冊。
+    let card = null;
+    if (!game.mooncakeKingCard && random() < KING_CARD_CHANCE) {
+      const { pool, name } = cardCatalog(cardPool, cardName);
+      if (pool.length) {
+        game.mooncakeKingCard = true;
+        card = pickOne(pool, random);
+        game.dropPickup?.("card", enemy.x - 14, enemy.y + 4, 0, card, 0, id);
+        const label = name?.(card);
+        game.events?.onAnnounce?.("🃏 月餅大王掉落了卡片" + (label ? "：" + label : "") + "！");
+      }
+    }
     let gifts = liliGiftCount(character);
     if (character && !game.mooncakeKingGift) {
       game.mooncakeKingGift = true;
@@ -266,7 +338,7 @@ export function mooncakeKill(game, enemy, { gearPool = [], character = null, sav
       try { saveCharacter?.(character); } catch { /* saved at settlement */ }
       game.events?.onAnnounce?.("🎁 月餅大王掉落了「力力的禮物」！");
     }
-    return { kind: "king", drops: drop ? [drop] : [], gifts };
+    return { kind: "king", drops: drop ? [drop] : [], gifts, card };
   }
   return null;
 }
