@@ -128,6 +128,9 @@ export function mountLili({ lobby, showDialog, getCharacter, saveCharacter, tran
       audio,
       translate: t,
       characterName: character?.name ?? "",
+      // 力力的祝福 rewards are saved on the playing character.
+      getCharacter,
+      saveCharacter,
     };
     if (typeof openMysteryChallenge === "function") return openMysteryChallenge(opts);
     return import("./standalone-mystery-challenge.js").then(mod => mod.openMysteryChallenge(opts));

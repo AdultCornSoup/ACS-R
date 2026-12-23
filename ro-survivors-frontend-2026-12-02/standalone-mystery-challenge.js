@@ -24,6 +24,11 @@ import {
   saveMeta,
   submitScore,
 } from "./standalone-mystery-challenge-board.js";
+import {
+  LILI_BLESSING_SCORE,
+  liliBlessingCount,
+  settleMysteryBlessing,
+} from "./standalone-lili-blessing.js";
 
 const ASSET_BASE = new URL("./minigames/mystery-challenge/", import.meta.url);
 const CSS_URL = new URL("./standalone-mystery-challenge.css", import.meta.url).href;
@@ -711,7 +716,7 @@ function renderBoardHtml(entries, highlightId = null, title = "🏆 積分榜 To
   );
 }
 
-export function openMysteryChallenge({ lobby = null, audio = null, characterName = "", onClose = null } = {}) {
+export function openMysteryChallenge({ lobby = null, audio = null, characterName = "", onClose = null, getCharacter = null, saveCharacter = null } = {}) {
   if (activeController) return activeController;
   ensureStylesheet();
 
@@ -748,6 +753,43 @@ export function openMysteryChallenge({ lobby = null, audio = null, characterName
   let screen = "title"; // "title" | "board" | "pick" | "play" | "pause" | "down" | "win"
   let game = null;
   let submittedRunId = null;
+  // 力力的祝福: runIds that already earned one, so redraws never pay twice.
+  const blessingRuns = new Map();
+  let blessingResult = null;
+  // Settles the run whenever its result screen shows: the 「愛心用完了」 screen or
+  // the win screen. 「從安全層繼續」 keeps the runId, so a run pays at most once.
+  function settleBlessing() {
+    blessingResult = null;
+    if (!game || typeof getCharacter !== "function") return;
+    if (screen !== "win" && screen !== "down") return;
+    let character = null;
+    try { character = getCharacter(); } catch { character = null; }
+    blessingResult = settleMysteryBlessing({
+      runId: game.runId,
+      score: game.score,
+      character,
+      settledRuns: blessingRuns,
+      save: saveCharacter,
+    });
+  }
+  function blessingCountNow() {
+    try { return typeof getCharacter === "function" ? liliBlessingCount(getCharacter()) : 0; } catch { return 0; }
+  }
+  function blessingRuleHtml() {
+    return `<p class="mc-blessing-rule">🎁 單局積分達 ${LILI_BLESSING_SCORE.toLocaleString()} 分即可免費獲得「力力的祝福 ×1」（不限次數）。` +
+      `「力力的祝福」可在鐵匠處精練 +4 以上的二弟的閻魔刀時使用，防止精練失敗。<br>目前持有：力力的祝福 ×${blessingCountNow()}</p>`;
+  }
+  function blessingResultHtml(score) {
+    if (!blessingResult) {
+      return `<p class="mc-blessing-rule">🎁 單局積分達 ${LILI_BLESSING_SCORE.toLocaleString()} 分可獲得「力力的祝福 ×1」（不限次數）。` +
+        `目前持有：力力的祝福 ×${blessingCountNow()}</p>`;
+    }
+    const line = blessingResult.awarded
+      ? `🎉 本局積分 ${score.toLocaleString()} 分，獲得「力力的祝福 ×1」！`
+      : `本局積分 ${score.toLocaleString()} 分，未達 ${LILI_BLESSING_SCORE.toLocaleString()} 分，這次沒有獲得「力力的祝福」。`;
+    return `<div class="mc-feedback mc-blessing${blessingResult.awarded ? "" : " mc-miss"}" data-blessing="${blessingResult.awarded ? "awarded" : "none"}">${line}` +
+      `<br>目前持有：力力的祝福 ×${blessingResult.count}</div>`;
+  }
   let lastSubmitResult = null;
   let destroyed = false;
 
@@ -797,6 +839,7 @@ export function openMysteryChallenge({ lobby = null, audio = null, characterName
         <li>踩到月餅怪頭頂不會受傷；第 100 層踩扁大月餅 3 次大門就會開啟！</li>
       </ol>
       <p>每 10 層有一盞安全燈。結束挑戰時可以留下姓名，競爭前 10 名積分榜！</p>
+      <p class="mc-blessing-rule">🎁 單局積分達 5,000 分即可免費獲得「力力的祝福 ×1」（不限次數），可在鐵匠處保護 +4 以上的二弟的閻魔刀精練不失敗。</p>
       <button class="mc-btn mc-btn-ghost mc-side-exit" type="button">返回普隆德拉廣場</button>
     </aside>
   `;
@@ -930,6 +973,7 @@ export function openMysteryChallenge({ lobby = null, audio = null, characterName
           <li><b>3</b><span>踩到月餅怪的頭只會傷害牠。第 100 層踩扁大月餅門就會開！</span></li>
         </ul>
         <p class="mc-best">個人最高分：${best.toLocaleString()}</p>
+        ${blessingRuleHtml()}
       `;
     } else if (screen === "board") {
       const hi = lastSubmitResult?.madeBoard ? lastSubmitResult.entry.id : null;
@@ -981,6 +1025,7 @@ export function openMysteryChallenge({ lobby = null, audio = null, characterName
       const stomps = game ? game.stomps : 0;
       const isSubmitted = Boolean(game && submittedRunId === game.runId);
       const hi = isSubmitted && lastSubmitResult?.madeBoard ? lastSubmitResult.entry.id : null;
+      settleBlessing();
 
       let formOrFeedback = "";
       if (isSubmitted && lastSubmitResult) {
@@ -1013,6 +1058,7 @@ export function openMysteryChallenge({ lobby = null, audio = null, characterName
           <div>踩扁月餅怪<strong>${stomps} 隻</strong></div>
         </div>
         ${formOrFeedback}
+        ${blessingResultHtml(score)}
         ${renderBoardHtml(board, hi, "🏆 積分榜 Top 10")}
         <div class="mc-stack">
           ${continueBtn}
