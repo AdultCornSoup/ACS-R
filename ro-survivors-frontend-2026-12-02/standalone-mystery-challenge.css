@@ -502,3 +502,19 @@
 
 .mc-key.mc-left { grid-area: left; }
 .mc-key.mc-right { grid-area: right; }
+/* 力力的祝福 reward notes */
+.mc-blessing-rule {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+.mc-feedback.mc-blessing {
+  margin-top: 6px;
+  color: #ffe08a;
+  font-weight: bold;
+}
+.mc-feedback.mc-blessing.mc-miss {
+  color: inherit;
+  font-weight: normal;
+}

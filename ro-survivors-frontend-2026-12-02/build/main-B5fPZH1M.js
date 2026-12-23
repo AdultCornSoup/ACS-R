@@ -58,6 +58,7 @@ import { ENMA_FORMLESS, enmaFormlessName, enmaFormlessDesc } from "../standalone
 import { NOAH_JOB_ID, NOAH_UNLOCK_COST, isNoahJob, isNoahCharacter, noahStatBonus, noahJobCap, noahTier, isNoahUnlocked, unlockNoahWithKafra, noahLangText, noahBanishLabel, noahBanishTitle, canNoahBanishCard, performNoahBanish, drawNoahCanvasAura, createNoahPixiAura, armNoah, noahTick } from "../standalone-noah.js";
 import { createItemPages } from "../standalone-item-pages.js";
 import { applyChungESoul, chungESoulEnabled, mountChungESoul } from "../standalone-chung-e-pet.js";
+import { renderLiliBlessingSmith, refineWithLiliBlessing, liliBlessingConfirmHtml } from "../standalone-lili-blessing.js";
 import { createInventorySkills, skillCatalogue, itemBonuses } from "../standalone-inventory-skills.js";
 import { saveKey, sessionSave } from "../save-slots.js";
 import { progressSaved } from "../save-storage.js";
@@ -4878,6 +4879,8 @@ function WU(a,e){
       <div class="ref-ladder">${U}</div>
       ${O}${Y}
       <div class="ref-result ok" role="status">${n}</div>`,E.disabled=q||!(R>0)||Bl,E.textContent=q?d("Refinar"):d("Refinar a +{n}",{n:T+1})};
+  // 力力的祝福: offer the protection toggle for 二弟的閻魔刀 at +4 or more.
+  const renderLiliBlessing=()=>renderLiliBlessingSmith({item:r(s),character:t,pct:ic((r(s)?.refine??0)+1),translate:S,refresh:()=>renderDetail()});
   const batchName = S("Refinado automático", "Auto-refine", "連續衝裝", "Refino automático", "連続精錬");
   const stopped = S("Refinado detenido", "Auto-refine stopped", "已停止連續衝裝", "Refino interrompido", "連続精錬を停止しました");
   const interrupted = S("Refinado detenido. Comprueba la sincronización.", "Auto-refine stopped. Check cloud sync.",
@@ -4913,6 +4916,7 @@ function WU(a,e){
   function renderDetail() {
     renderPiece();
     renderControls();
+    renderLiliBlessing();
   }
   function clearBatch() {
     if (batch) clearTimeout(batch.timer);
@@ -4980,7 +4984,7 @@ function WU(a,e){
     if (--stash.materials[material] === 0) delete stash.materials[material];
     t.inventory = stash.inventory;
     t.cards = stash.cards;
-    const success = D_(item);
+    const success = refineWithLiliBlessing(item, t, D_).success;
     if (!success) {
       item.cards = item.cards.map(() => null);
       J5(t, item.uid);
@@ -5028,6 +5032,7 @@ function WU(a,e){
       prompt += d("{p}% de éxito. Si falla, {what} se rompe y se pierde con sus cartas. ¿Seguro?", {p:ic(goal), what:label});
     }
     if (goal > j_() && A$(item)) prompt += `<div class="ref-warn">${d("También se pierden sus gemas.")}</div>`;
+    prompt += liliBlessingConfirmHtml(item, t, S);
     ga(title, prompt, continuous ? S("Empezar", "Start", "開始衝裝", "Iniciar", "開始") : title, () => {
       if (!i || batch || Bl || item !== r(s) || (continuous && Number(target.value) !== goal)) return;
       if (continuous) batch = {goal};

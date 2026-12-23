@@ -407,6 +407,36 @@
       "find": "</div></div>`,(Je=Z.querySelector(\"[data-pet-use]\"))",
       "replace": "</div></div>`,mountChungESoul({root:Z,petId:ae.id,shownLook:pe?oo(ae.id,I):ae.id,readPets:Ln,writePets:ww,sheet:()=>re.sheetInfo(\"chung_e_pet\"),translate:S,onChange:()=>{for(const k of [...Fd.keys()])k.startsWith(\"chung_e_pet@\")&&Fd.delete(k);n(),De(),zh()}}),(Je=Z.querySelector(\"[data-pet-use]\"))",
       "marker": "mountChungESoul({root:Z,petId:ae.id,shownLook:pe?oo(ae.id,I):ae.id,readPets:Ln,writePets:ww,sheet:()=>re.sheetInfo(\"chung_e_pet\"),translate:S,onChange:()=>{for(const k of [...Fd.keys()])k.startsWith(\"chung_e_pet@\")&&Fd.delete(k);n(),De(),zh()}}),"
+    },
+    {
+      "id": "main-69",
+      "find": "import { applyChungESoul, chungESoulEnabled, mountChungESoul } from \"../standalone-chung-e-pet.js\";\n",
+      "replace": "import { applyChungESoul, chungESoulEnabled, mountChungESoul } from \"../standalone-chung-e-pet.js\";\nimport { renderLiliBlessingSmith, refineWithLiliBlessing, liliBlessingConfirmHtml } from \"../standalone-lili-blessing.js\";\n",
+      "marker": "import { applyChungESoul, chungESoulEnabled, mountChungESoul } from \"../standalone-chung-e-pet.js\";\nimport { renderLiliBlessingSmith, refineWithLiliBlessing, liliBlessingConfirmHtml } from \"../standalone-lili-blessing.js\";\n"
+    },
+    {
+      "id": "main-70",
+      "find": "<div class=\"ref-result ok\" role=\"status\">${n}</div>`,E.disabled=q||!(R>0)||Bl,E.textContent=q?d(\"Refinar\"):d(\"Refinar a +{n}\",{n:T+1})};",
+      "replace": "<div class=\"ref-result ok\" role=\"status\">${n}</div>`,E.disabled=q||!(R>0)||Bl,E.textContent=q?d(\"Refinar\"):d(\"Refinar a +{n}\",{n:T+1})};\n  // 力力的祝福: offer the protection toggle for 二弟的閻魔刀 at +4 or more.\n  const renderLiliBlessing=()=>renderLiliBlessingSmith({item:r(s),character:t,pct:ic((r(s)?.refine??0)+1),translate:S,refresh:()=>renderDetail()});",
+      "marker": "<div class=\"ref-result ok\" role=\"status\">${n}</div>`,E.disabled=q||!(R>0)||Bl,E.textContent=q?d(\"Refinar\"):d(\"Refinar a +{n}\",{n:T+1})};\n  // 力力的祝福: offer the protection toggle for 二弟的閻魔刀 at +4 or more.\n  const renderLiliBlessing=()=>renderLiliBlessingSmith({item:r(s),character:t,pct:ic((r(s)?.refine??0)+1),translate:S,refresh:()=>renderDetail()});"
+    },
+    {
+      "id": "main-71",
+      "find": "function renderDetail() {\n    renderPiece();\n    renderControls();\n  }",
+      "replace": "function renderDetail() {\n    renderPiece();\n    renderControls();\n    renderLiliBlessing();\n  }",
+      "marker": "function renderDetail() {\n    renderPiece();\n    renderControls();\n    renderLiliBlessing();\n  }"
+    },
+    {
+      "id": "main-72",
+      "find": "const success = D_(item);",
+      "replace": "const success = refineWithLiliBlessing(item, t, D_).success;",
+      "marker": "const success = refineWithLiliBlessing(item, t, D_).success;"
+    },
+    {
+      "id": "main-73",
+      "find": "if (goal > j_() && A$(item)) prompt += `<div class=\"ref-warn\">${d(\"También se pierden sus gemas.\")}</div>`;",
+      "replace": "if (goal > j_() && A$(item)) prompt += `<div class=\"ref-warn\">${d(\"También se pierden sus gemas.\")}</div>`;\n    prompt += liliBlessingConfirmHtml(item, t, S);",
+      "marker": "if (goal > j_() && A$(item)) prompt += `<div class=\"ref-warn\">${d(\"También se pierden sus gemas.\")}</div>`;\n    prompt += liliBlessingConfirmHtml(item, t, S);"
     }
   ],
   "soul_linker": [
