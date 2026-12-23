@@ -42,7 +42,8 @@ test("the pet id is the monster id, the egg is its own item and the pet stands b
   assert.equal(isChungEPet({ id: "maya" }), false);
   assert.equal(isChungEPet(undefined), false);
   const sheet = JSON.parse(readFileSync(new URL("assets/sprites/chung_e_pet.json", front), "utf8"));
-  const tallest = Math.max(...sheet.actions.idle.dirs.flat().concat(sheet.actions.walk.dirs.flat()).map(i => sheet.frames[i][3]));
+  // Walk frames show the girl herself; the stand frames are taller because the soul floats above her.
+  const tallest = Math.max(...sheet.actions.walk.dirs.flat().map(i => sheet.frames[i][3]));
   const shown = tallest * CHUNG_E_PET.scale;
   assert.ok(shown > 45 && shown < 80, "about " + shown + " px against a player of about 88");
 });
@@ -55,17 +56,16 @@ test("the sheet and egg are wired into the asset manifest, four directions each 
   const monster = JSON.parse(readFileSync(new URL("assets/sprites/chung_e.json", front), "utf8"));
   const sheet = JSON.parse(readFileSync(new URL("assets/sprites/chung_e_pet.json", front), "utf8"));
   assert.equal(sheet.image, monster.image);
-  assert.deepEqual(Object.keys(sheet.actions), ["idle", "walk"]);
+  assert.deepEqual(Object.keys(sheet.actions), ["idle", "idle_body", "walk"]);
   assert.deepEqual(sheet.actions.walk.dirs, monster.actions.walk.dirs);
-  // The monster's own idle is a translucent 137 px apparition: a pet stands on a walk frame.
-  assert.notDeepEqual(sheet.actions.idle.dirs, monster.actions.idle.dirs);
+  // The pet stand is the monster's own stand, with the soul behind her (靈魂顯化, on by default).
+  assert.deepEqual(sheet.actions.idle.dirs, monster.actions.idle.dirs);
   for (const name of ["idle", "walk"]) {
     const dirs = sheet.actions[name].dirs;
     assert.equal(dirs.length, 8);
     assert.equal(new Set(dirs.map(d => d.join())).size, 4, "four distinct facings");
     for (const index of dirs.flat()) assert.ok(sheet.frames[index], "frame " + index);
   }
-  sheet.actions.idle.dirs.forEach((dir, facing) => assert.equal(dir[0], sheet.actions.walk.dirs[facing][0], "stands on the walk pose"));
   assert.deepEqual(sheet.actions.walk.sounds, {});
 });
 

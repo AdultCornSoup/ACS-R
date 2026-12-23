@@ -389,6 +389,24 @@
       "find": "rt=bd.filter(Me=>tx(Me,J))",
       "replace": "rt=bd.filter(Me=>tx(Me,J)||A.itemId===1199)",
       "marker": "rt=bd.filter(Me=>tx(Me,J)||A.itemId===1199)"
+    },
+    {
+      "id": "main-66",
+      "find": "import { createItemPages } from \"../standalone-item-pages.js\";\n",
+      "replace": "import { createItemPages } from \"../standalone-item-pages.js\";\nimport { applyChungESoul, chungESoulEnabled, mountChungESoul } from \"../standalone-chung-e-pet.js\";\n",
+      "marker": "import { applyChungESoul, chungESoulEnabled, mountChungESoul } from \"../standalone-chung-e-pet.js\";"
+    },
+    {
+      "id": "main-67",
+      "find": "this.sprite=new cs(re.sheet(Wo(e)),\"idle\"),this.sprite.scale.set(pet?.scale??.9)",
+      "replace": "fg(e)===\"chung_e\"&&applyChungESoul(re.sheetInfo(\"chung_e_pet\"),chungESoulEnabled(Ln())),this.sprite=new cs(re.sheet(Wo(e)),\"idle\"),this.sprite.scale.set(pet?.scale??.9)",
+      "marker": "fg(e)===\"chung_e\"&&applyChungESoul(re.sheetInfo(\"chung_e_pet\"),chungESoulEnabled(Ln())),this.sprite=new cs(re.sheet(Wo(e)),\"idle\"),this.sprite.scale.set(pet?.scale??.9)"
+    },
+    {
+      "id": "main-68",
+      "find": "</div></div>`,(Je=Z.querySelector(\"[data-pet-use]\"))",
+      "replace": "</div></div>`,mountChungESoul({root:Z,petId:ae.id,shownLook:pe?oo(ae.id,I):ae.id,readPets:Ln,writePets:ww,sheet:()=>re.sheetInfo(\"chung_e_pet\"),translate:S,onChange:()=>{for(const k of [...Fd.keys()])k.startsWith(\"chung_e_pet@\")&&Fd.delete(k);n(),De(),zh()}}),(Je=Z.querySelector(\"[data-pet-use]\"))",
+      "marker": "mountChungESoul({root:Z,petId:ae.id,shownLook:pe?oo(ae.id,I):ae.id,readPets:Ln,writePets:ww,sheet:()=>re.sheetInfo(\"chung_e_pet\"),translate:S,onChange:()=>{for(const k of [...Fd.keys()])k.startsWith(\"chung_e_pet@\")&&Fd.delete(k);n(),De(),zh()}}),"
     }
   ],
   "soul_linker": [
