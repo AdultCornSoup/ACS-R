@@ -527,6 +527,36 @@
       "find": "itemLevel(){return Ch(this.stageId)}itemTier(){return xn(this.stageId)}",
       "replace": "itemLevel(){return this.stageId===MOONCAKE_STAGE?resolveMaxItemLevel(We,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We)):Ch(this.stageId)}itemTier(){return this.stageId===MOONCAKE_STAGE?resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We):xn(this.stageId)}",
       "marker": "itemLevel(){return this.stageId===MOONCAKE_STAGE?resolveMaxItemLevel(We,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We)):Ch(this.stageId)}itemTier(){return this.stageId===MOONCAKE_STAGE?resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We):xn(this.stageId)}"
+    },
+    {
+      "id": "main-89",
+      "find": "import { createItemPages } from \"../standalone-item-pages.js\";",
+      "replace": "import { createItemPages } from \"../standalone-item-pages.js\";\nimport { withJobCosmeticLook, withJobCosmeticAppearance, renderJobCosmeticSlot, clearJobCosmeticPreview } from \"../standalone-job-cosmetic.js\";",
+      "marker": "from \"../standalone-job-cosmetic.js\";"
+    },
+    {
+      "id": "main-90",
+      "find": "  if (isStandaloneGame() && hasGlastAdvancement(character)) appearance.advancedOutfit = true;\n  return appearance;",
+      "replace": "  if (isStandaloneGame() && hasGlastAdvancement(character)) appearance.advancedOutfit = true;\n  return withJobCosmeticLook(character, appearance);",
+      "marker": "  if (isStandaloneGame() && hasGlastAdvancement(character)) appearance.advancedOutfit = true;\n  return withJobCosmeticLook(character, appearance);"
+    },
+    {
+      "id": "main-92",
+      "find": "    filters.querySelectorAll(\".inv-chip\").forEach(button => {\n      button.onclick = () => { he = button.dataset.s; us = undefined; yl(); };\n    });\n",
+      "replace": "    filters.querySelectorAll(\".inv-chip\").forEach(button => {\n      button.onclick = () => { he = button.dataset.s; us = undefined; yl(); };\n    });\n    if (renderJobCosmeticSlot({character:t,read:()=>t,slot:he,filters,slots:He,selectSlot:slot=>{he=slot;us=undefined;yl()},grid:Se(\"cp-cos\"),detail:Se(\"cp-cos-detail\"),preview:()=>Wh(wardrobe),save:n,compose:Ta,draw:Ui,gearOf:c=>Qs(c),lookOf:c=>characterSpriteLook(c),spriteJobOf:Cn})) return;\n",
+      "marker": "read:()=>t,slot:he,filters"
+    },
+    {
+      "id": "main-94",
+      "find": "...advancedOutfit?{advancedOutfit:true}:{},",
+      "replace": "...advancedOutfit?{advancedOutfit:true}:{},...withJobCosmeticAppearance(a,{}).jobCosmetic?{jobCosmetic:withJobCosmeticAppearance(a,{}).jobCosmetic}:{},",
+      "marker": "jobCosmetic:withJobCosmeticAppearance(a,{}).jobCosmetic"
+    },
+    {
+      "id": "main-93",
+      "find": "I===\"cos\"?(us=void 0,yl()):Wh()",
+      "replace": "I===\"cos\"?(us=void 0,yl()):(clearJobCosmeticPreview(),Wh())",
+      "marker": "(clearJobCosmeticPreview(),Wh())"
     }
   ],
   "soul_linker": [
@@ -655,6 +685,24 @@
       "find": "  return this.id === e.basicAttack ? interval / (1 + (e.stats.ext.basicAttackSpeed ?? 0)) : interval;\n}",
       "replace": "  const noahCd = this.id === e.basicAttack ? interval / (1 + (e.stats.ext.basicAttackSpeed ?? 0)) : interval;\n  return noahHeadpatCooldown(e.stats, noahCd);\n}",
       "marker": "return noahHeadpatCooldown(e.stats, noahCd);"
+    },
+    {
+      "id": "soul_linker-22",
+      "find": "import { advancedAppearance } from \"../standalone-advanced-outfits.js\";",
+      "replace": "import { advancedAppearance } from \"../standalone-advanced-outfits.js\";\nimport { jobCosmeticBody } from \"../standalone-job-cosmetic.js\";",
+      "marker": "import { advancedAppearance } from \"../standalone-advanced-outfits.js\";\nimport { jobCosmeticBody } from \"../standalone-job-cosmetic.js\";"
+    },
+    {
+      "id": "soul_linker-23",
+      "find": "  const bodyJob = appearance.bodyJob ?? baseJob;\n",
+      "replace": "  const bodyJob = jobCosmeticBody(job, look, gender, characters.bodies) ?? appearance.bodyJob ?? baseJob;\n",
+      "marker": "  const bodyJob = jobCosmeticBody(job, look, gender, characters.bodies) ?? appearance.bodyJob ?? baseJob;\n"
+    },
+    {
+      "id": "soul_linker-24",
+      "find": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n  ) : undefined;",
+      "replace": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n    ?? (appearance.bodyJob ? equipment?.weapons[appearance.bodyJob]?.[gender]?.[weapon] : undefined)\n  ) : undefined;",
+      "marker": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n    ?? (appearance.bodyJob ? equipment?.weapons[appearance.bodyJob]?.[gender]?.[weapon] : undefined)\n  ) : undefined;"
     }
   ]
 }
