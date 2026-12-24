@@ -22,6 +22,7 @@ import { BLEED_ON_HIT, HIT_DRAIN_FRACTION, METEOR_ON_HIT } from "../standalone-c
 import { ADVANCED_JOB_ATTRIBUTE_ATTACK_MULTIPLIER, applyAdvancedJobHp, applyMaxHpMultiplier } from "../standalone-advanced-progression.js";
 import { skillCardDamageMultiplier } from "../standalone-advanced-skills.js";
 import { advancedAppearance } from "../standalone-advanced-outfits.js";
+import { jobCosmeticBody } from "../standalone-job-cosmetic.js";
 import { supportTeam, skillHealing, hasInjuredPartyMate, sharePartyHealPulse, sharePartyHealingZone, partyPotionTarget, applyPartyPotion } from "../standalone-party-healing.js";
 import { registerMonkAssassinWeaponDrops } from "../standalone-weapon-drops.js"; import { PYRAMID_WAVES } from "../standalone-pyramid.js"; import { ORC_VILLAGE_WAVES, ORC_VILLAGE_MOB_LEVELS } from "../standalone-orc-village.js"; import { LABYRINTH_WAVES, LABYRINTH_MOB_LEVELS } from "../standalone-labyrinth.js"; import { XMAS_SCRIPT, XMAS_BOSS_IDS, XMAS_COSMETICS, registerXmasItemNames } from "../standalone-xmas.js";
 import { ANT_NEST_STAGE, ANT_NEST_SCRIPT } from "../standalone-ant-hell.js";
@@ -5571,7 +5572,7 @@ function _1(t,e){var a;return(a=Ma.manifest.characters.bodies[kP(t)])==null?void
   const { characters, equipment } = Ma.manifest;
   const baseJob = kP(job);
   const appearance = look.advancedOutfit === true ? advancedAppearance(job, gender, characters.bodies) : {};
-  const bodyJob = appearance.bodyJob ?? baseJob;
+  const bodyJob = jobCosmeticBody(job, look, gender, characters.bodies) ?? appearance.bodyJob ?? baseJob;
   const bodyPart = _1(bodyJob, gender);
   const headPart = lV(gender, look.hair);
   if (!bodyPart || !headPart) throw new Error(`Apariencia no disponible: ${job} ${gender} pelo ${look.hair}`);
@@ -5583,6 +5584,7 @@ function _1(t,e){var a;return(a=Ma.manifest.characters.bodies[kP(t)])==null?void
     ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)
     ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]
     ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]
+    ?? (appearance.bodyJob ? equipment?.weapons[appearance.bodyJob]?.[gender]?.[weapon] : undefined)
   ) : undefined;
   const shieldPath = shield ? (
     equipment?.shields[bodyJob]?.[gender]?.[shield] ?? equipment?.shields[baseJob]?.[gender]?.[shield]
