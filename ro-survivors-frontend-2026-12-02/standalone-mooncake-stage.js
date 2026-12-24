@@ -34,8 +34,34 @@ export const KING_CARD_CHANCE = 0.03;
 export const POISON_CHANCE = 0.1;
 export const POISON_TINT = 0x9a6fd0;          // 中毒綠紫
 export const POISON_AURA = 0x7cff4a;          // 辨識用綠色光環
-export const MOONCAKE_ITEM_LEVEL = 68;        // 活體實驗研究所 64–68
-export const MOONCAKE_ITEM_TIER = 4;
+// 月餅關卡掉落的裝備與「力力的禮物」開出的裝備固定為遊戲目前的最高 Tier，
+// 之後遊戲加入更高 Tier（Tier 表新增條目或新關卡帶更高 tier）時會自動跟著提升，不寫死數字。
+const tierNumbers = list => [...(list ?? [])].map(e => Number(e && typeof e === "object" ? e.tier : e))
+  .filter(t => Number.isInteger(t) && t > 0);
+
+// tierTable：遊戲的裝備 Tier 表（soul_linker 的 Wb，每項 { tier, mult, ... }）；
+// stages：關卡選單定義（main 的 We，每項 { tier, levels }）。
+// 取兩者中的最高 Tier；兩者都沒有時為 1。
+export function resolveMaxEquipmentTier(tierTable, stages) {
+  const table = tierNumbers(tierTable);
+  const stage = tierNumbers(stages);
+  const all = [...table, ...stage];
+  return all.length ? Math.max(...all) : 1;
+}
+
+// 與最高 Tier 對應的裝備等級：所有 tier 等於最高 Tier 的關卡中，等級區間上限的最大值
+// （例如目前 Tier 4 的最高關卡為 76–80 → 80）。沒有這類關卡時改取所有關卡的最高等級，再沒有則為 1。
+export function resolveMaxItemLevel(stages, tier = resolveMaxEquipmentTier(null, stages)) {
+  const top = stage => {
+    const nums = String(stage?.levels ?? "").match(/\d+/g);
+    return nums ? Number(nums[nums.length - 1]) : 0;
+  };
+  const list = [...(stages ?? [])].filter(s => s && typeof s === "object");
+  const same = list.filter(s => Number(s.tier) === tier).map(top);
+  const pool = same.some(n => n > 0) ? same : list.map(top);
+  const best = Math.max(0, ...pool);
+  return best > 0 ? best : 1;
+}
 
 export const QUALITY_NAMES = Object.freeze(["普通", "精良", "稀有", "史詩", "傳說", "聖物"]);
 export const QUALITY_COLORS = Object.freeze(["#cfcfcf", "#6fcf6f", "#5aa9ff", "#b46bff", "#ff9f2e", "#ff4fd8"]);
