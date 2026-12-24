@@ -3,8 +3,8 @@
     {
       "id": "main-01",
       "find": "presets.js\";\nimport { cr",
-      "replace": "presets.js\";\nimport { mountLili, liliStatBonus } from \"../standalone-lili.js\";\nimport { petTransmogLook, mountPetTransmog } from \"../standalone-pet-transmog.js\";\nimport { petDisplayName } from \"../standalone-pet-names.js\";\nimport { CHUNG_E_ID, CHUNG_E_EGG, CHUNG_E_PET, chungEBonuses, isChungEPet } from \"../standalone-chung-e-pet.js\";\nimport { ERDI_STAGE, ERDI_EGG, ERDI_BONUSES, ERDI_PET, ERDI_SCRIPT, ERDI_MONSTER, mountErdi, erdiTick, erdiGuard, erdiBlocksHurt, erdiPetAllowed, erdiSettlementExpMult, erdiDropRate } from \"../standalone-erdi.js\";\nimport { mountErdiSkill, erdiRoarBuffInfo, erdiSkillLabel, ERDI_SKILL } from \"../standalone-erdi-skill.js\";\nimport { ENMA_ID, registerEnmaGear, makeEnmaItem, armEnma, enmaTick, enmaName } from \"../standalone-enma.js\";\nimport { ENMA_FORMLESS, enmaFormlessName, enmaFormlessDesc } from \"../standalone-enma-formless.js\";\nimport { NOAH_JOB_ID, NOAH_UNLOCK_COST, isNoahJob, isNoahCharacter, noahStatBonus, noahJobCap, noahTier, isNoahUnlocked, unlockNoahWithKafra, noahLangText, noahBanishLabel, noahBanishTitle, canNoahBanishCard, performNoahBanish, drawNoahCanvasAura, createNoahPixiAura, armNoah, noahTick } from \"../standalone-noah.js\";\nimport { cr",
-      "marker": "presets.js\";\nimport { mountLili, liliStatBonus } from \"../standalone-lili.js\";\nimport { petTransmogLook, mountPetTransmog } from \"../standalone-pet-transmog.js\";\nimport { petDisplayName } from \"../standalone-pet-names.js\";\nimport { CHUNG_E_ID, CHUNG_E_EGG, CHUNG_E_PET, chungEBonuses, isChungEPet } from \"../standalone-chung-e-pet.js\";\nimport { ERDI_STAGE, ERDI_EGG, ERDI_BONUSES, ERDI_PET, ERDI_SCRIPT, ERDI_MONSTER, mountErdi, erdiTick, erdiGuard, erdiBlocksHurt, erdiPetAllowed, erdiSettlementExpMult, erdiDropRate } from \"../standalone-erdi.js\";\nimport { mountErdiSkill, erdiRoarBuffInfo, erdiSkillLabel, ERDI_SKILL } from \"../standalone-erdi-skill.js\";\nimport { ENMA_ID, registerEnmaGear, makeEnmaItem, armEnma, enmaTick, enmaName } from \"../standalone-enma.js\";\nimport { ENMA_FORMLESS, enmaFormlessName, enmaFormlessDesc } from \"../standalone-enma-formless.js\";\nimport { NOAH_JOB_ID, NOAH_UNLOCK_COST, isNoahJob, isNoahCharacter, noahStatBonus, noahJobCap, noahTier, isNoahUnlocked, unlockNoahWithKafra, noahLangText, noahBanishLabel, noahBanishTitle, canNoahBanishCard, performNoahBanish, drawNoahCanvasAura, createNoahPixiAura, armNoah, noahTick } from \"../standalone-noah.js\";\nimport { cr"
+      "replace": "presets.js\";\nimport { mountLili, liliStatBonus } from \"../standalone-lili.js\";\nimport { petTransmogLook, mountPetTransmog } from \"../standalone-pet-transmog.js\";\nimport { petDisplayName } from \"../standalone-pet-names.js\";\nimport { CHUNG_E_ID, CHUNG_E_EGG, CHUNG_E_PET, chungEBonuses, isChungEPet } from \"../standalone-chung-e-pet.js\";\nimport { ERDI_STAGE, ERDI_EGG, ERDI_BONUSES, ERDI_PET, ERDI_SCRIPT, ERDI_MONSTER, mountErdi, erdiTick, erdiGuard, erdiBlocksHurt, erdiPetAllowed, erdiSettlementExpMult, erdiDropRate } from \"../standalone-erdi.js\";\nimport { mountErdiSkill, erdiRoarBuffInfo, erdiSkillLabel, ERDI_SKILL } from \"../standalone-erdi-skill.js\";\nimport { ENMA_ID, registerEnmaGear, makeEnmaItem, armEnma, enmaTick, enmaName } from \"../standalone-enma.js\";\nimport { ENMA_FORMLESS, enmaFormlessName, enmaFormlessDesc } from \"../standalone-enma-formless.js\";\nimport { NOAH_JOB_ID, NOAH_UNLOCK_COST, isNoahJob, isNoahCharacter, noahStatBonus, noahJobCap, noahTier, isNoahUnlocked, unlockNoahWithKafra, noahLangText, noahBanishLabel, noahBanishTitle, canNoahBanishCard, performNoahBanish, hasVisibleNoahAura, drawNoahCanvasAura, createNoahPixiAura, syncNoahTownAura, mountNoahAuraToggles, noahSlotDraw, armNoah, noahTick } from \"../standalone-noah.js\";\nimport { cr",
+      "marker": "presets.js\";\nimport { mountLili, liliStatBonus } from \"../standalone-lili.js\";\nimport { petTransmogLook, mountPetTransmog } from \"../standalone-pet-transmog.js\";\nimport { petDisplayName } from \"../standalone-pet-names.js\";\nimport { CHUNG_E_ID, CHUNG_E_EGG, CHUNG_E_PET, chungEBonuses, isChungEPet } from \"../standalone-chung-e-pet.js\";\nimport { ERDI_STAGE, ERDI_EGG, ERDI_BONUSES, ERDI_PET, ERDI_SCRIPT, ERDI_MONSTER, mountErdi, erdiTick, erdiGuard, erdiBlocksHurt, erdiPetAllowed, erdiSettlementExpMult, erdiDropRate } from \"../standalone-erdi.js\";\nimport { mountErdiSkill, erdiRoarBuffInfo, erdiSkillLabel, ERDI_SKILL } from \"../standalone-erdi-skill.js\";\nimport { ENMA_ID, registerEnmaGear, makeEnmaItem, armEnma, enmaTick, enmaName } from \"../standalone-enma.js\";\nimport { ENMA_FORMLESS, enmaFormlessName, enmaFormlessDesc } from \"../standalone-enma-formless.js\";\nimport { NOAH_JOB_ID, NOAH_UNLOCK_COST, isNoahJob, isNoahCharacter, noahStatBonus, noahJobCap, noahTier, isNoahUnlocked, unlockNoahWithKafra, noahLangText, noahBanishLabel, noahBanishTitle, canNoahBanishCard, performNoahBanish, hasVisibleNoahAura, drawNoahCanvasAura, createNoahPixiAura, syncNoahTownAura, mountNoahAuraToggles, noahSlotDraw, armNoah, noahTick } from \"../standalone-noah.js\";\nimport { cr"
     },
     {
       "id": "main-02",
@@ -321,20 +321,20 @@
     {
       "id": "main-54",
       "find": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{",
-      "replace": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),(()=>{const nt=noahTier(Ht);if(nt>=2){const na=createNoahPixiAura({Container:be,Graphics:no,Sprite:ja,Texture:Mn},nt);if(na){this.player.view.addChildAt(na.view,0);this._noahTownAura=na}}})(),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{",
-      "marker": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),(()=>{const nt=noahTier(Ht);if(nt>=2){const na=createNoahPixiAura({Container:be,Graphics:no,Sprite:ja,Texture:Mn},nt);if(na){this.player.view.addChildAt(na.view,0);this._noahTownAura=na}}})(),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{"
+      "replace": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),syncNoahTownAura(this,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},Ht??st(pc)),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{",
+      "marker": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),syncNoahTownAura(this,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},Ht??st(pc)),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{"
     },
     {
       "id": "main-55",
       "find": "),this.player=o,this.entityLayer.addChild(o.view),t&&(this.look=t,(i=this.net)==null||i.send({",
-      "replace": "),this.player=o,(()=>{const nt=noahTier(Ht);if(nt>=2){const na=createNoahPixiAura({Container:be,Graphics:no,Sprite:ja,Texture:Mn},nt);if(na){o.view.addChildAt(na.view,0);this._noahTownAura=na}}})(),this.entityLayer.addChild(o.view),t&&(this.look=t,(i=this.net)==null||i.send({",
-      "marker": "),this.player=o,(()=>{const nt=noahTier(Ht);if(nt>=2){const na=createNoahPixiAura({Container:be,Graphics:no,Sprite:ja,Texture:Mn},nt);if(na){o.view.addChildAt(na.view,0);this._noahTownAura=na}}})(),this.entityLayer.addChild(o.view),t&&(this.look=t,(i=this.net)==null||i.send({"
+      "replace": "),this.player=o,syncNoahTownAura(this,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},Ht??st(pc)),this.entityLayer.addChild(o.view),t&&(this.look=t,(i=this.net)==null||i.send({",
+      "marker": "),this.player=o,syncNoahTownAura(this,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},Ht??st(pc)),this.entityLayer.addChild(o.view),t&&(this.look=t,(i=this.net)==null||i.send({"
     },
     {
       "id": "main-56",
       "find": "[i,r]=this.inPlaza(i,r),[n.x,n.y]=this.walk?this.walk.resolve(n.x,n.y,i,r):[i,r],n.update(e,t,s),(u=this.pet)==null||u.update(e,n.x,n.y,this.walk?(h,m,f,g)=>this.walk.resolve(h,m,...this.inPlaza(f,g)):void 0),this.sendPosition(e),this.emotes=this.emotes.filter(h=>(!h.destroyed&&!h.finished&&h.update(e*1e3),h.destroyed||h.finished?(h.destroyed||h.destroy(),!1):!0));",
-      "replace": "[i,r]=this.inPlaza(i,r),[n.x,n.y]=this.walk?this.walk.resolve(n.x,n.y,i,r):[i,r],n.update(e,t,s),this._noahTownAura?.update(e),(u=this.pet)==null||u.update(e,n.x,n.y,this.walk?(h,m,f,g)=>this.walk.resolve(h,m,...this.inPlaza(f,g)):void 0),this.sendPosition(e),this.emotes=this.emotes.filter(h=>(!h.destroyed&&!h.finished&&h.update(e*1e3),h.destroyed||h.finished?(h.destroyed||h.destroy(),!1):!0));",
-      "marker": "[i,r]=this.inPlaza(i,r),[n.x,n.y]=this.walk?this.walk.resolve(n.x,n.y,i,r):[i,r],n.update(e,t,s),this._noahTownAura?.update(e),(u=this.pet)==null||u.update(e,n.x,n.y,this.walk?(h,m,f,g)=>this.walk.resolve(h,m,...this.inPlaza(f,g)):void 0),this.sendPosition(e),this.emotes=this.emotes.filter(h=>(!h.destroyed&&!h.finished&&h.update(e*1e3),h.destroyed||h.finished?(h.destroyed||h.destroy(),!1):!0));"
+      "replace": "[i,r]=this.inPlaza(i,r),[n.x,n.y]=this.walk?this.walk.resolve(n.x,n.y,i,r):[i,r],n.update(e,t,s),this._noahTownAura?.update(e,this.world3d),(u=this.pet)==null||u.update(e,n.x,n.y,this.walk?(h,m,f,g)=>this.walk.resolve(h,m,...this.inPlaza(f,g)):void 0),this.sendPosition(e),this.emotes=this.emotes.filter(h=>(!h.destroyed&&!h.finished&&h.update(e*1e3),h.destroyed||h.finished?(h.destroyed||h.destroy(),!1):!0));",
+      "marker": "[i,r]=this.inPlaza(i,r),[n.x,n.y]=this.walk?this.walk.resolve(n.x,n.y,i,r):[i,r],n.update(e,t,s),this._noahTownAura?.update(e,this.world3d),(u=this.pet)==null||u.update(e,n.x,n.y,this.walk?(h,m,f,g)=>this.walk.resolve(h,m,...this.inPlaza(f,g)):void 0),this.sendPosition(e),this.emotes=this.emotes.filter(h=>(!h.destroyed&&!h.finished&&h.update(e*1e3),h.destroyed||h.finished?(h.destroyed||h.destroy(),!1):!0));"
     },
     {
       "id": "main-57",
@@ -482,12 +482,48 @@
     },
     {
       "id": "main-81",
+      "find": "{compose:Ta,bounds:IE,draw:Ui,animate:E1}",
+      "replace": "{compose:Ta,bounds:IE,draw:noahSlotDraw(Ui,C),animate:E1}",
+      "marker": "{compose:Ta,bounds:IE,draw:noahSlotDraw(Ui,C),animate:E1}"
+    },
+    {
+      "id": "main-82",
+      "find": "const ae=Math.floor((Z-P)/120);if(Xg&&ae!==ud){ud=ae;const pe=Xg,de=pe.getContext(\"2d\");de.clearRect(0,0,pe.width,pe.height),dd&&Ui(de,dd,dd.weapon||dd.shield?\"ready\":\"walk\",Yg,ae,pe.width/2,pe.height*.76,1.5)}",
+      "replace": "const ae=Math.floor((Z-P)/120),nf=hasVisibleNoahAura(t)?Math.floor((Z-P)/33):ae;if(Xg&&nf!==ud){ud=nf;const pe=Xg,de=pe.getContext(\"2d\");de.clearRect(0,0,pe.width,pe.height),dd&&(drawNoahCanvasAura(de,pe.width/2,pe.height*.76,t,(Z-P)/1e3,.76),Ui(de,dd,dd.weapon||dd.shield?\"ready\":\"walk\",Yg,ae,pe.width/2,pe.height*.76,1.5))}",
+      "marker": "const ae=Math.floor((Z-P)/120),nf=hasVisibleNoahAura(t)?Math.floor((Z-P)/33):ae;if(Xg&&nf!==ud)"
+    },
+    {
+      "id": "main-83",
+      "find": "Ja=()=>{r(),z(),J(),ht(),De(),yl(),zh(),Uh()}",
+      "replace": "Ja=()=>{r(),z(),J(),ht(),De(),yl(),zh(),Uh(),mountNoahAuraToggles({read:()=>t,equipRoot:Se(\"cp-avatar\")?.parentElement,cosRoot:Se(\"cp-cos-avatar\")?.parentElement,save:n,onChange:()=>{ud=-1,ce&&syncNoahTownAura(ce,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},t)}})}",
+      "marker": "Ja=()=>{r(),z(),J(),ht(),De(),yl(),zh(),Uh(),mountNoahAuraToggles("
+    },
+    {
+      "id": "main-84",
+      "find": "l&&Ui(m,l,\"idle\",r,Math.floor(E/120),h.width/2,h.height-30,2)",
+      "replace": "l&&(drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95),Ui(m,l,\"idle\",r,Math.floor(E/120),h.width/2,h.height-30,2))",
+      "marker": "l&&(drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95),Ui(m,l,\"idle\",r,Math.floor(E/120),h.width/2,h.height-30,2))"
+    },
+    {
+      "id": "main-85",
+      "find": "pc=a,document.body.classList.add(\"in-lobby\")",
+      "replace": "pc=a,syncNoahTownAura(ce,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},st(pc)),document.body.classList.add(\"in-lobby\")",
+      "marker": "pc=a,syncNoahTownAura(ce,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},st(pc)),document.body.classList.add(\"in-lobby\")"
+    },
+    {
+      "id": "main-86",
+      "find": "pc = characterId;\n    document.body.classList.add(\"in-lobby\");",
+      "replace": "pc = characterId;\n    syncNoahTownAura(lobby,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},character);\n    document.body.classList.add(\"in-lobby\");",
+      "marker": "syncNoahTownAura(lobby,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},character);"
+    },
+    {
+      "id": "main-87",
       "find": "hU as $q}from\"./soul_linker-JI7_ZzFw.js\";",
       "replace": "hU as $q,bq as EQUIPMENT_TIER_TABLE}from\"./soul_linker-JI7_ZzFw.js\";",
       "marker": "hU as $q,bq as EQUIPMENT_TIER_TABLE}from\"./soul_linker-JI7_ZzFw.js\";"
     },
     {
-      "id": "main-82",
+      "id": "main-88",
       "find": "itemLevel(){return Ch(this.stageId)}itemTier(){return xn(this.stageId)}",
       "replace": "itemLevel(){return this.stageId===MOONCAKE_STAGE?resolveMaxItemLevel(We,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We)):Ch(this.stageId)}itemTier(){return this.stageId===MOONCAKE_STAGE?resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We):xn(this.stageId)}",
       "marker": "itemLevel(){return this.stageId===MOONCAKE_STAGE?resolveMaxItemLevel(We,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We)):Ch(this.stageId)}itemTier(){return this.stageId===MOONCAKE_STAGE?resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We):xn(this.stageId)}"
@@ -497,8 +533,8 @@
     {
       "id": "soul_linker-01",
       "find": "import { isProgressKey, progress",
-      "replace": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress",
-      "marker": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress"
+      "replace": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees, noahHeadpatCooldown } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress",
+      "marker": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees, noahHeadpatCooldown } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress"
     },
     {
       "id": "soul_linker-02",
@@ -613,6 +649,12 @@
       "find": ",5)]},Ta)]);export{Mn as Active",
       "replace": ",5)]},Ta)]);registerNoahTalentTrees({registerTree:cr,firstSkillsByJob:XT,secondSkillsByJob:Dp,skillsRegistry:rt,helpers:{P,se,la,cs}});\nexport{Mn as Active",
       "marker": ",5)]},Ta)]);registerNoahTalentTrees({registerTree:cr,firstSkillsByJob:XT,secondSkillsByJob:Dp,skillsRegistry:rt,helpers:{P,se,la,cs}});\nexport{Mn as Active"
+    },
+    {
+      "id": "soul_linker-21",
+      "find": "  return this.id === e.basicAttack ? interval / (1 + (e.stats.ext.basicAttackSpeed ?? 0)) : interval;\n}",
+      "replace": "  const noahCd = this.id === e.basicAttack ? interval / (1 + (e.stats.ext.basicAttackSpeed ?? 0)) : interval;\n  return noahHeadpatCooldown(e.stats, noahCd);\n}",
+      "marker": "return noahHeadpatCooldown(e.stats, noahCd);"
     }
   ]
 }

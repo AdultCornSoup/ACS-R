@@ -49,6 +49,39 @@ export function noahTier(character) {
   return 0;
 }
 
+export function noahAuraSettings(character) {
+  const tier = noahTier(character);
+  const cfg = character?.noahAura;
+  return {
+    rabbitWalker: tier >= 2 && cfg?.rabbitWalker !== false,
+    supernova: tier >= 3 && cfg?.supernova !== false,
+  };
+}
+
+export function setNoahAuraSetting(character, key, enabled) {
+  if (!character || typeof character !== "object") return null;
+  if (key !== "rabbitWalker" && key !== "supernova") return null;
+  const prev = character.noahAura && typeof character.noahAura === "object" ? character.noahAura : {};
+  character.noahAura = { ...prev, [key]: Boolean(enabled) };
+  return noahAuraSettings(character);
+}
+
+export function hasVisibleNoahAura(character) {
+  const s = noahAuraSettings(character);
+  return s.rabbitWalker || s.supernova;
+}
+
+function resolveNoahAuraFlags(tierOrChar, options = null) {
+  if (tierOrChar && typeof tierOrChar === "object") {
+    return noahAuraSettings(tierOrChar);
+  }
+  const tier = Number(tierOrChar) || 0;
+  return {
+    rabbitWalker: tier >= 2 && options?.rabbitWalker !== false,
+    supernova: tier >= 3 && options?.supernova !== false,
+  };
+}
+
 export function noahBodyForWeapon(wtype) {
   if (!wtype) return "noah";
   return NOAH_RANGED_WTYPES.has(wtype) ? "noah_ball" : "noah_bag";
@@ -162,6 +195,24 @@ const SECOND_BRANCH_JOBS = [
   ["hunter", "bard", "assassin", "rogue"],
 ];
 
+// 哈亞酷 / 摸頭哈亞酷 (Noah 1st-job omni passives)
+export const HAYAKU_MAX_RANK = 10;
+export const HAYAKU_HASTE_PER_RANK = 0.10;
+export const HEADPAT_HAYAKU_MAX_RANK = 10;
+export const HEADPAT_HAYAKU_CUT_PER_RANK = 0.05;
+
+export function headpatHayakuCooldownMult(rank) {
+  const r = Math.max(0, Math.min(HEADPAT_HAYAKU_MAX_RANK, Math.floor(Number(rank) || 0)));
+  return Math.round((1 - HEADPAT_HAYAKU_CUT_PER_RANK * r) * 1000) / 1000;
+}
+
+// Applied by the shared skill cooldown formula (soul_linker finalCooldown),
+// which covers every skill and the basic attack of every battle mode.
+export function noahHeadpatCooldown(stats, cooldown) {
+  const mult = stats?.ext?.noahHeadpatCdMult;
+  return typeof mult === "number" && mult > 0 && mult < 1 ? cooldown * mult : cooldown;
+}
+
 export function registerNoahTalentTrees({ registerTree, firstSkillsByJob, secondSkillsByJob, skillsRegistry, helpers }) {
   const { P, se, la, cs } = helpers;
 
@@ -269,6 +320,22 @@ export function registerNoahTalentTrees({ registerTree, firstSkillsByJob, second
       stat: (s, r) => { s.area = (s.area ?? 0) + 0.05 * r; },
       desc: r => `所有技能範圍 +${r * 5}%。`,
     }),
+    // 哈亞酷: +10 冷卻縮減 (Haste points) per rank; 10/10 = +100.
+    // Haste is stored as a fraction in the game (100 points = 1.0), and
+    // cooldown = base / (1 + haste), the same unit as potions/blessings/AGI.
+    P(2, 2, "omni_hayaku", {
+      name: "哈亞酷", icon: "al_incagi", maxRank: HAYAKU_MAX_RANK,
+      stat: (s, r) => { s.haste += HAYAKU_HASTE_PER_RANK * r; },
+      desc: r => `冷卻縮減 +${Math.round(r * HAYAKU_HASTE_PER_RANK * 100)}（每級 +10，滿級 ${HAYAKU_MAX_RANK} 級共 +${Math.round(HAYAKU_MAX_RANK * HAYAKU_HASTE_PER_RANK * 100)}）。`,
+    }),
+    // 摸頭哈亞酷: requires 哈亞酷 10/10 (req must be maxed). Each rank shortens
+    // every skill and basic-attack cooldown by another 5% via an independent
+    // multiplier stored on stats.ext; 10/10 = x0.5.
+    P(2, 3, "omni_headpat_hayaku", {
+      name: "摸頭哈亞酷", icon: "pr_suffragium", maxRank: HEADPAT_HAYAKU_MAX_RANK,
+      stat: (s, r) => { (s.ext ??= {}).noahHeadpatCdMult = headpatHayakuCooldownMult(r); },
+      desc: r => `進入戰鬥後，所有技能與普攻的冷卻再 ×${headpatHayakuCooldownMult(r).toFixed(2)}（每級額外縮短 5%，滿級 ${HEADPAT_HAYAKU_MAX_RANK} 級無條件減半 ×0.50，不受冷卻縮減影響）。需先將「哈亞酷」點滿 ${HAYAKU_MAX_RANK}/${HAYAKU_MAX_RANK}。`,
+    }, "omni_hayaku"),
   ];
   firstBranches.push({
     name: "全能被動",
@@ -491,46 +558,79 @@ function rwCanvasAdapter(ctx) {
 }
 
 // 2D Canvas aura overlay for Character Creation / Select / Info previews
-export function drawNoahCanvasAura(ctx, cx, cy, tier, timeSec, scale = 1) {
-  if (!ctx || tier < 2) return;
+export function drawNoahCanvasAura(ctx, cx, cy, tierOrChar, timeSec, scale = 1, options = null) {
+  if (!ctx) return;
+  const { rabbitWalker: showRW, supernova: showSN } = resolveNoahAuraFlags(tierOrChar, options);
+  if (!showRW && !showSN) return;
   ctx.save();
   if (scale !== 1) { ctx.translate(cx, cy); ctx.scale(scale, scale); ctx.translate(-cx, -cy); }
-  if (tier >= 2) {
-    // 2nd job 兔行者 (and 超新星諾亞): pink-and-gold heart-lace magic circle + swirling ribbons + floating hearts
+  if (showRW) {
+    // 2nd job 兔行者 (and 超新星諾亞 when enabled): pink-and-gold heart-lace magic circle + swirling ribbons + floating hearts
     drawRabbitWalkerAura(rwCanvasAdapter(ctx), cx, cy, timeSec, 1.45);
   }
-  if (tier >= 3) {
-    // Advanced job 超新星諾亞: keeps the full 兔行者 aura (drawn above) and adds its
-    // own radiant glow + upright vertical starry halo ring behind the back.
-    // Advanced job 超新星諾亞: radiant glow + rotating starry constellation ring
-    const pulse = 0.9 + 0.1 * Math.sin(timeSec * 4.0);
-    // Radiant aura behind body
-    const bodyGrad = ctx.createRadialGradient(cx, cy - 58, 10, cx, cy - 58, 78 * pulse);
-    bodyGrad.addColorStop(0, "rgba(255, 245, 210, 0.42)");
-    bodyGrad.addColorStop(0.5, "rgba(255, 150, 225, 0.28)");
+  if (showSN) {
+    // Advanced job 超新星諾亞: breathing nebula glow + counter-rotating starry constellation halos + orbiting stars & rising starlight motes
+    const pulse = 0.88 + 0.12 * Math.sin(timeSec * 3.4);
+    const shimmer = 0.85 + 0.15 * Math.sin(timeSec * 5.2 + 0.7);
+    const hx = cx, hy = cy - 58 + Math.sin(timeSec * 2.1) * 2.5, R = 66;
+    const bodyGrad = ctx.createRadialGradient(hx, hy, 8, hx, hy, 82 * pulse);
+    bodyGrad.addColorStop(0, "rgba(255, 248, 220, " + (0.44 * shimmer).toFixed(3) + ")");
+    bodyGrad.addColorStop(0.5, "rgba(255, 150, 225, " + (0.30 * shimmer).toFixed(3) + ")");
     bodyGrad.addColorStop(1, "rgba(130, 180, 255, 0)");
     ctx.fillStyle = bodyGrad;
     ctx.beginPath();
-    ctx.arc(cx, cy - 58, 78 * pulse, 0, Math.PI * 2);
+    ctx.arc(hx, hy, 82 * pulse, 0, Math.PI * 2);
     ctx.fill();
-    // Upright vertical starry halo ring standing behind Noah's back
-    const hx = cx, hy = cy - 58, R = 66;
-    ctx.strokeStyle = "rgba(255, 226, 140, 0.95)";
+
+    // Outer golden halo ring with subtle breathing radius
+    const R1 = R * (0.97 + 0.03 * Math.sin(timeSec * 2.6));
+    ctx.strokeStyle = "rgba(255, 226, 140, " + (0.85 + 0.15 * shimmer).toFixed(3) + ")";
     ctx.lineWidth = 3.0;
     ctx.beginPath();
-    ctx.arc(hx, hy, R, 0, Math.PI * 2);
+    ctx.arc(hx, hy, R1, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = "rgba(180, 225, 255, 0.6)";
-    ctx.lineWidth = 1.2;
+
+    // Rotating luminous arc highlights along outer halo
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 252, 230, 0.9)";
+    ctx.lineWidth = 3.8;
+    for (let k = 0; k < 3; k++) {
+      const a0 = timeSec * 1.15 + (k * Math.PI * 2) / 3;
+      ctx.beginPath();
+      ctx.arc(hx, hy, R1, a0, a0 + 0.55);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Counter-rotating dashed celestial inner ring
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(-timeSec * 0.75);
+    ctx.strokeStyle = "rgba(180, 225, 255, 0.72)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 6]);
     ctx.beginPath();
-    ctx.arc(hx, hy, R - 8, 0, Math.PI * 2);
+    ctx.arc(0, 0, R - 8, 0, Math.PI * 2);
     ctx.stroke();
-    // Twinkling 4-point stars orbiting along the vertical halo
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Orbiting twinkling 4-point stars + trailing stardust
     for (let i = 0; i < 6; i++) {
-      const a = timeSec * 1.6 + (i * Math.PI * 2) / 6;
-      const sx = hx + Math.cos(a) * R;
-      const sy = hy + Math.sin(a) * R;
-      const r = 5.2 + 2.0 * Math.sin(timeSec * 5 + i);
+      const a = timeSec * 1.65 + (i * Math.PI * 2) / 6;
+      const sx = hx + Math.cos(a) * R1;
+      const sy = hy + Math.sin(a) * R1;
+      const r = 5.0 + 2.2 * Math.sin(timeSec * 5.2 + i * 1.1);
+      // Soft trailing motes behind each orbiting star
+      for (let tr = 1; tr <= 2; tr++) {
+        const ta = a - tr * 0.14;
+        const tx = hx + Math.cos(ta) * R1;
+        const ty = hy + Math.sin(ta) * R1;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,246,204," + (0.55 - tr * 0.18) + ")" : "rgba(184,228,255," + (0.55 - tr * 0.18) + ")";
+        ctx.beginPath();
+        ctx.arc(tx, ty, 2.4 - tr * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.fillStyle = i % 2 === 0 ? "#fff6cc" : "#b8e4ff";
       ctx.beginPath();
       ctx.moveTo(sx, sy - r);
@@ -542,6 +642,19 @@ export function drawNoahCanvasAura(ctx, cx, cy, tier, timeSec, scale = 1) {
       ctx.lineTo(sx - r, sy);
       ctx.lineTo(sx - r * 0.35, sy - r * 0.35);
       ctx.closePath();
+      ctx.fill();
+    }
+
+    // Rising starlight motes drifting upward around Noah
+    for (let m = 0; m < 6; m++) {
+      const cycle = ((timeSec * 0.45 + m * 0.167) % 1);
+      const fade = Math.sin(cycle * Math.PI);
+      const mx = hx + Math.sin(timeSec * 1.5 + m * 2.1) * (42 + (m % 3) * 10);
+      const my = (cy - 10) - cycle * 96;
+      const mr = 1.6 + 1.4 * fade;
+      ctx.fillStyle = m % 2 === 0 ? "rgba(255,244,196," + (0.75 * fade).toFixed(3) + ")" : "rgba(190,230,255," + (0.75 * fade).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(mx, my, mr, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -557,12 +670,16 @@ const NOAH_AURA_CANVAS = { w: 300, h: 300, ax: 150, ay: 200 };
 // Preview canvases draw Noah at 2.2x with the canvas aura sized for that; in the
 // world Noah is drawn at 1x.
 const NOAH_AURA_WORLD_SCALE = 1 / 1.9;
+const NOAH_AURA_REDRAW_INTERVAL = 1 / 24;
 
-export function createNoahPixiAura(PIXI, tier) {
-  if (!PIXI || tier < 2) return null;
+export function createNoahPixiAura(PIXI, tierOrChar, options = null) {
+  if (!PIXI) return null;
+  const flags = resolveNoahAuraFlags(tierOrChar, options);
+  if (!flags.rabbitWalker && !flags.supernova) return null;
   const root = new PIXI.Container();
   root.label = "noah-aura";
   let t = 0;
+  let accum = NOAH_AURA_REDRAW_INTERVAL;
 
   if (PIXI.Sprite && PIXI.Texture && typeof document !== "undefined") {
     const { w, h, ax, ay } = NOAH_AURA_CANVAS;
@@ -574,22 +691,38 @@ export function createNoahPixiAura(PIXI, tier) {
     sprite.anchor.set(ax / w, ay / h);
     sprite.label = "noah-aura-sprite";
     root.addChild(sprite);
-    function update(dt) {
-      t += dt || 0.016;
+    function syncThreeTexture(world3d) {
+      if (!world3d || !texture.source) return;
+      const batch = world3d.batches?.get(texture.source) ?? world3d.softBatches?.get(texture.source);
+      const threeTex = batch?.mesh?.material?.uniforms?.map?.value;
+      if (threeTex) threeTex.needsUpdate = true;
+    }
+    function update(dt, world3d) {
+      const step = dt || 0;
+      t += step;
+      accum += step;
+      if (step > 0 && accum < NOAH_AURA_REDRAW_INTERVAL) return;
+      accum = 0;
       ctx.clearRect(0, 0, w, h);
-      drawNoahCanvasAura(ctx, ax, ay, tier, t, NOAH_AURA_WORLD_SCALE);
+      drawNoahCanvasAura(ctx, ax, ay, flags.supernova ? 3 : 2, t, NOAH_AURA_WORLD_SCALE, flags);
       if (texture.source) texture.source.update();
       else texture.update?.();
+      syncThreeTexture(world3d);
+    }
+    function destroy() {
+      root.parent?.removeChild?.(root);
+      root.destroy?.({ children: true });
+      texture.destroy?.(true);
     }
     update(0);
-    return { view: root, update };
+    return { view: root, update, destroy, flags };
   }
 
   // Fallback (no Sprite/Texture available): plain Graphics, as before.
   const ring = new PIXI.Graphics();
   root.addChild(ring);
   const stars = [];
-  if (tier >= 3) {
+  if (flags.supernova) {
     for (let i = 0; i < 7; i++) {
       const g = new PIXI.Graphics();
       root.addChild(g);
@@ -599,10 +732,10 @@ export function createNoahPixiAura(PIXI, tier) {
   function update(dt) {
     t += dt || 0.016;
     ring.clear();
-    if (tier >= 2) {
+    if (flags.rabbitWalker) {
       drawRabbitWalkerAura(rwPixiAdapter(ring), 0, 0, t, 1);
     }
-    if (tier >= 3) {
+    if (flags.supernova) {
       const p = 0.92 + 0.08 * Math.sin(t * 4.2);
       ring.circle(0, -34, 44 * p).fill({ color: 0xffe4b5, alpha: 0.16 });
       ring.circle(0, -34, 30 * p).fill({ color: 0xffa6de, alpha: 0.2 });
@@ -623,8 +756,126 @@ export function createNoahPixiAura(PIXI, tier) {
       }
     }
   }
+  function destroy() {
+    root.parent?.removeChild?.(root);
+    root.destroy?.({ children: true });
+  }
   update(0);
-  return { view: root, update };
+  return { view: root, update, destroy, flags };
+}
+
+export function syncNoahTownAura(lobby, PIXI, character) {
+  if (!lobby) return null;
+  if (lobby._noahTownAura) {
+    lobby._noahTownAura.destroy?.();
+    lobby._noahTownAura = null;
+  }
+  if (!PIXI || !lobby.player?.view || !hasVisibleNoahAura(character)) return null;
+  const aura = createNoahPixiAura(PIXI, character);
+  if (aura) {
+    lobby.player.view.addChildAt(aura.view, 0);
+    lobby._noahTownAura = aura;
+  }
+  return aura;
+}
+
+export function noahSlotDraw(draw, character) {
+  if (!hasVisibleNoahAura(character)) return draw;
+  return (ctx, parts, action, dir, frame, x, y, scale = 1) => {
+    drawNoahCanvasAura(ctx, x, y, character, frame * 0.11, 0.52 * scale);
+    return draw(ctx, parts, action, dir, frame, x, y, scale);
+  };
+}
+
+function escNoahHtml(text) {
+  return String(text).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+}
+
+function noahAuraButtonSpec(key) {
+  if (key === "rabbitWalker") {
+    return {
+      label: noahLangText("Aura Caminaconejo", "Rabbit Walker Aura", "兔行者光圈", "Aura Coelhandante", "ラビットウォーカー光輪"),
+      hint: noahLangText(
+        "Muestra u oculta el aura rosa de encaje de Caminaconejo.",
+        "Show or hide the Rabbit Walker pink heart-lace aura.",
+        "開關諾亞二轉「兔行者」的粉色蕾絲愛心光圈。",
+        "Mostra ou oculta a aura rosa de renda de Coelhandante.",
+        "ノア2次職「ラビットウォーカー」のピンク光輪を表示／非表示にします。",
+      ),
+    };
+  }
+  return {
+    label: noahLangText("Aura Supernova", "Supernova Aura", "超新星光圈", "Aura Supernova", "超新星光輪"),
+    hint: noahLangText(
+      "Muestra u oculta el halo estelar de Noah Supernova.",
+      "Show or hide the Supernova Noah starry halo aura.",
+      "開關諾亞進階「超新星諾亞」的背後星環與光芒。",
+      "Mostra ou oculta o halo estelar de Noah Supernova.",
+      "ノア上位職「スーパーノヴァ・ノア」の星環オーラを表示／非表示にします。",
+    ),
+  };
+}
+
+// Mounts Noah's 2nd-job (兔行者光圈) and Advanced-job (超新星光圈) aura switches
+// inside the Character Panel (Equipment preview & Cosmetics preview).
+export function mountNoahAuraToggles({ read, equipRoot, cosRoot, save, onChange }) {
+  const roots = [equipRoot, cosRoot].filter(Boolean);
+  for (const r of roots) {
+    r.querySelectorAll?.(".noah-aura-toggles")?.forEach?.(el => el.remove());
+  }
+  const character = typeof read === "function" ? read() : read;
+  const tier = noahTier(character);
+  if (tier < 2 || !roots.length) return null;
+
+  const keys = tier >= 3 ? ["rabbitWalker", "supernova"] : ["rabbitWalker"];
+  const onLabel = noahLangText("Sí", "On", "開", "Sim", "オン");
+  const offLabel = noahLangText("No", "Off", "關", "Não", "オフ");
+  const bars = [];
+
+  const renderBar = (root) => {
+    const doc = root.ownerDocument ?? document;
+    const bar = doc.createElement("div");
+    bar.className = "noah-aura-toggles";
+    const isEquipCenter = root === equipRoot;
+    bar.style.cssText = isEquipCenter
+      ? "position:absolute;top:6px;left:6px;right:6px;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;"
+      : "display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:4px 0 6px;";
+    const current = typeof read === "function" ? read() : character;
+    const settings = noahAuraSettings(current);
+
+    for (const key of keys) {
+      const enabled = settings[key];
+      const spec = noahAuraButtonSpec(key);
+      const btn = doc.createElement("button");
+      btn.type = "button";
+      btn.className = "ro-btn small noah-aura-btn" + (enabled ? " primary" : "");
+      btn.dataset.noahAura = key;
+      btn.dataset.state = enabled ? "on" : "off";
+      btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+      btn.title = spec.hint;
+      btn.innerHTML = escNoahHtml(spec.label) + "：<b>" + escNoahHtml(enabled ? onLabel : offLabel) + "</b>";
+      btn.addEventListener("click", () => {
+        const latest = typeof read === "function" ? read() : character;
+        const now = noahAuraSettings(latest);
+        setNoahAuraSetting(latest, key, !now[key]);
+        save?.();
+        mountNoahAuraToggles({ read, equipRoot, cosRoot, save, onChange });
+        onChange?.(latest);
+      });
+      bar.append(btn);
+    }
+
+    const canvas = root.querySelector?.("canvas");
+    if (canvas && canvas.parentElement === root) {
+      canvas.insertAdjacentElement("afterend", bar);
+    } else {
+      root.append(bar);
+    }
+    bars.push(bar);
+  };
+
+  for (const r of roots) renderBar(r);
+  return { bars, keys };
 }
 
 // Noah's thrown basketball: 8 rotation frames of the pink lace winged-heart basketball
@@ -708,10 +959,10 @@ export function armNoah(game, basicWeapon, weaponDef, { PIXI, character } = {}) 
   const job = character?.job ?? game?.classDef?.id;
   if (!isNoahJob(job)) return;
 
-  // 1. Attach tier aura on player sprite (Tier 2 pink ring, Tier 3 glow + starry ring)
-  const tier = noahTier(character ?? { job, advancedJob: game?.loadout?.advancedCatalog?.length ? SUPERNOVA_NOAH_ID : undefined });
-  if (tier >= 2 && PIXI && game?.player?.view) {
-    const aura = createNoahPixiAura(PIXI, tier);
+  // 1. Attach tier aura on player sprite (Tier 2 pink ring, Tier 3 glow + starry ring), respecting character toggles
+  const target = character ?? { job, advancedJob: game?.loadout?.advancedCatalog?.length ? SUPERNOVA_NOAH_ID : undefined };
+  if (hasVisibleNoahAura(target) && PIXI && game?.player?.view) {
+    const aura = createNoahPixiAura(PIXI, target);
     if (aura) {
       game.player.view.addChildAt(aura.view, 0);
       game._noahAura = aura;
@@ -728,7 +979,7 @@ export function armNoah(game, basicWeapon, weaponDef, { PIXI, character } = {}) 
 export function noahTick(game, dt) {
   if (!game) return;
   if (game._noahAura) {
-    game._noahAura.update(dt);
+    game._noahAura.update(dt, game.world3d);
   }
   if (game._noahBasketball && Array.isArray(game.projectiles)) {
     for (const p of game.projectiles) {

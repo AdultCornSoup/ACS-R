@@ -124,7 +124,8 @@ function skillMods(p,id,level){
 function cooldown(p,a,m,at){
   const {s,dex}=stats.get(p);
   const haste=s.haste+(m.cd??0)+buff(p,"haste",at)/100;
-  const cd=a.cd/(1+haste)/(a.basic?1+(s.basicAttackSpeed??0):1);
+  const headpat=s.noahHeadpatCdMult;
+  const cd=a.cd/(1+haste)/(a.basic?1+(s.basicAttackSpeed??0):1)*(headpat>0&&headpat<1?headpat:1);
   const cast=(a.cast??0)*Math.max(0,1-dex/(a.radius?150:100))/(1+(s.castHaste??0)+(m.cast??0)+buff(p,"castHaste",at));
   return Math.ceil(1000*Math.max(.12,cd+cast));
 }
