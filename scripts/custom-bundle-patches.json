@@ -441,8 +441,8 @@
     {
       "id": "main-74",
       "find": "import { uiText } from \"../standalone-pt-br.js\";",
-      "replace": "import { MOONCAKE_STAGE, MOONCAKE_NAME, registerMooncakeStage, mooncakeTick, mooncakeKill, settleMooncakeClear, collectCardPool, collectGearPool, MOONCAKE_ITEM_LEVEL, MOONCAKE_ITEM_TIER } from \"../standalone-mooncake-stage.js\";\nimport { mooncakeSkills } from \"../extensions/mooncake/king.js\";\nimport { uiText } from \"../standalone-pt-br.js\";",
-      "marker": "import { MOONCAKE_STAGE, MOONCAKE_NAME, registerMooncakeStage, mooncakeTick, mooncakeKill, settleMooncakeClear, collectCardPool, collectGearPool, MOONCAKE_ITEM_LEVEL, MOONCAKE_ITEM_TIER } from \"../standalone-mooncake-stage.js\";\nimport { mooncakeSkills } from \"../extensions/mooncake/king.js\";\nimport { uiText } from \"../standalone-pt-br.js\";"
+      "replace": "import { MOONCAKE_STAGE, MOONCAKE_NAME, registerMooncakeStage, mooncakeTick, mooncakeKill, settleMooncakeClear, collectCardPool, collectGearPool, resolveMaxEquipmentTier, resolveMaxItemLevel } from \"../standalone-mooncake-stage.js\";\nimport { mooncakeSkills } from \"../extensions/mooncake/king.js\";\nimport { uiText } from \"../standalone-pt-br.js\";",
+      "marker": "import { MOONCAKE_STAGE, MOONCAKE_NAME, registerMooncakeStage, mooncakeTick, mooncakeKill, settleMooncakeClear, collectCardPool, collectGearPool, resolveMaxEquipmentTier, resolveMaxItemLevel } from \"../standalone-mooncake-stage.js\";\nimport { mooncakeSkills } from \"../extensions/mooncake/king.js\";\nimport { uiText } from \"../standalone-pt-br.js\";"
     },
     {
       "id": "main-75",
@@ -459,8 +459,8 @@
     {
       "id": "main-77",
       "find": "mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});",
-      "replace": "globalThis.__liliMooncakeBridge={launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},MOONCAKE_STAGE)},getKafra:()=>Pt().kafra??0,spendKafra:delta=>qw(delta),catalog:{get cards(){return collectCardPool(re.manifest.cards,Zt)},get gear(){return collectGearPool(Ae)},cardName:id=>jt(id),gearName:id=>kt(id),makeGear:(id,quality)=>({...Lh(id,ig(id,quality)),quality,affixes:Sh(quality,MOONCAKE_ITEM_TIER,id,st(a)?.job??\"novice\"),ilvl:MOONCAKE_ITEM_LEVEL,tier:MOONCAKE_ITEM_TIER,isNew:!0})}};mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});",
-      "marker": "globalThis.__liliMooncakeBridge={launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},MOONCAKE_STAGE)},getKafra:()=>Pt().kafra??0,spendKafra:delta=>qw(delta),catalog:{get cards(){return collectCardPool(re.manifest.cards,Zt)},get gear(){return collectGearPool(Ae)},cardName:id=>jt(id),gearName:id=>kt(id),makeGear:(id,quality)=>({...Lh(id,ig(id,quality)),quality,affixes:Sh(quality,MOONCAKE_ITEM_TIER,id,st(a)?.job??\"novice\"),ilvl:MOONCAKE_ITEM_LEVEL,tier:MOONCAKE_ITEM_TIER,isNew:!0})}};mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});"
+      "replace": "globalThis.__liliMooncakeBridge={launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},MOONCAKE_STAGE)},getKafra:()=>Pt().kafra??0,spendKafra:delta=>qw(delta),catalog:{get cards(){return collectCardPool(re.manifest.cards,Zt)},get gear(){return collectGearPool(Ae)},cardName:id=>jt(id),gearName:id=>kt(id),makeGear:(id,quality)=>({...Lh(id,ig(id,quality)),quality,affixes:Sh(quality,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We),id,st(a)?.job??\"novice\"),ilvl:resolveMaxItemLevel(We,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We)),tier:resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We),isNew:!0})}};mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});",
+      "marker": "globalThis.__liliMooncakeBridge={launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},MOONCAKE_STAGE)},getKafra:()=>Pt().kafra??0,spendKafra:delta=>qw(delta),catalog:{get cards(){return collectCardPool(re.manifest.cards,Zt)},get gear(){return collectGearPool(Ae)},cardName:id=>jt(id),gearName:id=>kt(id),makeGear:(id,quality)=>({...Lh(id,ig(id,quality)),quality,affixes:Sh(quality,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We),id,st(a)?.job??\"novice\"),ilvl:resolveMaxItemLevel(We,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We)),tier:resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We),isNew:!0})}};mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});"
     },
     {
       "id": "main-78",
@@ -479,6 +479,18 @@
       "find": "if(e)return e.name;const t=We.find(s=>s.story===a);",
       "replace": "if(e)return e.name;if(a===\"mooncake_battle\")return \"消滅月餅怪大作戰\";const t=We.find(s=>s.story===a);",
       "marker": "if(e)return e.name;if(a===\"mooncake_battle\")return \"消滅月餅怪大作戰\";const t=We.find(s=>s.story===a);"
+    },
+    {
+      "id": "main-81",
+      "find": "hU as $q}from\"./soul_linker-JI7_ZzFw.js\";",
+      "replace": "hU as $q,bq as EQUIPMENT_TIER_TABLE}from\"./soul_linker-JI7_ZzFw.js\";",
+      "marker": "hU as $q,bq as EQUIPMENT_TIER_TABLE}from\"./soul_linker-JI7_ZzFw.js\";"
+    },
+    {
+      "id": "main-82",
+      "find": "itemLevel(){return Ch(this.stageId)}itemTier(){return xn(this.stageId)}",
+      "replace": "itemLevel(){return this.stageId===MOONCAKE_STAGE?resolveMaxItemLevel(We,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We)):Ch(this.stageId)}itemTier(){return this.stageId===MOONCAKE_STAGE?resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We):xn(this.stageId)}",
+      "marker": "itemLevel(){return this.stageId===MOONCAKE_STAGE?resolveMaxItemLevel(We,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We)):Ch(this.stageId)}itemTier(){return this.stageId===MOONCAKE_STAGE?resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We):xn(this.stageId)}"
     }
   ],
   "soul_linker": [
