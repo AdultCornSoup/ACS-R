@@ -519,3 +519,78 @@ test("gear pool is every equipment with a slot", () => {
   const pool = collectGearPool({ 1: { id: 1, slot: "weapon" }, 2: { id: 2 }, 3: { id: 3, slot: "armor", starter: true } });
   assert.deepEqual(pool, [1, 3]);
 });
+
+// ---- highest tier drops -----------------------------------------------------
+
+const soulName = readdirSync(buildDir).filter(n => n.startsWith("soul_linker-") && n.endsWith(".js"));
+const soulBundle = readFileSync(new URL(soulName[0], buildDir), "utf8");
+
+// 遊戲的裝備 Tier 表（soul_linker 的 Wb=[w0(1),w0(2),...]）。
+function realTierTable() {
+  const start = soulBundle.indexOf(",Wb=[");
+  assert.ok(start >= 0, "tier table Wb not found");
+  const end = soulBundle.indexOf("];", start);
+  const body = soulBundle.slice(start + 5, end);
+  return [...body.matchAll(/w0\((\d+)\)|tier:(\d+)/g)].map(m => ({ tier: Number(m[1] ?? m[2]) }));
+}
+
+// 關卡選單定義（main 的 We）。
+function realStages() {
+  const start = bundle.indexOf("const We=[");
+  assert.ok(start >= 0, "stage list We not found");
+  const end = bundle.indexOf("];", start);
+  const body = bundle.slice(start + 10, end);
+  return body.split(/\},\s*\{/).map(chunk => ({
+    tier: Number((chunk.match(/tier:(\d+)/) || [])[1]),
+    levels: (chunk.match(/levels:"([^"]*)"/) || [])[1] ?? "",
+  })).filter(s => Number.isFinite(s.tier));
+}
+
+test("max equipment tier is resolved dynamically from the game's tier table and stages", async () => {
+  const { resolveMaxEquipmentTier, resolveMaxItemLevel } = await import("../ro-survivors-frontend-2026-12-02/standalone-mooncake-stage.js");
+  const table = realTierTable();
+  const stages = realStages();
+  assert.ok(table.length >= 4 && stages.length >= 20);
+  const expected = Math.max(...table.map(t => t.tier), ...stages.map(s => s.tier));
+  assert.equal(resolveMaxEquipmentTier(table, stages), expected);
+  assert.equal(expected, 4, "current game tops out at Tier 4");
+  const topLevel = Math.max(...stages.filter(s => s.tier === expected).map(s => Number(s.levels.match(/\d+/g).pop())));
+  assert.equal(resolveMaxItemLevel(stages, expected), topLevel);
+  assert.equal(topLevel, 80);
+});
+
+test("max equipment tier follows future higher tiers (Tier 5 / Tier 6)", async () => {
+  const { resolveMaxEquipmentTier, resolveMaxItemLevel } = await import("../ro-survivors-frontend-2026-12-02/standalone-mooncake-stage.js");
+  const table = realTierTable();
+  const stages = realStages();
+  // 只在 Tier 表新增 Tier 5
+  assert.equal(resolveMaxEquipmentTier([...table, { tier: 5 }], stages), 5);
+  // 新關卡帶 Tier 5（81–85）與 Tier 6（86–90）
+  const future = [...stages, { tier: 5, levels: "81–85" }, { tier: 6, levels: "86–90" }];
+  const futureTable = [...table, { tier: 5 }, { tier: 6 }];
+  assert.equal(resolveMaxEquipmentTier(futureTable, future), 6);
+  assert.equal(resolveMaxItemLevel(future, 6), 90);
+  assert.equal(resolveMaxEquipmentTier(null, future), 6);
+  assert.equal(resolveMaxEquipmentTier([], []), 1);
+});
+
+test("normal, poison and king mooncake drops and 力力的禮物 gear use the dynamic highest tier", async () => {
+  // 地面掉落：撿起時以 game.itemLevel()/itemTier() 決定 ilvl/tier 與詞綴，月餅關卡改為動態最高 Tier。
+  assert.ok(bundle.includes('itemTier(){return this.stageId===MOONCAKE_STAGE?resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We):xn(this.stageId)}'));
+  assert.ok(bundle.includes('itemLevel(){return this.stageId===MOONCAKE_STAGE?resolveMaxItemLevel(We,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We)):Ch(this.stageId)}'));
+  assert.ok(bundle.includes("bq as EQUIPMENT_TIER_TABLE"));
+  assert.ok(bundle.includes("case\"loot\":{checkpointImportantRun(this);const worldLoot=e.src===\"maya\"&&!!this.script?.worldRun,n=Math.max(0,e.quality),o=worldLoot?MAYA_WORLD_LOOT_LEVEL:this.itemLevel(),i=worldLoot?MAYA_WORLD_LOOT_TIER:this.itemTier()"));
+  // 力力的禮物開箱裝備
+  assert.ok(bundle.includes("tier:resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We),isNew:!0"));
+  assert.ok(!bundle.includes("MOONCAKE_ITEM_TIER") && !bundle.includes("MOONCAKE_ITEM_LEVEL"));
+
+  // 三種月餅怪的掉落都走 dropGear → dropPickup("loot")，因此共用上面的 itemTier()/itemLevel()。
+  const drops = [];
+  const game = { stageId: MOONCAKE_STAGE, time: 0, rollGearQuality: () => 0,
+    dropPickup: (kind, x, y, v, id, quality) => drops.push({ kind, id, quality }) };
+  const always = () => 0;
+  for (const id of ["mooncake", "mooncake_yolk", "mooncake_poison", "mooncake_king"]) {
+    mooncakeKill(game, { def: { id }, x: 0, y: 0 }, { gearPool: [1101], random: always, character: {} });
+  }
+  assert.ok(drops.length >= 4 && drops.every(d => d.kind === "loot"));
+});
