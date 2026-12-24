@@ -26,6 +26,13 @@ import {
   canNoahBanishCard,
   performNoahBanish,
   registerNoahTalentTrees,
+  noahAuraSettings,
+  setNoahAuraSetting,
+  hasVisibleNoahAura,
+  createNoahPixiAura,
+  syncNoahTownAura,
+  mountNoahAuraToggles,
+  noahTick,
 } from "../ro-survivors-frontend-2026-12-02/standalone-noah.js";
 import { glastAdvancement, hasGlastAdvancement } from "../ro-survivors-frontend-2026-12-02/standalone-glast-heim-story.js";
 import { advancedSkillsFor, advancedTalentIdsFor } from "../ro-survivors-frontend-2026-12-02/standalone-advanced-skills.js";
@@ -242,4 +249,168 @@ test("Main bundle hooks: Noah weapon equipability, weapon-type immunity, and Job
   assert.ok(main.includes('if (job === "noah" || job === "rabbit_walker") return awakenJobCap$(character, 70);'), "Wi uses Noah Job 70 cap");
   assert.ok(main.includes('character.job === "rabbit_walker" ? 70 : GLAST_STORY_JOB_MIN'), "Rabbit Walker requires Job 70 for Glast Heim advancement");
   assert.ok(main.includes('noahBanishLabel()'), "Level-up picker uses Noah banish button");
+});
+
+test("Noah aura settings: defaults on for old saves, independent toggles for 2nd job & Advanced job", () => {
+  // Non-Noah & 1st job Noah have no aura
+  assert.deepEqual(noahAuraSettings({ job: "swordsman" }), { rabbitWalker: false, supernova: false });
+  assert.deepEqual(noahAuraSettings({ job: NOAH_JOB_ID }), { rabbitWalker: false, supernova: false });
+  assert.equal(hasVisibleNoahAura({ job: NOAH_JOB_ID }), false);
+
+  // Old save without noahAura field defaults ON
+  const rw = { job: RABBIT_WALKER_JOB_ID };
+  assert.deepEqual(noahAuraSettings(rw), { rabbitWalker: true, supernova: false });
+  assert.equal(hasVisibleNoahAura(rw), true);
+
+  setNoahAuraSetting(rw, "rabbitWalker", false);
+  assert.equal(rw.noahAura.rabbitWalker, false);
+  assert.deepEqual(noahAuraSettings(rw), { rabbitWalker: false, supernova: false });
+  assert.equal(hasVisibleNoahAura(rw), false);
+
+  // Supernova Noah has both auras ON by default and toggles independently
+  const sn = { job: RABBIT_WALKER_JOB_ID, advancedJob: SUPERNOVA_NOAH_ID };
+  assert.deepEqual(noahAuraSettings(sn), { rabbitWalker: true, supernova: true });
+  assert.equal(hasVisibleNoahAura(sn), true);
+
+  setNoahAuraSetting(sn, "rabbitWalker", false);
+  assert.deepEqual(noahAuraSettings(sn), { rabbitWalker: false, supernova: true });
+  assert.equal(hasVisibleNoahAura(sn), true);
+
+  setNoahAuraSetting(sn, "supernova", false);
+  assert.deepEqual(noahAuraSettings(sn), { rabbitWalker: false, supernova: false });
+  assert.equal(hasVisibleNoahAura(sn), false);
+
+  setNoahAuraSetting(sn, "rabbitWalker", true);
+  assert.deepEqual(noahAuraSettings(sn), { rabbitWalker: true, supernova: false });
+  assert.equal(hasVisibleNoahAura(sn), true);
+});
+
+test("Noah Pixi/Town aura respects toggles, attaches at index 0, and cleans up on disable", () => {
+  class FakeContainer {
+    constructor() { this.children = []; this.parent = null; }
+    addChild(c) { c.parent = this; this.children.push(c); return c; }
+    addChildAt(c, idx) { c.parent = this; this.children.splice(idx, 0, c); return c; }
+    removeChild(c) { const i = this.children.indexOf(c); if (i >= 0) this.children.splice(i, 1); c.parent = null; }
+    destroy() { this.destroyed = true; }
+  }
+  class FakeGraphics extends FakeContainer {
+    clear() { return this; }
+    ellipse() { return this; }
+    circle() { return this; }
+    poly() { return this; }
+    fill() { return this; }
+    stroke() { return this; }
+    position = { set() {} };
+  }
+  const fakePixi = { Container: FakeContainer, Graphics: FakeGraphics };
+
+  // Disabled character -> returns null
+  const offRw = { job: RABBIT_WALKER_JOB_ID, noahAura: { rabbitWalker: false } };
+  assert.equal(createNoahPixiAura(fakePixi, offRw), null);
+
+  // Enabled 2nd job -> attaches at child index 0 and animates via noahTick
+  const rw = { job: RABBIT_WALKER_JOB_ID };
+  const playerView = new FakeContainer();
+  playerView.addChild(new FakeContainer()); // body sprite
+  const lobby = { player: { view: playerView }, world3d: null };
+
+  const attached = syncNoahTownAura(lobby, fakePixi, rw);
+  assert.ok(attached);
+  assert.equal(lobby._noahTownAura, attached);
+  assert.equal(playerView.children[0], attached.view);
+  assert.deepEqual(attached.flags, { rabbitWalker: true, supernova: false });
+
+  // noahTick updates battle aura with world3d
+  let tickedWith = null;
+  noahTick({ _noahAura: { update(dt, w3d) { tickedWith = { dt, w3d }; } }, world3d: "W3D" }, 0.05);
+  assert.deepEqual(tickedWith, { dt: 0.05, w3d: "W3D" });
+
+  // Turning off removes & destroys town aura
+  setNoahAuraSetting(rw, "rabbitWalker", false);
+  const removed = syncNoahTownAura(lobby, fakePixi, rw);
+  assert.equal(removed, null);
+  assert.equal(lobby._noahTownAura, null);
+  assert.equal(playerView.children.length, 1);
+});
+
+test("mountNoahAuraToggles mounts 1 button for 2nd job, 2 for Advanced, saves & triggers onChange", () => {
+  function makeEl(tag, doc) {
+    const el = {
+      tagName: tag.toUpperCase(),
+      className: "",
+      dataset: {},
+      style: { cssText: "" },
+      children: [],
+      parentElement: null,
+      ownerDocument: doc,
+      listeners: {},
+      attrs: {},
+      innerHTML: "",
+      title: "",
+      setAttribute(k, v) { this.attrs[k] = v; },
+      addEventListener(ev, fn) { (this.listeners[ev] ??= []).push(fn); },
+      click() { for (const fn of this.listeners.click ?? []) fn(); },
+      append(...nodes) { for (const n of nodes) { n.parentElement = this; this.children.push(n); } },
+      remove() {
+        if (!this.parentElement) return;
+        const i = this.parentElement.children.indexOf(this);
+        if (i >= 0) this.parentElement.children.splice(i, 1);
+        this.parentElement = null;
+      },
+      querySelectorAll(sel) {
+        const cls = sel.startsWith(".") ? sel.slice(1) : null;
+        return this.children.filter(c => cls && c.className.split(" ").includes(cls));
+      },
+      querySelector() { return null; },
+    };
+    return el;
+  }
+  const fakeDoc = { createElement(tag) { return makeEl(tag, fakeDoc); } };
+
+  // 1st job Noah -> no toggles
+  const eq1 = makeEl("div", fakeDoc);
+  assert.equal(mountNoahAuraToggles({ read: () => ({ job: NOAH_JOB_ID }), equipRoot: eq1 }), null);
+  assert.equal(eq1.children.length, 0);
+
+  // 2nd job Rabbit Walker -> 1 toggle, saves & invokes onChange
+  const rw = { job: RABBIT_WALKER_JOB_ID };
+  const eq2 = makeEl("div", fakeDoc);
+  const cos2 = makeEl("div", fakeDoc);
+  let saves = 0, changes = 0;
+  const m2 = mountNoahAuraToggles({
+    read: () => rw,
+    equipRoot: eq2,
+    cosRoot: cos2,
+    save: () => { saves++; },
+    onChange: () => { changes++; },
+  });
+  assert.deepEqual(m2.keys, ["rabbitWalker"]);
+  assert.equal(m2.bars[0].children.length, 1);
+  assert.equal(m2.bars[0].children[0].dataset.state, "on");
+
+  m2.bars[0].children[0].click();
+  assert.equal(saves, 1);
+  assert.equal(changes, 1);
+  assert.equal(rw.noahAura.rabbitWalker, false);
+  assert.equal(eq2.children[0].children[0].dataset.state, "off");
+  assert.equal(cos2.children[0].children[0].dataset.state, "off");
+
+  // Advanced Supernova Noah -> 2 independent toggles
+  const sn = { job: RABBIT_WALKER_JOB_ID, advancedJob: SUPERNOVA_NOAH_ID };
+  const eq3 = makeEl("div", fakeDoc);
+  const m3 = mountNoahAuraToggles({ read: () => sn, equipRoot: eq3, save: () => { saves++; }, onChange: () => { changes++; } });
+  assert.deepEqual(m3.keys, ["rabbitWalker", "supernova"]);
+  assert.equal(m3.bars[0].children.length, 2);
+  m3.bars[0].children[1].click(); // toggle supernova off
+  assert.equal(sn.noahAura.supernova, false);
+  assert.deepEqual(noahAuraSettings(sn), { rabbitWalker: true, supernova: false });
+});
+
+test("Main bundle hooks: Noah aura rendering in town/previews and character panel toggles", () => {
+  const main = readFileSync(path.join(FRONT, "build/main-B5fPZH1M.js"), "utf8");
+  assert.ok(main.includes("syncNoahTownAura(ce,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},st(pc))"), "Prontera town syncs Noah aura with st(pc)");
+  assert.ok(main.includes("this._noahTownAura?.update(e,this.world3d)"), "Town tick updates Noah aura with world3d");
+  assert.ok(main.includes("drawNoahCanvasAura(de,pe.width/2,pe.height*.76,t"), "Character panel preview draws Noah aura");
+  assert.ok(main.includes("mountNoahAuraToggles("), "Character panel mounts Noah aura toggles");
+  assert.ok(main.includes("noahSlotDraw(Ui,C)"), "Character select draws Noah aura");
 });
