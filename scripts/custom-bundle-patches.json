@@ -533,8 +533,8 @@
     {
       "id": "soul_linker-01",
       "find": "import { isProgressKey, progress",
-      "replace": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress",
-      "marker": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress"
+      "replace": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees, noahHeadpatCooldown } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress",
+      "marker": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees, noahHeadpatCooldown } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress"
     },
     {
       "id": "soul_linker-02",
@@ -649,6 +649,12 @@
       "find": ",5)]},Ta)]);export{Mn as Active",
       "replace": ",5)]},Ta)]);registerNoahTalentTrees({registerTree:cr,firstSkillsByJob:XT,secondSkillsByJob:Dp,skillsRegistry:rt,helpers:{P,se,la,cs}});\nexport{Mn as Active",
       "marker": ",5)]},Ta)]);registerNoahTalentTrees({registerTree:cr,firstSkillsByJob:XT,secondSkillsByJob:Dp,skillsRegistry:rt,helpers:{P,se,la,cs}});\nexport{Mn as Active"
+    },
+    {
+      "id": "soul_linker-21",
+      "find": "  return this.id === e.basicAttack ? interval / (1 + (e.stats.ext.basicAttackSpeed ?? 0)) : interval;\n}",
+      "replace": "  const noahCd = this.id === e.basicAttack ? interval / (1 + (e.stats.ext.basicAttackSpeed ?? 0)) : interval;\n  return noahHeadpatCooldown(e.stats, noahCd);\n}",
+      "marker": "return noahHeadpatCooldown(e.stats, noahCd);"
     }
   ]
 }

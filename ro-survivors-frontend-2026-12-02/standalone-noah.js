@@ -195,6 +195,24 @@ const SECOND_BRANCH_JOBS = [
   ["hunter", "bard", "assassin", "rogue"],
 ];
 
+// 哈亞酷 / 摸頭哈亞酷 (Noah 1st-job omni passives)
+export const HAYAKU_MAX_RANK = 10;
+export const HAYAKU_HASTE_PER_RANK = 0.10;
+export const HEADPAT_HAYAKU_MAX_RANK = 10;
+export const HEADPAT_HAYAKU_CUT_PER_RANK = 0.05;
+
+export function headpatHayakuCooldownMult(rank) {
+  const r = Math.max(0, Math.min(HEADPAT_HAYAKU_MAX_RANK, Math.floor(Number(rank) || 0)));
+  return Math.round((1 - HEADPAT_HAYAKU_CUT_PER_RANK * r) * 1000) / 1000;
+}
+
+// Applied by the shared skill cooldown formula (soul_linker finalCooldown),
+// which covers every skill and the basic attack of every battle mode.
+export function noahHeadpatCooldown(stats, cooldown) {
+  const mult = stats?.ext?.noahHeadpatCdMult;
+  return typeof mult === "number" && mult > 0 && mult < 1 ? cooldown * mult : cooldown;
+}
+
 export function registerNoahTalentTrees({ registerTree, firstSkillsByJob, secondSkillsByJob, skillsRegistry, helpers }) {
   const { P, se, la, cs } = helpers;
 
@@ -302,6 +320,22 @@ export function registerNoahTalentTrees({ registerTree, firstSkillsByJob, second
       stat: (s, r) => { s.area = (s.area ?? 0) + 0.05 * r; },
       desc: r => `所有技能範圍 +${r * 5}%。`,
     }),
+    // 哈亞酷: +10 冷卻縮減 (Haste points) per rank; 10/10 = +100.
+    // Haste is stored as a fraction in the game (100 points = 1.0), and
+    // cooldown = base / (1 + haste), the same unit as potions/blessings/AGI.
+    P(2, 2, "omni_hayaku", {
+      name: "哈亞酷", icon: "al_incagi", maxRank: HAYAKU_MAX_RANK,
+      stat: (s, r) => { s.haste += HAYAKU_HASTE_PER_RANK * r; },
+      desc: r => `冷卻縮減 +${Math.round(r * HAYAKU_HASTE_PER_RANK * 100)}（每級 +10，滿級 ${HAYAKU_MAX_RANK} 級共 +${Math.round(HAYAKU_MAX_RANK * HAYAKU_HASTE_PER_RANK * 100)}）。`,
+    }),
+    // 摸頭哈亞酷: requires 哈亞酷 10/10 (req must be maxed). Each rank shortens
+    // every skill and basic-attack cooldown by another 5% via an independent
+    // multiplier stored on stats.ext; 10/10 = x0.5.
+    P(2, 3, "omni_headpat_hayaku", {
+      name: "摸頭哈亞酷", icon: "pr_suffragium", maxRank: HEADPAT_HAYAKU_MAX_RANK,
+      stat: (s, r) => { (s.ext ??= {}).noahHeadpatCdMult = headpatHayakuCooldownMult(r); },
+      desc: r => `進入戰鬥後，所有技能與普攻的冷卻再 ×${headpatHayakuCooldownMult(r).toFixed(2)}（每級額外縮短 5%，滿級 ${HEADPAT_HAYAKU_MAX_RANK} 級無條件減半 ×0.50，不受冷卻縮減影響）。需先將「哈亞酷」點滿 ${HAYAKU_MAX_RANK}/${HAYAKU_MAX_RANK}。`,
+    }, "omni_hayaku"),
   ];
   firstBranches.push({
     name: "全能被動",

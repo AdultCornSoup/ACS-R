@@ -1488,6 +1488,8 @@ export const modifiers = {
   "noah.3.omni_bow_gun": {"stats":[{"powerRanged":0.05,"attackSpeed":0.03},{"powerRanged":0.1,"attackSpeed":0.06},{"powerRanged":0.15000000000000002,"attackSpeed":0.09},{"powerRanged":0.2,"attackSpeed":0.12},{"powerRanged":0.25,"attackSpeed":0.15}],"weapons":[1701,13101,13150,13156]},
   "noah.3.omni_axe_hammer": {"stats":[{"powerMelee":0.05,"armor":1},{"powerMelee":0.1,"armor":2},{"powerMelee":0.15000000000000002,"armor":3},{"powerMelee":0.2,"armor":4},{"powerMelee":0.25,"armor":5}],"weapons":[1301,1402,1452,1351,1302]},
   "noah.3.omni_area": {"stats":[{"area":0.05},{"area":0.1},{"area":0.15000000000000002},{"area":0.2},{"area":0.25}]},
+  "noah.3.omni_hayaku": {"stats":[{"haste":0.1},{"haste":0.2},{"haste":0.30000000000000004},{"haste":0.4},{"haste":0.5},{"haste":0.6000000000000001},{"haste":0.7000000000000001},{"haste":0.8},{"haste":0.9},{"haste":1}]},
+  "noah.3.omni_headpat_hayaku": {"stats":[{"noahHeadpatCdMult":0.95},{"noahHeadpatCdMult":0.9},{"noahHeadpatCdMult":0.85},{"noahHeadpatCdMult":0.8},{"noahHeadpatCdMult":0.75},{"noahHeadpatCdMult":0.7},{"noahHeadpatCdMult":0.65},{"noahHeadpatCdMult":0.6},{"noahHeadpatCdMult":0.55},{"noahHeadpatCdMult":0.5}]},
   "rabbit_walker.0.s0_brandish_spear": {"skill":"brandish_spear","per":{"dmg":0.08,"cd":0.03}},
   "rabbit_walker.0.s0_charge_attack": {"skill":"charge_attack","per":{"dmg":0.08,"cd":0.03}},
   "rabbit_walker.0.s0_pierce": {"skill":"pierce","per":{"dmg":0.08,"cd":0.03}},
