@@ -139,15 +139,16 @@ test("every release that starts the cooldown counts; the 100th fires 次元斬�
   assert.equal(game.enma.count, 0);
   assert.equal(game.enma.triggers, 1);
   assert.equal(mobs[0].dead, true);
-  assert.equal(mobs[1].dead, true, "any HP: one cut kills every non-boss on screen");
-  assert.equal(mobs[2].dead, undefined, "off screen: untouched");
+  assert.equal(mobs[1].dead, true, "any HP: one cut kills every non-boss on the field");
+  assert.equal(mobs[2].dead, true, "off screen: cut all the same");
   assert.equal(boss.dead, undefined);
   assert.equal(boss.hp, 100000, "the cut itself does not hurt bosses");
   assert.equal(boss.speedMult, .5);
   assert.equal(boss.weak, .3);
   assert.equal(boss.weakUntil, 5);
   // Bleed: 1% max HP per second for 5 s, then the slow ends.
-  for (let i = 0; i < 70; i++) { game.time += .1; enmaTick(game, .1); }
+  // the debuff is refreshed until the last cut at 2 s, so it ends 7 s after the first cut
+  for (let i = 0; i < 71; i++) { game.time += .1; enmaTick(game, .1); }
   const bleed = hits.filter(([id]) => id === "baphomet");
   assert.equal(bleed.length, 5);
   assert.ok(bleed.every(([, amount]) => amount === 1000));
@@ -171,15 +172,54 @@ test("a second 次元斬絕 on a slowed boss refreshes it instead of stacking", 
   assert.equal(boss.speedMult, 1);
 });
 
-test("hidden, dead and scripted enemies are skipped", () => {
+test("dead, removed and scripted enemies are skipped; hidden ones are cut", () => {
   const hidden = enemy("hidden", 0, 10); hidden.hiddenUntil = 5;
   const dead = enemy("dead", 0, 10); dead.dead = true;
+  const removed = enemy("removed", 0, 10); removed.removed = true;
   const scripted = enemy("escort", 0, 10); scripted.hpFloor = 10;
-  const { game, kit, hits } = battle([hidden, dead, scripted]);
-  assert.deepEqual(enmaTargets(game).mobs.map(e => e.def.id), ["escort"]);
+  const { game, kit, hits } = battle([hidden, dead, removed, scripted]);
+  assert.deepEqual(enmaTargets(game).mobs.map(e => e.def.id), ["hidden", "escort"]);
   game.enma = { count: 0, triggers: 0, marks: [], kit };
-  assert.deepEqual(enmaCut(game, kit), { killed: 0, bosses: 0 });
-  assert.equal(hits.length, 0);
+  assert.deepEqual(enmaCut(game, kit), { killed: 1, bosses: 0 });
+  assert.equal(hidden.dead, true, "a hidden enemy is cut too");
+  assert.deepEqual(hits.map(([id]) => id), ["hidden"]);
+  assert.equal(scripted.dead, undefined, "scripted enemies that must not die stay");
+});
+
+test("次元斬絕: hidden enemies and enemies outside the screen and the view are cut", () => {
+  const hiddenMob = enemy("hidden_mob", 0, 10); hiddenMob.hiddenUntil = 5;
+  const farMob = enemy("far_mob", 5000, 10);
+  const hiddenBoss = enemy("hidden_boss", 0, 50000, "mvp"); hiddenBoss.hiddenUntil = 5;
+  const farBoss = enemy("far_boss", -5000, 50000, "mvp");
+  const { game, kit } = battle([hiddenMob, farMob, hiddenBoss, farBoss]);
+  game.onScreen = () => false;
+  game.inView = () => false;
+  assert.deepEqual(enmaTargets(game).mobs.map(e => e.def.id), ["hidden_mob", "far_mob"]);
+  assert.deepEqual(enmaTargets(game).bosses.map(e => e.def.id), ["hidden_boss", "far_boss"]);
+  game.enma = { count: 0, triggers: 0, marks: [], kit };
+  assert.deepEqual(enmaCut(game, kit), { killed: 2, bosses: 2 });
+  assert.equal(hiddenMob.dead, true);
+  assert.equal(farMob.dead, true);
+  for (const boss of [hiddenBoss, farBoss]) {
+    assert.equal(boss.speedMult, .5, boss.def.id + ": slowed");
+    assert.equal(boss.weak, .3, boss.def.id + ": weakened");
+    assert.equal(boss.weakUntil, 5, boss.def.id + ": debuff for 5 s");
+  }
+});
+
+test("次元斬絕: without kit.trueHit the damageEnemy fallback still reaches hidden enemies", () => {
+  const hidden = enemy("hidden", 0, 10); hidden.hiddenUntil = 5;
+  const hiddenBoss = enemy("hidden_boss", 0, 50000, "mvp"); hiddenBoss.hiddenUntil = 5;
+  const game = { time: 0, state: "playing", enemies: [hidden, hiddenBoss], events: { onAnnounce() {} }, shake() {},
+    // the engine's damageEnemy ignores hidden enemies
+    damageEnemy(e, amount) { if (e.hiddenUntil > this.time) return; e.hp -= amount; if (e.hp <= 0) e.dead = true; } };
+  game.enma = { count: 0, triggers: 0, marks: [], kit: {} };
+  enmaCut(game, {});
+  assert.equal(hidden.dead, true);
+  assert.equal(hidden.hiddenUntil, 5, "the hidden state is put back after the hit");
+  for (let i = 0; i < 12; i++) { game.time += .1; enmaTick(game, .1); }
+  assert.ok(hiddenBoss.hp < 50000, "the hidden boss bleeds: " + hiddenBoss.hp);
+  assert.equal(hiddenBoss.hiddenUntil, 5);
 });
 
 test("enmaRelease without an armed weapon does nothing", () => {
@@ -393,9 +433,60 @@ test("次元斬絕: the storm is cleared when the battle ends", () => {
 });
 
 test("次元斬絕: the item text says the kill repeats while the effect lasts", () => {
-  assert.match(enmaText()[1], /特效持續期間連續秒殺畫面上所有非BOSS敵人，直到特效結束/);
-  assert.equal(ENMA.storm.seconds, 1.3);
-  assert.ok(ENMA.storm.interval > 0 && ENMA.storm.interval < ENMA.storm.seconds);
+  assert.match(enmaText()[1], /2 秒內對全場連續斬擊 20 次，連續秒殺全場所有非BOSS敵人（無視隱身與視野），直到特效結束/);
+  assert.doesNotMatch(enmaText()[1], /畫面|\{[cdn]\}/);
+  assert.equal(ENMA.storm.seconds, 2);
+  assert.equal(ENMA.storm.cuts, 20);
+  assert.ok(Math.abs(ENMA.storm.interval - 2 / 19) < 1e-12);
+});
+
+test("次元斬絕: 20 full-field cuts in all, the last exactly 2 s after the first, at any frame step", () => {
+  for (const step of [1 / 60, 1 / 30, .05, .1, 1 / 7, .3, .7, 2.5]) {
+    // the cut deals the enemy's whole HP, so these test enemies get back up after every hit
+    const mob = enemy("poring", 0, 1000);
+    const far = enemy("far", 9000, 1000);
+    const hidden = enemy("hidden", 0, 1000); hidden.hiddenUntil = 1e9;
+    const { game, kit, hits, advance } = scheduledBattle([mob, far, hidden]);
+    kit.trueHit = (g, e, amount) => { hits.push([e.def.id, amount]); };
+    game.onScreen = () => false;
+    fireZetsu(game, kit);
+    while (game.time < ENMA.delay - 1e-9) advance(Math.min(step, ENMA.delay - game.time));
+    // the scheduled cut may land on the frame that reaches ENMA.delay
+    const cutAt = game.time;
+    assert.ok(game.enma.storm, "step " + step + ": the storm starts with the cut");
+    const count = () => hits.filter(([id]) => id === "poring").length;
+    assert.equal(count(), 1, "step " + step + ": the first cut lands");
+    let endedAt = null;
+    for (let guard = 0; guard < 10000 && game.enma.storm; guard++) {
+      advance(step);
+      if (!game.enma.storm) endedAt = game.time;
+    }
+    assert.notEqual(endedAt, null, "step " + step + ": the storm ends");
+    assert.ok(endedAt - cutAt >= ENMA.storm.seconds - 1e-9, "step " + step + ": lasts the full 2 s: " + (endedAt - cutAt));
+    assert.ok(endedAt - cutAt < ENMA.storm.seconds + step + 1e-9, "step " + step + ": ends right after 2 s: " + (endedAt - cutAt));
+    assert.equal(count(), 20, "step " + step + ": exactly 20 cuts");
+    assert.equal(hits.filter(([id]) => id === "far").length, 20, "step " + step + ": the far enemy is cut every time");
+    assert.equal(hits.filter(([id]) => id === "hidden").length, 20, "step " + step + ": the hidden enemy is cut every time");
+    for (let i = 0; i < 20; i++) advance(step);
+    assert.equal(count(), 20, "step " + step + ": nothing after the effect");
+  }
+});
+
+test("次元斬絕: the follow-up cuts are evenly spaced and the 20th lands at 2 s", () => {
+  const mob = enemy("poring", 0, 1000);
+  const { game, kit, hits, advance } = scheduledBattle([mob]);
+  kit.trueHit = (g, e, amount) => { hits.push([e.def.id, amount]); };
+  fireZetsu(game, kit);
+  while (!game.enma.storm) advance(1 / 240);
+  const cutAt = game.time, at = [];
+  let seen = hits.length;
+  while (game.enma.storm) {
+    advance(1 / 240);
+    if (hits.length > seen) { for (let i = seen; i < hits.length; i++) at.push(game.time - cutAt); seen = hits.length; }
+  }
+  assert.equal(at.length, 19, "19 follow-up cuts after the first");
+  at.forEach((t, i) => assert.ok(Math.abs(t - (i + 1) * 2 / 19) < 1 / 240 + 1e-9, "cut " + (i + 2) + " at " + t));
+  assert.ok(Math.abs(at.at(-1) - 2) < 1 / 240 + 1e-9, "the 20th cut at 2 s: " + at.at(-1));
 });
 
 // ---- the looks: standalone-enma-fx.js ----------------------------------------
