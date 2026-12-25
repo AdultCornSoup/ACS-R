@@ -9,7 +9,7 @@
 //   - a fan of ENMA.angle degrees in front of the player, reach ENMA.rangeMult
 //     times the two-handed sword's; every enemy inside takes the full normal
 //     attack damage (ENMA.pct = 1, the same rule as the infused melee cone);
-//   - the slash closes around the player and comes down over the fan as a dome
+//   - it is drawn as one sweeping cut with cherry petals drifting down after it
 //     (standalone-enma-fx.js); without the engine's drawing classes it is the
 //     game's own cone sweep, tinted ENMA.color.
 // Every release that starts the attack cooldown (a swing with nothing hit
@@ -22,8 +22,8 @@
 // it stops cleanly when the effect ends. Bosses and
 // MVPs on screen are instead slowed 50%, deal 30% less damage (the engine's
 // weakUntil / weak) and bleed 1% of max HP per second, all for 5 s.
-// Every enemy a 次元斬 actually damages gets a 「斬痕」 (slash mark): three
-// curved cuts that go round the enemy, drawn procedurally (no new assets)
+// Every enemy a 次元斬 actually damages gets a 「斬痕」 (slash mark): four
+// rings of cuts that close around the enemy, drawn procedurally (no new assets)
 // on one canvas over the game. See ENMA.hitFx.
 // Nothing changes in PvP (duels, PvP fighters): the attack stays a plain
 // two-handed swing.
@@ -52,7 +52,7 @@ export const ENMA = Object.freeze({
   hitFx: Object.freeze({
     ms: 400,               // a slash mark lasts 0.4 s
     cap: 32,               // slash marks on screen at once; past it the oldest goes
-    slashes: 3,            // curved cuts per mark
+    slashes: 4,            // rings of cuts per mark
   }),
 });
 
