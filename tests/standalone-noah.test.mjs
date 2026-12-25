@@ -441,12 +441,32 @@ test("諾亞持閻魔刀：各方向的刀柄都收在身後，不橫過肚子",
   const bare = load("body_noah_m"), sword = load("body_noah_enma_m");
   const { actions } = JSON.parse(readFileSync(path.join(ASSETS, "parts/body_noah_m.json"), "utf8"));
   for (const act of ["idle", "walk", "sit"]) for (let dir = 0; dir < 8; dir++) for (const [frame] of actions[act].dirs[dir]) {
+    if (act === "walk" && dir === 0) continue;   // drawn by the user, feet and all: see below
     let painted = 0;
-    for (let y = -8; y <= 4; y++) for (let x = -11; x <= 11; x++) {   // his trunk, below the paws
+    for (let y = -8; y <= 4; y++) for (let x = -9; x <= 9; x++) {   // his belly and back, below the paws
       const was = bare(frame, x, y);
       const now = sword(frame, x, y);
       if (was && (!now || was.some((c, i) => Math.abs(c - now[i]) > 12))) painted++;
     }
     assert.equal(painted, 0, `${act} dir ${dir} frame ${frame}: the handle is drawn over the body`);
+  }
+});
+
+test("諾亞持閻魔刀：正面走路就是使用者畫的那 8 格", () => {
+  const art = PNG.sync.read(readFileSync(path.join(ASSETS, "../../assets-src/noah-enma/front_walk.png")));
+  const meta = JSON.parse(readFileSync(path.join(ASSETS, "parts/body_noah_enma_m.json"), "utf8"));
+  const [sheet, pal] = [meta.image, meta.palette].map(f => PNG.sync.read(readFileSync(path.join(ASSETS, "parts", f))));
+  assert.deepEqual(meta.actions.walk.dirs[0].map(s => s[0]), [8, 9, 10, 11, 12, 13, 14, 15]);
+  for (let i = 0; i < 8; i++) {
+    const [fx, fy, w, h, ox, oy] = meta.frames[8 + i];
+    for (let y = 0; y < 88; y++) for (let x = 0; x < 88; x++) {
+      const a = ((Math.floor(i / 4) * 88 + y) * art.width + (i % 4) * 88 + x) * 4;
+      const [px, py] = [x - 58 + ox, y - 82 + oy];
+      const b = px >= 0 && py >= 0 && px < w && py < h ? ((fy + py) * sheet.width + fx + px) * 4 : -1;
+      const drawn = b >= 0 && sheet.data[b + 3] > 0;
+      assert.equal(drawn, art.data[a + 3] > 0, `frame ${i + 1} at ${x},${y}`);
+      if (drawn) for (let c = 0; c < 3; c++)
+        assert.ok(Math.abs(pal.data[sheet.data[b] * 4 + c] - art.data[a + c]) <= 40, `frame ${i + 1} colour at ${x},${y}`);
+    }
   }
 });

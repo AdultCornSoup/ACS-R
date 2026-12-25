@@ -44,11 +44,11 @@ POSES = {
 WALK = {  # paws while walking; the blade keeps its resting angle
     8: [(-16, -16), (-16, -15), (-16, -14), (-15, -13), (-14, -12), (-14, -12), (-16, -13), (-16, -14)],
     16: [(-15, -15), (-18, -16), (-16, -15), (-13, -14, 1), (-16, -15), (-15, -14), (-13, -14, 1), (-13, -14, 1)],
-    24: [(-11, -15, 1), (-13, -16, 1), (-15, -16, 1), (-14, -15, 1), (-12, -15, 1), (-11, -15, 1), (-15, -16, 1), (-10, -15, 1)],
+    24: [(-13, -15), (-13, -15), (-15, -15), (-13, -15), (-12, -15, 1), (-11, -15, 1), (-14, -16), (-10, -15, 1)],
     32: [(-13, -15), (-14, -15), (-17, -17), (-17, -16), (-14, -15), (-16, -17), (-16, -16), (-14, -14)],
     40: [(-14, -13), (-15, -13), (-17, -14), (-17, -15), (-17, -16), (-16, -16), (-17, -14), (-16, -14)],
     48: [(14, -15), (13, -14), (15, -17), (16, -17), (14, -15), (17, -17), (17, -16), (14, -15)],
-    56: [(11, -15, 1), (11, -15, 1), (11, -15, 1), (14, -16, 1), (14, -16, 1), (11, -14, 1), (14, -17, 1), (11, -15, 1)],
+    56: [(12, -15), (11, -15, 1), (11, -15, 1), (14, -16), (14, -16), (11, -14, 1), (15, -16), (12, -15)],
 }
 for first, paws in WALK.items():
     for i, p in enumerate(paws):
@@ -60,15 +60,24 @@ for frame, of in MIRROR.items():
 DROPPED = range(126, 134)
 # The blade points ahead of him, so his body hides the end of the handle.
 
-# The grip follows the user's reference picture, a forward grip: the arm comes
-# down from above and ends at the guard, and the handle runs back UNDER it to
-# behind the body. A fist drawn over the handle would read as a reverse grip.
-RIM, LINE, PAW, PAW_SHADE = (150, 58, 94), (178, 74, 108), (255, 176, 194), (238, 138, 160)
+# The user drew the front walk himself (assets-src/noah-enma/front_walk.png, 8
+# cells of 88x88, feet at 58,82): those frames are used as they are, and the
+# grip of every other direction copies his. It is a forward grip: the arm slopes
+# from the shoulder to the guard, the handle runs through the paw in line with
+# the blade, and the fingers close under it. A fist drawn over the handle, or
+# a handle lying level, does not read as holding it.
+FRONT_WALK = Path(__file__).resolve().parent.parent / "assets-src" / "noah-enma" / "front_walk.png"
+CELL, FEET = 88, (58, 82)
+RIM, EDGE, PAW, PAW_SHADE = (150, 58, 94), (162, 70, 102), (252, 180, 196), (242, 156, 180)
 GOLD, GOLD_LIGHT = (240, 134, 128), (255, 176, 144)
-WRAP, WRAP_LIGHT = (220, 116, 146), (244, 166, 184)
-INKS = [RIM, LINE, PAW, PAW_SHADE, GOLD, GOLD_LIGHT, WRAP, WRAP_LIGHT]
+DARK, WRAP, WRAP_LIGHT = (170, 64, 104), (198, 90, 128), (220, 112, 146)
+INKS = [RIM, EDGE, PAW, PAW_SHADE, GOLD, GOLD_LIGHT, DARK, WRAP, WRAP_LIGHT]
+# The user's hand, from the guard inwards (1, 2, 3...) by rows from the guard's middle.
+HAND = {
+    -5: "      DD", -4: "     DHH", -3: "SPPSDDDD", -2: "RSWDHHD ", -1: "RDWWDD  ", 0: " RSSS   ", 1: " RSPH   ", 2: "  RRR   ",
+}
+KEY = {"D": DARK, "H": WRAP_LIGHT, "W": WRAP, "S": PAW_SHADE, "P": PAW, "R": RIM}
 TO_GUARD = 4.7            # from the hand to the middle of the guard
-SLOPE = .2                # the handle rises a little on its way back
 
 
 def guard(at, angle):
@@ -96,27 +105,28 @@ def rest(body, paw, face, far):
     draw, clear = {}, set()
     if far:                                   # the arm is hidden: show the hand beside the body
         trunk = max(edge[y] for y in range(paw[1] - 1, paw[1] + 2))
-        gx, gy = trunk + 5, paw[1] + 1
+        gx, gy = trunk + 6, paw[1] + 1
     else:
         reach = max(edge[y] for y in range(paw[1] - 1, paw[1] + 2))
         low = next((y for y in range(paw[1] + 1, paw[1] + 7) if edge.get(y, -99) <= reach - 2), paw[1] + 4)
         under = min(edge.get(y, reach) for y in range(low + 1, low + 4))
         trunk = min(max(under, reach - 7), reach - 5)
         gx, gy = reach + 2, low - 2
-    for x in range(trunk - (7 if far else 0) + 1, gx):
-        mid = round(gy - SLOPE * (gx - x))
-        for y in range(mid - 1, mid + 2):
-            draw[x * face, y] = WRAP_LIGHT if (x + y) % 3 == 0 and y == mid else WRAP
-        draw[x * face, mid - 2], draw[x * face, mid + 2] = LINE, RIM
-        if far:
-            top = mid - 5 - round(.35 * max(0, gx - 2 - x))      # the arm slopes up to the shoulder
-            draw[x * face, mid - 3], draw[x * face, top] = PAW_SHADE, RIM
-            for y in range(top + 1, mid - 3):
-                draw[x * face, y] = PAW
-        else:
-            clear |= {(x * face, y) for y in range(mid + 3, low + 1)}
-    for x, y, ink in ((3, 3, RIM), (1, 4, PAW_SHADE), (2, 4, PAW_SHADE), (3, 4, RIM), (1, 5, RIM), (2, 5, RIM)):
-        draw[(gx - x) * face, gy + y] = ink   # the fingers, coming round from below
+    if far:                                   # its arm, from the shoulder down to the guard
+        for d in range(1, gx - trunk + 7):
+            top = gy - 4 - round(.8 * (d - 1))
+            draw[(gx - d) * face, top] = RIM
+            for y in range(top + 1, gy - 2):
+                draw[(gx - d) * face, y] = PAW if y < gy - 3 else PAW_SHADE
+    else:                                     # what the drawn arm has below the new hand goes
+        clear = {(x * face, y) for x in range(trunk + 1, gx + 1) for y in range(gy, low + 1)}
+        for y in range(gy, low + 1):
+            if (trunk * face, y) in body:
+                draw[trunk * face, y] = EDGE
+    for dy, row in HAND.items():
+        for d, k in enumerate(row, 1):
+            if k != " " and (far or gx - d > trunk and d <= 6):
+                draw[(gx - d) * face, gy + dy] = KEY[k]
     return (gx * face, gy), draw, clear
 
 
@@ -152,12 +162,20 @@ def main():
     for c in INKS:
         slot[c] = free.pop(0)
         colors[slot[c]] = (*c, 255)
+    taken = np.array([i for i in range(1, 256) if colors[i][3]])
+    drawn = np.asarray(Image.open(FRONT_WALK).convert("RGBA")).astype(int)
     tiles, frames = {}, []
     for i, f in enumerate(d["frames"]):
         x0, y0, w, h, ox, oy = f[:6]
         cell = img[y0:y0 + h, x0:x0 + w]
         body = {(int(x) - ox, int(y) - oy): int(cell[y, x, 0]) for y, x in zip(*np.nonzero(cell[..., 3]))}
-        if i in DROPPED:
+        if i in range(8, 16):                      # the user's own drawing
+            cx, cy = (i - 8) % 4 * CELL, (i - 8) // 4 * CELL
+            art = drawn[cy:cy + CELL, cx:cx + CELL]
+            body = {(int(x) - FEET[0], int(y) - FEET[1]): int(taken[((colors[taken][:, :3].astype(int) - art[y, x, :3]) ** 2).sum(-1).argmin()])
+                    for y, x in zip(*np.nonzero(art[..., 3]))}
+            sword, behind = {}, False
+        elif i in DROPPED:
             sword, behind = held.lay((-9, 8), math.radians(-4), SCALE, 1, set()), False
         else:
             x, y, angle, behind = POSES[i]
