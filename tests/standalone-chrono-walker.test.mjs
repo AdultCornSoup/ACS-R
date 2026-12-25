@@ -116,3 +116,106 @@ test("a defeated caster cannot resolve the second crescent", () => {
   advance(.65);
   assert.equal(hits.length, 0);
 });
+
+import {
+  CHRONO_KEYS, CHRONO_TREES, CHRONO_SWEEP, CHRONO_GUARD, CHRONO_FIELD, CHRONO_WHEEL, CHRONO_CHIME,
+  chronoLoadout, chronoRanks, registerChronoTalents,
+} from "../ro-survivors-frontend-2026-12-02/standalone-chrono-talents.js";
+import {
+  chronoLeaveMark, chronoFieldSlow, chronoOutgoing, tickChronoCombat, clearChronoCombat,
+} from "../ro-survivors-frontend-2026-12-02/standalone-chrono-combat.js";
+
+function full(type="검",ranks={}) {
+  const s=setup(type);
+  const registry={};
+  class Native {
+    constructor(id) { this.id=id;this.casts=0; }
+    mod(){return {dmg:0};}
+    power(){return 1;}
+    finalCooldown(){return this.cdBase??this.cooldown();}
+  }
+  registerChronoSkills(registry,Native,{});
+  const g=s.game;
+  g.weapons=Object.values(registry).map(info=>info.create());
+  g.loadout.chronoRanks=ranks;
+  const buff={};g.addBuff=(key,val,time)=>buff[key]={val,time};
+  return {...s,buff,weapon:id=>g.weapons.find(w=>w.id===id)};
+}
+test("every tree node has rank metadata, approved icon, and valid native prerequisite", () => {
+  assert.equal(CHRONO_KEYS.length,37);
+  assert.deepEqual(CHRONO_TREES.map(t=>t.rows.flat().length),[10,10,10,7]);
+  const icons=json("manifest.json").icons;
+  for(const node of CHRONO_KEYS) {
+    assert.ok(readFileSync(new URL(icons[node.icon],root)).length);
+    assert.ok(node.desc(1));
+    for(const key of node.req)assert.ok(CHRONO_KEYS.some(n=>n.key===key&&n.branch===node.branch&&n.row<=node.row));
+  }
+  registerChronoTalents((job,tree)=>{
+    assert.equal(job,CHRONO_JOB);
+    for(let i=0;i<3;i++)assert.equal(new Set(tree[i].talents.filter(n=>n.row===4).map(n=>n.spec.path)).size,2);
+  });
+  const learned=Object.fromEntries(CHRONO_KEYS.filter(n=>n.skill).map(n=>[n.id,1]));
+  const order=[CHRONO_MOON,CHRONO_SWEEP,CHRONO_GUARD,CHRONO_FIELD,CHRONO_WHEEL,CHRONO_CHIME];
+  assert.deepEqual(chronoLoadout(order,learned,"검"),[CHRONO_PAW,...order.slice(0,3)]);
+  assert.deepEqual(chronoLoadout(order,learned),[CHRONO_PAW,...order.slice(1,4)]);
+  assert.deepEqual(chronoLoadout([CHRONO_MOON],{},"검"),[CHRONO_PAW]);
+  assert.equal(chronoRanks({"chrono_walker_1.0.mark":200}).mark,5);
+});
+test("sweep reaches both sides but is one immediate hit; guard requires three nearby enemies",()=>{
+  const {game,weapon,enemies,hits,buff}=full("검",{sweep_arc:4,guard_time:4});
+  enemies.push(enemy(53,0),enemy(-7,45),enemy(-7,-45),enemy(-20,0),enemy(73,0));
+  assert.ok(weapon(CHRONO_SWEEP).fire(game));
+  assert.deepEqual(hits.map(h=>h.target),enemies.slice(0,3));
+  assert.ok(hits.every(hit=>hit.effects.src===CHRONO_SWEEP&&Math.abs(hit.damage-30.6)<1e-8));
+  assert.ok(weapon(CHRONO_GUARD).fire(game));
+  assert.deepEqual(buff.chronoGuard,{val:.2,time:1.4});
+  enemies.splice(1);
+  assert.equal(weapon(CHRONO_GUARD).fire(game),false);
+});
+test("mark arms and persists without overwriting, its circle affects newcomers and ignores bosses",()=>{
+  const {game,weapon,enemies}=full("검",{mark:5,linger:1,field_area:4,field_life:3,field_cd:3});
+  const normal=enemy(0,0),boss=enemy(14,0,{def:{boss:true}});
+  enemies.push(normal,boss);
+  chronoLeaveMark(game,{x:0,y:0});game.time=.3;
+  chronoLeaveMark(game,{x:300,y:0});
+  assert.equal(weapon(CHRONO_FIELD).fire(game),false);
+  game.time=.4;
+  const field=weapon(CHRONO_FIELD);
+  assert.ok(field.fire(game));
+  assert.equal(field.finalCooldown(game),3.25);
+  assert.equal(chronoFieldSlow(normal,.5),.65);
+  assert.equal(chronoFieldSlow(boss,.5),1);
+  const late=enemy(63,0);
+  enemies.push(late);
+  tickChronoCombat(game,1/60);
+  assert.equal(chronoFieldSlow(late,1),.8);
+  late.x=69;
+  assert.equal(chronoFieldSlow(late,1),1);
+  clearChronoCombat(game);
+  assert.equal(chronoFieldSlow(normal,3),1);
+});
+test("returning blade hits each leg once and return can deal more than the outward hit",()=>{
+  const {game,weapon,enemies,hits}=full("검",{reach:5,wheel_first:1,wheel_damage:5});
+  const target=enemy(90,0);enemies.push(target,target);
+  const wheel=weapon(CHRONO_WHEEL);
+  assert.ok(wheel.fire(game));
+  assert.equal(wheel.fire(game),false);
+  for(let i=0;i<90;i++){game.time+=1/60;tickChronoCombat(game,1/60);}
+  assert.deepEqual(hits.map(h=>Math.round(h.damage*10)/10),[18,58.5]);
+  assert.ok(wheel.aim(game));
+});
+test("three-beat chime holds full charge; an isolated target gets one hit and team guard",()=>{
+  const {game,weapon,enemies,hits,buff}=full("검",{pace:5,chime_damage:5,chime_single:1,chime_guard:1,undertone:3});
+  const enemy1=enemy(104,0);
+  enemies.push(enemy1);
+  const chime=weapon(CHRONO_CHIME);
+  for(let i=0;i<150;i++){game.time+=1/60;chime.step(1/60,game);}
+  assert.equal(hits.length,0);
+  enemy1.x=85;
+  chime.step(1/60,game);
+  assert.equal(hits.length,1);
+  assert.equal(hits[0].damage,65.25);
+  assert.deepEqual(buff.chronoToneGuard,{val:.1,time:1});
+  assert.equal(chronoOutgoing(enemy1,game.time),.09);
+  assert.equal(chronoOutgoing(enemy1,game.time+2),0);
+});
