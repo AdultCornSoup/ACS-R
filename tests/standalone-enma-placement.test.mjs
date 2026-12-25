@@ -24,9 +24,10 @@ test("scripts/build-enma-katana.py aligns the 閻魔刀 to each job's native wea
   const src = readFileSync(new URL("scripts/build-enma-katana.py", root), "utf8");
   assert.match(src, /REF_PRIORITY = \["sword", "dagger", "mace", "rod"\]/);
   assert.match(src, /EMPTY_HANDS = \{\("gunslinger", "m"\), \("gunslinger", "f"\)\}/);
-  assert.match(src, /katana_shapes\(manifest\)/);
-  assert.doesNotMatch(src, /katana_shapes\(manifest\)\n\s+apply_frame_adjust\(\)/,
-    "the old borrowed-katana per-frame offsets are no longer applied");
+  assert.match(src, /held\.hold\(px, behind, kind/, "each pose finds the hand from the native weapon");
+  const held = readFileSync(new URL("scripts/enma_held.py", root), "utf8");
+  const at = name => Number(held.match(new RegExp(`^${name} = ([\\d.]+)`, "m"))[1]);
+  assert.ok(at("FIST") > at("GUARD") * .6 && at("FIST") < at("GUARD") - 5, "the fist closes right under the guard, not at the end of the handle");
 });
 
 test("every job/gender keeps 1199 only when it has a native melee weapon sprite", () => {

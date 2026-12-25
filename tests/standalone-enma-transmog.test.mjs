@@ -33,47 +33,23 @@ test("閻魔刀外觀不受裝備武器種類限制，並使用各職業自己�
   assert.equal(weapons.star_gladiator, undefined);
 });
 
-// 每個有武器圖層的職業，1199 都必須是劍士那把櫻粉武士刀的造型，而不是把該職業
-// 原本的武器（釘錘、魔杖、短劍、手槍…）改色。
-import { PNG } from "pngjs";
+// 每個有武器圖層的職業，1199 都必須是道具大圖那把刀（同一組配色、自己的圖），
+// 而不是把該職業原本的武器（釘錘、魔杖、短劍、手槍…）改色。
 const equip = p => new URL(`assets/parts/equip/${p}`, front);
-const png = p => PNG.sync.read(readFileSync(equip(p)));
-function tiles(name) {
-  const d = JSON.parse(readFileSync(equip(`${name}.json`), "utf8"));
-  const img = png(d.image), pal = png(d.palette);
-  return d.frames.map(([x0, y0, w, h]) => {
-    const px = [];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = ((y0 + y) * img.width + x0 + x) * 4;
-      const idx = img.data[i + 3] ? img.data[i] : 0;
-      const c = idx ? [pal.data[idx * 4], pal.data[idx * 4 + 1], pal.data[idx * 4 + 2], pal.data[idx * 4 + 3]] : [0, 0, 0, 0];
-      px.push(c[3] ? c.join(",") : "");
-    }
-    return `${w}x${h}|` + px.join(";");
-  });
-}
 
-test("每個職業的二弟的閻魔刀都是劍士那把武士刀的造型", () => {
-  const swordsman = Object.fromEntries(["m", "f"].map(g => [g, new Set(tiles(`wpn_swordsman_${g}_1199`))]));
-  const jobs = Object.entries(manifest.equipment.weapons).filter(([, gs]) => Object.values(gs).some(t => t["1199"]));
+test("每個職業的二弟的閻魔刀都是道具大圖那把刀", () => {
+  const colors = readFileSync(equip("wpn_swordsman_m_1199.pal.png"));
   let checked = 0;
   const bad = [];
-  for (const [job, gs] of jobs) for (const [g, t] of Object.entries(gs)) {
+  for (const [job, gs] of Object.entries(manifest.equipment.weapons)) for (const [g, t] of Object.entries(gs)) {
     if (!t["1199"]) continue;
     const name = t["1199"].replace(/^parts\/equip\//, "").replace(/\.json$/, "");
-    if (t["1117"]) {
-      // 本來就有武士刀（1117）圖的職業：動作與格數沿用 1117，刀身改用道具大圖那把刀，不再共用 1117 的圖。
-      const k = JSON.parse(readFileSync(equip(`${name}.json`), "utf8"));
-      const src = JSON.parse(readFileSync(new URL("assets/" + t["1117"], front), "utf8"));
-      checked++;
-      if (k.image !== `${name}.png` || k.frames.length !== src.frames.length || JSON.stringify(k.actions) !== JSON.stringify(src.actions)) bad.push(`${job}_${g}: not the item-art katana sheet`);
-      continue;
-    }
-    const other = g === "m" ? "f" : "m";
-    const fr = tiles(name).filter(f => !f.split("|")[1].split(";").every(p => !p));
-    const miss = fr.filter(f => !swordsman[g].has(f) && !swordsman[other].has(f)).length;
+    const d = JSON.parse(readFileSync(equip(`${name}.json`), "utf8"));
     checked++;
-    if (miss) bad.push(`${job}_${g}: ${miss}/${fr.length} frames not from swordsman katana`);
+    if (d.image !== `${name}.png` || !existsSync(equip(d.image))) bad.push(`${job}_${g}: no image of its own`);
+    if (!readFileSync(equip(d.palette)).equals(colors)) bad.push(`${job}_${g}: other colours`);
+    const steps = Object.values(d.actions).flatMap(a => a.dirs.flat()).map(e => e[0]);
+    if (!steps.some(i => i >= 0) || steps.some(i => i >= d.frames.length)) bad.push(`${job}_${g}: broken frames`);
   }
   assert.ok(checked >= 70, `checked ${checked}`);
   assert.deepEqual(bad, []);
