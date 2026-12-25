@@ -9,8 +9,9 @@
 //   - a fan of ENMA.angle degrees in front of the player, reach ENMA.rangeMult
 //     times the two-handed sword's; every enemy inside takes the full normal
 //     attack damage (ENMA.pct = 1, the same rule as the infused melee cone);
-//   - the slash is the game's own cone sweep (the infused melee one), tinted
-//     ENMA.color.
+//   - the slash closes around the player and comes down over the fan as a dome
+//     (standalone-enma-fx.js); without the engine's drawing classes it is the
+//     game's own cone sweep, tinted ENMA.color.
 // Every release that starts the attack cooldown (a swing with nothing hit
 // still counts) adds 1 to the counter shown above the basic attack slot.
 // At ENMA.release the counter goes back to 0 and 「次元斬絕」 fires: a
@@ -22,10 +23,12 @@
 // MVPs on screen are instead slowed 50%, deal 30% less damage (the engine's
 // weakUntil / weak) and bleed 1% of max HP per second, all for 5 s.
 // Every enemy a 次元斬 actually damages gets a 「斬痕」 (slash mark): three
-// crossing slash arcs that wrap the enemy, drawn procedurally (no new assets)
+// curved cuts that go round the enemy, drawn procedurally (no new assets)
 // on one canvas over the game. See ENMA.hitFx.
 // Nothing changes in PvP (duels, PvP fighters): the attack stays a plain
 // two-handed swing.
+
+import { dimensionSlash, drawWrapMark, zetsuOverlay } from "./standalone-enma-fx.js";
 
 export const ENMA_ID = 1199;
 export const ENMA = Object.freeze({
@@ -49,7 +52,7 @@ export const ENMA = Object.freeze({
   hitFx: Object.freeze({
     ms: 400,               // a slash mark lasts 0.4 s
     cap: 32,               // slash marks on screen at once; past it the oldest goes
-    slashes: 3,            // crossing arcs per mark
+    slashes: 3,            // curved cuts per mark
   }),
 });
 
@@ -150,6 +153,8 @@ export function armEnma(game, weapon, loadoutWeapon, kit = {}) {
 
 function slashFx(game, kit, x, y, angle, reach, half) {
   try {
+    const own = dimensionSlash(game, x, y, angle, reach);
+    if (own) return own;
     if (kit.coneFx) return kit.coneFx(game, x, y, angle, reach, half, ENMA.color);
   } catch {}
   return null;
@@ -189,7 +194,7 @@ export function enmaZetsu(game, kit = game?.enma?.kit ?? {}) {
   drawCounter(game);
   try { kit.audio?.play?.("sonicblow", .6, 2); } catch {}
   game.events?.onAnnounce?.(enmaZetsuName() + "！");
-  zetsuOverlay(game);
+  zetsuOverlay({ name: enmaZetsuName(), delay: ENMA.delay, seconds: ENMA.storm.seconds, interval: ENMA.storm.interval });
   const cut = () => {
     const result = enmaCut(game, kit);
     beginStorm(game, state);
@@ -440,70 +445,8 @@ function drawHitFx(game, live, doc, win) {
     if (!(scale > 0)) { const q = project(m.x + 20, m.y, 0); scale = Math.hypot(q.x - foot.x, q.y - foot.y) / 20 || 1; }
     const cx = foot.x, cy = foot.y - m.size * .48 * scale;
     if (cx < -200 || cy < -200 || cx > W + 200 || cy > H + 200) continue;
-    drawMark(ctx, cx, cy, m.size * scale, (now - m.born) / ENMA.hitFx.ms, m.seed);
+    drawWrapMark(ctx, cx, cy, m.size * scale, (now - m.born) / ENMA.hitFx.ms, m.seed, ENMA.hitFx.slashes);
   }
-}
-
-// One slash: a straight cut of length len along angle, thick in the middle
-// and pointed at both ends, swept in from its start. (cx, cy) is its middle,
-// shifted by off sideways.
-function bladeCut(ctx, cx, cy, angle, len, thick, off, k) {
-  const n = 12, dx = Math.cos(angle), dy = Math.sin(angle), nx = -dy, ny = dx;
-  const x0 = cx + nx * off - dx * len / 2, y0 = cy + ny * off - dy * len / 2;
-  const L = len * Math.max(.02, k);
-  const top = [], bot = [];
-  for (let i = 0; i <= n; i++) {
-    const u = i / n, w = thick * Math.sin(Math.PI * u) ** .7 / 2;
-    const px = x0 + dx * L * u, py = y0 + dy * L * u;
-    top.push([px + nx * w, py + ny * w]); bot.push([px - nx * w, py - ny * w]);
-  }
-  ctx.beginPath();
-  top.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-  for (let i = bot.length - 1; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]);
-  ctx.closePath();
-}
-
-const MARK_COLORS = ["#ff5fa8", "#7ad7ff", "#ffb3d9"];
-
-// The cuts of one mark: [angle offset, sideways offset, length factor, colour].
-const MARK_CUTS = [[-.62, -.16, 2.3, 0], [.7, .14, 2.3, 1], [1.45, 0, 1.9, 2]];
-
-// t: 0..1 of the mark's life. Three crossing cuts wrap the enemy like a cage.
-function drawMark(ctx, cx, cy, size, t, seed) {
-  if (t < 0 || t >= 1) return;
-  const R = Math.max(12, size * .5);
-  ctx.save();
-  ctx.lineJoin = "round";
-  // a brief white flash when the cuts land
-  const flash = Math.max(0, 1 - t / .25);
-  if (flash > 0) {
-    ctx.globalAlpha = .35 * flash;
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .9);
-    g.addColorStop(0, "rgba(255,255,255,.8)"); g.addColorStop(.45, "rgba(255,200,230,.3)"); g.addColorStop(1, "rgba(255,120,190,0)");
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * .9, 0, Math.PI * 2); ctx.fill();
-  }
-  const tilt = Math.sin(seed) * .18;
-  MARK_CUTS.slice(0, ENMA.hitFx.slashes).forEach(([ang, off, lf, ci], i) => {
-    const delay = i * .06;
-    const lt = (t - delay) / (1 - delay);
-    if (lt <= 0) return;
-    const k = Math.min(1, lt / .18);                       // the sweep of the cut
-    const a = lt < .5 ? 1 : Math.max(0, 1 - (lt - .5) / .5); // then fade
-    const grow = 1 + .1 * lt;
-    const col = MARK_COLORS[ci];
-    const angle = ang + tilt, len = R * lf * grow, thick = R * .3;
-    // coloured glow
-    ctx.globalAlpha = .9 * a;
-    ctx.shadowColor = col; ctx.shadowBlur = Math.max(5, R * .35);
-    ctx.fillStyle = col;
-    bladeCut(ctx, cx, cy, angle, len, thick, off * R, k); ctx.fill();
-    ctx.shadowBlur = 0;
-    // white core
-    ctx.globalAlpha = a;
-    ctx.fillStyle = "#fff";
-    bladeCut(ctx, cx, cy, angle, len * .97, thick * .42, off * R, k); ctx.fill();
-  });
-  ctx.restore();
 }
 
 // ---- HUD --------------------------------------------------------------------
@@ -577,101 +520,4 @@ function drawCounter(game, doc = globalThis.document) {
     el.style.left = Math.round(rect.left + rect.width / 2) + "px";
     el.style.top = Math.round(rect.top - 3) + "px";
   }
-}
-
-// The full-screen cut: a dark cut-in with the name, then a flash and a storm
-// of slash lines (white cores, sakura and dimension-blue glow) that split
-// open and fade, with petals. Plain canvas 2D over the game, about 1.8 s.
-function zetsuOverlay(game, doc = globalThis.document, win = globalThis.window) {
-  if (!doc?.body || !win?.requestAnimationFrame) return null;
-  doc.getElementById("enma-zetsu")?.remove();
-  const canvas = doc.createElement("canvas");
-  canvas.id = "enma-zetsu";
-  const dpr = Math.min(2, win.devicePixelRatio || 1);
-  const W = win.innerWidth, H = win.innerHeight;
-  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-  canvas.style.width = W + "px"; canvas.style.height = H + "px";
-  doc.body.append(canvas);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) { canvas.remove(); return null; }
-  ctx.scale(dpr, dpr);
-  const cutAt = ENMA.delay * 1000, total = cutAt + ENMA.storm.seconds * 1000;
-  const diag = Math.hypot(W, H);
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const lines = Array.from({ length: 15 }, (_, i) => {
-    const a = (i % 2 ? -1 : 1) * rnd(.15, .75) + (i % 5 === 0 ? Math.PI / 2 : 0);
-    return { x: W / 2 + rnd(-.32, .32) * W, y: H / 2 + rnd(-.3, .3) * H, a, delay: cutAt + i * 22 + rnd(0, 18), w: rnd(2, 4.5),
-      glow: i % 3 === 0 ? "#7ad7ff" : "#ff5fa8" };
-  });
-  const pre = Array.from({ length: 3 }, () => ({ x: W / 2 + rnd(-.2, .2) * W, y: H / 2 + rnd(-.2, .2) * H, a: rnd(-.6, .6), t: rnd(120, 420) }));
-  const petals = Array.from({ length: 46 }, () => ({ x: W / 2 + rnd(-.45, .45) * W, y: H / 2 + rnd(-.4, .4) * H,
-    vx: rnd(-160, 160), vy: rnd(-120, 60), r: rnd(3, 7), rot: rnd(0, 6.3), vr: rnd(-6, 6) }));
-  const name = enmaZetsuName();
-  const start = performance.now();
-  const blade = (l, k, spread, alpha) => {
-    const len = diag * 1.2 * k, dx = Math.cos(l.a), dy = Math.sin(l.a), nx = -dy, ny = dx;
-    const x0 = l.x - dx * diag * .6, y0 = l.y - dy * diag * .6;
-    const x1 = x0 + dx * len, y1 = y0 + dy * len;
-    for (const side of spread ? [-1, 1] : [0]) {
-      const ox = nx * spread * side, oy = ny * spread * side;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.shadowColor = l.glow; ctx.shadowBlur = 22;
-      ctx.strokeStyle = l.glow; ctx.lineWidth = l.w * 3; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(x0 + ox, y0 + oy); ctx.lineTo(x1 + ox, y1 + oy); ctx.stroke();
-      ctx.shadowBlur = 0; ctx.strokeStyle = "#fff"; ctx.lineWidth = l.w;
-      ctx.beginPath(); ctx.moveTo(x0 + ox, y0 + oy); ctx.lineTo(x1 + ox, y1 + oy); ctx.stroke();
-      ctx.restore();
-    }
-  };
-  const frame = now => {
-    const ms = now - start;
-    ctx.clearRect(0, 0, W, H);
-    if (ms >= total || !canvas.isConnected) { canvas.remove(); return; }
-    // dark cut-in, fading out after the cut
-    const dim = ms < cutAt ? Math.min(1, ms / 160) : Math.max(0, 1 - (ms - cutAt - 300) / 900);
-    ctx.fillStyle = "rgba(18,0,28," + (.62 * dim).toFixed(3) + ")";
-    ctx.fillRect(0, 0, W, H);
-    // name card
-    const nameA = ms < cutAt ? Math.min(1, ms / 140) : Math.max(0, 1 - (ms - cutAt) / 380);
-    if (nameA > 0) {
-      const s = Math.min(W, H) / 7 * (ms < cutAt ? 1.25 - .25 * Math.min(1, ms / 220) : 1 + (ms - cutAt) / 1200);
-      ctx.save();
-      ctx.globalAlpha = nameA;
-      ctx.font = "900 " + Math.round(s) + "px 'Noto Serif TC','Noto Sans TC',serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.shadowColor = "#ff5fa8"; ctx.shadowBlur = 28; ctx.fillStyle = "#fff";
-      ctx.fillText(name, W / 2, H / 2);
-      ctx.shadowBlur = 0; ctx.lineWidth = 2; ctx.strokeStyle = "#ff9ccf"; ctx.strokeText(name, W / 2, H / 2);
-      ctx.restore();
-    }
-    // flickers before the cut
-    for (const p of pre) if (ms > p.t && ms < p.t + 90) blade({ ...p, w: 1.2, glow: "#ff9ccf" }, 1, 0, .7);
-    // the cut: lines shoot across, then split open and fade
-    for (const l of lines) {
-      const age = ms - l.delay;
-      if (age <= 0) continue;
-      const k = Math.min(1, age / 70);
-      const open = age > 120 ? Math.min(1, (age - 120) / 500) : 0;
-      blade(l, k, open * 7, Math.max(0, 1 - Math.max(0, age - 260) / 800));
-    }
-    // flash
-    if (ms >= cutAt) {
-      const f = Math.max(0, 1 - (ms - cutAt) / 280);
-      if (f > 0) { ctx.fillStyle = "rgba(255,240,248," + (.92 * f).toFixed(3) + ")"; ctx.fillRect(0, 0, W, H); }
-      const dt = (ms - cutAt) / 1000;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - dt / 1.2);
-      for (const p of petals) {
-        const x = p.x + p.vx * dt, y = p.y + p.vy * dt + 60 * dt * dt;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot + p.vr * dt);
-        ctx.fillStyle = "#ffb3d1"; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * .55, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-    win.requestAnimationFrame(frame);
-  };
-  win.requestAnimationFrame(frame);
-  return canvas;
 }
