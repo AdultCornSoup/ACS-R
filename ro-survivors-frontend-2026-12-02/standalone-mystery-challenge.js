@@ -98,6 +98,10 @@ function loadBank() {
 
 // --- Audio Bus ---
 
+// 16 拍、120 BPM，剛好 8 秒。檔案前後各多留 0.25 秒同樣的循環內容，
+// 吸收 MP3 解碼頭尾的誤差（scripts/build-stair-bgm.py）。
+const BGM = { file: "audio/bgm-loop.mp3", start: 0.25, length: 8 };
+
 function createAudio() {
   let ctx = null;
   let muted = false;
@@ -148,7 +152,7 @@ function createAudio() {
     if (!buffer) {
       if (loading) return;
       loading = true;
-      void fetch(assetUrl("audio/bgm.mp3"))
+      void fetch(assetUrl(BGM.file))
         .then(res => {
           if (!res.ok) throw new Error("bgm fetch failed");
           return res.arrayBuffer();
@@ -173,8 +177,10 @@ function createAudio() {
     const node = context.createBufferSource();
     node.buffer = buffer;
     node.loop = true;
+    node.loopStart = BGM.start;
+    node.loopEnd = BGM.start + BGM.length;
     node.connect(g);
-    node.start();
+    node.start(0, BGM.start);
     source = node;
   }
 

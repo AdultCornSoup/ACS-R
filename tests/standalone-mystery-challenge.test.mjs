@@ -205,5 +205,15 @@ test('mystery challenge is lazy-loaded and excluded from startup packs', async (
   await access(new URL('minigames/mystery-challenge/sprites/erdi/front-0.webp', gameDir));
   await access(new URL('minigames/mystery-challenge/sprites/lili/front-0.webp', gameDir));
   await access(new URL('minigames/mystery-challenge/sprites/mooncake/walk-1.webp', gameDir));
-  await access(new URL('minigames/mystery-challenge/audio/bgm.mp3', gameDir));
+  await access(new URL('minigames/mystery-challenge/audio/bgm-loop.mp3', gameDir));
+});
+
+test('背景音樂在 MP3 的留白內循環，剛好 8 秒', async () => {
+  const src = await readFile(new URL('standalone-mystery-challenge.js', gameDir), 'utf8');
+  const [, file, start, length] = src.match(/const BGM = \{ file: "([^"]+)", start: ([\d.]+), length: ([\d.]+) \}/);
+  assert.equal(Number(length), 8, '16 拍、120 BPM');
+  assert.match(src, /node\.loopStart = BGM\.start;\s*node\.loopEnd = BGM\.start \+ BGM\.length;/);
+  const mp3 = await readFile(new URL(`minigames/mystery-challenge/${file}`, gameDir));
+  const seconds = mp3.length * 8 / 320000; // 320 kbps 固定位元率
+  assert.ok(seconds >= Number(start) + Number(length) + 0.2, `檔案只有 ${seconds} 秒，循環終點後要有留白`);
 });
