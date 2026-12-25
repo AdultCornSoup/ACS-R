@@ -8,6 +8,11 @@ silence at both ends, and the attack of the first beat is missing. This takes
 the music between the silences, fills the missing 43 ms with the same beat from
 elsewhere in the song, and closes the ring at exactly 8 s.
 
+The last half beat is thin and the first beat brings a full chord, so the ring
+is then eased into its own start: a light room sound that runs on across the
+seam, a soft swell made of the first chord played backwards that leads into it,
+and a slightly gentler first attack. Speed, tune and loudness stay as they were.
+
 The MP3 is written with MARGIN seconds of the same ring before and after it.
 MP3 decoders add or trim a few ms at the ends; the game loops between
 LOOP_START and LOOP_START + 8 s, inside the margins, so that never shows.
@@ -22,6 +27,58 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "ro-survivors-frontend-2026-12-02" / "minigames" / "mystery-challenge" / "audio" / "bgm-loop.mp3"
 SR, BEAT, LOOP, MARGIN = 48000, 24000, 8 * 48000, 12000
 FADE = 384  # 8 ms
+ROOM = .16          # level of the room sound
+SWELL = .55         # level of the lead-in, against the first chord
+SOFTEN = 2.5        # dB off the first attack, back to normal within half a beat
+
+
+def band(x, lo, hi):
+    """Smooth band-pass of a ring (no edges: the end runs into the start)."""
+    f = np.fft.rfftfreq(len(x), 1 / SR)[:, None]
+    g = 1 / np.sqrt(1 + (lo / np.maximum(f, 1e-3)) ** 6) / np.sqrt(1 + (f / hi) ** 6)
+    return np.fft.irfft(np.fft.rfft(x, axis=0) * g, len(x), axis=0)
+
+
+def room(seconds):
+    """A short, soft room: decaying noise, nearly the same in both ears."""
+    rng = np.random.default_rng(16)
+    n = int(seconds * 1.6 * SR)
+    t = np.arange(n) / SR
+    noise = rng.standard_normal((n, 1)) + .35 * rng.standard_normal((n, 2))
+    ir = np.zeros((LOOP, 2))
+    ir[480:480 + n] = noise * (np.exp(-6.9 * t / seconds) * np.minimum(1, t / .012))[:, None]
+    return ir / np.sqrt((ir ** 2).sum(0))
+
+
+def around(x, ir):
+    return np.fft.irfft(np.fft.rfft(x, axis=0) * np.fft.rfft(ir, axis=0), LOOP, axis=0)
+
+
+def ease(ring, seam):
+    """ring[0] is `seam` samples before the first beat."""
+    level = np.sqrt((ring ** 2).mean())
+    t = (np.arange(LOOP) - seam) / SR
+    # gentler first attack: the notes only, the drum keeps its punch
+    notes = band(ring, 220, 9000)
+    dip = np.where(t < 0, np.clip(1 + t / .01, 0, 1), np.clip(1 - (t - .06) / .4, 0, 1))
+    dip = np.where(t > 4, 0, dip)[:, None]
+    dry = ring + notes * (10 ** (-SOFTEN / 20) - 1) * dip
+    # lead-in: the first chord, blurred and backwards, rising up to the beat
+    chord = np.zeros_like(ring)
+    a, b = seam + int(.06 * SR), seam + int(.46 * SR)
+    chord[a:b] = band(ring, 240, 2600)[a:b] * np.hanning(b - a)[:, None]
+    blur = around(chord, room(1.1))
+    n = int(.75 * SR)
+    lead = blur[b - int(.12 * SR):][:n][::-1] * (np.linspace(0, 1, n) ** 1.6)[:, None]
+    first = np.sqrt((notes[seam:seam + int(.3 * SR)] ** 2).mean())
+    lead *= SWELL * first / np.sqrt((lead[-int(.15 * SR):] ** 2).mean())
+    tail = int(.05 * SR)                             # hands over to the real chord
+    lead = np.concatenate([lead, lead[::-1][:tail] * np.linspace(1, 0, tail)[:, None] ** 2])
+    wet = np.zeros_like(ring)
+    wet[(np.arange(len(lead)) + seam - n) % LOOP] = lead
+    out = dry + wet
+    out += ROOM * around(band(out, 260, 5200), room(.9))
+    return out * level / np.sqrt((out ** 2).mean())
 
 
 def main():
@@ -60,6 +117,7 @@ def main():
     ring[n + FADE:] = patch[FADE:len(patch) - FADE]
     ring[:FADE] = patch[-FADE:] * down + x[first:first + FADE] * up
     ring = np.roll(ring, first - round(.070 * SR), axis=0)  # start just before the first beat
+    ring = ease(ring, round(.004 * SR))
     out = np.concatenate([ring[-MARGIN:], ring, ring[:MARGIN]])
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-",
                     "-c:a", "libmp3lame", "-b:a", "320k", "-map_metadata", "-1", str(OUT)],
