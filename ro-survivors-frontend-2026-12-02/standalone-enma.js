@@ -49,6 +49,7 @@ export const ENMA = Object.freeze({
     seconds: 1.3,          // the full-screen effect lasts this long after the cut (overlay: cutAt + 1300 ms)
     interval: .15,         // the full-screen cut repeats this often until the effect ends
   }),
+  shatter: Object.freeze({ id: "enma_shatter", gain: 1.2 }),   // the screen breaking (assets/sounds)
   hitFx: Object.freeze({
     ms: 400,               // a slash mark lasts 0.4 s
     cap: 32,               // slash marks on screen at once; past it the oldest goes
@@ -147,6 +148,7 @@ export function armEnma(game, weapon, loadoutWeapon, kit = {}) {
   weapon.enma = true;
   const state = { count: 0, triggers: 0, marks: [], kit };
   game.enma = state;
+  loadShatter(kit);
   mountCounter(game);
   return state;
 }
@@ -188,13 +190,23 @@ export function enmaTargets(game) {
   return { mobs: list.filter(e => !e.def?.boss), bosses: list.filter(e => e.def?.boss) };
 }
 
+// Has the sound of the breaking screen ready, so that its first time is in step too.
+function loadShatter(kit) {
+  try {
+    const audio = kit?.audio, url = audio?.assets?.sounds?.get(ENMA.shatter.id);
+    if (url && audio.ctx) audio.bank?.load(url, audio.ctx);
+  } catch {}
+}
+
 // 次元斬絕: the cut-in now, the cut after ENMA.delay seconds.
 export function enmaZetsu(game, kit = game?.enma?.kit ?? {}) {
   const state = game.enma ?? (game.enma = { count: 0, triggers: 1, marks: [], kit });
   drawCounter(game);
   try { kit.audio?.play?.("sonicblow", .6, 2); } catch {}
+  loadShatter(kit);
   game.events?.onAnnounce?.(enmaZetsuName() + "！");
-  zetsuOverlay({ name: enmaZetsuName(), delay: ENMA.delay, seconds: ENMA.storm.seconds, interval: ENMA.storm.interval });
+  zetsuOverlay({ name: enmaZetsuName(), delay: ENMA.delay, seconds: ENMA.storm.seconds, interval: ENMA.storm.interval,
+    onBreak: () => kit.audio?.play?.(ENMA.shatter.id, ENMA.shatter.gain, 1) });
   const cut = () => {
     const result = enmaCut(game, kit);
     beginStorm(game, state);
@@ -242,7 +254,7 @@ export function enmaCut(game, kit = game?.enma?.kit ?? {}, opts = {}) {
   if (repeat) {
     try { if (mobs.length) kit.audio?.play?.("bowling_bash", .3, 2); } catch {}
   } else {
-    try { kit.audio?.play?.("bowling_bash", .7, 2); kit.audio?.play?.("ef_magnumbreak", .5, 2); } catch {}
+    try { kit.audio?.play?.("bowling_bash", .45, 2); kit.audio?.play?.("ef_magnumbreak", .18, 2); } catch {}   // under the sound of the screen breaking
     game.shake?.(.45, 12);
   }
   let fx = 0;

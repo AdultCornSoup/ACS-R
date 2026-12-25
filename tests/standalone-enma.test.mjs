@@ -456,3 +456,27 @@ test("次元斬絕: the pieces of the broken screen cover it exactly, without ga
 test("the effects module is preloaded with the page", () => {
   assert.match(readFileSync(new URL("index.html", front), "utf8"), /modulepreload" crossorigin href="\.\/standalone-enma-fx\.js"/);
 });
+
+test("次元斬絕: the sound of the breaking screen hits at once and falls off", () => {
+  const manifest = JSON.parse(readFileSync(new URL("assets/manifest.json", front), "utf8"));
+  const wav = readFileSync(new URL("assets/" + manifest.sounds[ENMA.shatter.id], front));
+  const rate = wav.readUInt32LE(24), pcm = new Int16Array(wav.buffer.slice(wav.byteOffset + 44, wav.byteOffset + wav.length));
+  const level = (from, to) => { let s = 0; const a = Math.floor(from * rate), b = Math.floor(to * rate); for (let i = a; i < b; i++) s += pcm[i] ** 2; return Math.sqrt(s / (b - a)); };
+  assert.ok(level(0, .02) > 5000, "no silence before the blow");
+  assert.ok(level(0, .3) > level(.6, .9) * 2 && level(.6, .9) > level(1.4, 1.7) * 2, "one blow, one fall-off");
+  assert.ok(level(pcm.length / rate - .02, pcm.length / rate) < 100, "it fades out");
+});
+
+test("次元斬絕: the screen starts its sound once, as it breaks", () => {
+  const frames = [], ctx = new Proxy({}, { get: (o, k) => o[k] ?? (() => ({ addColorStop() {} })), set: () => true });
+  const element = () => ({ style: {}, getContext: () => ctx, remove() {}, isConnected: true });
+  const doc = { body: { append() {} }, getElementById: () => null, createElement: element, querySelectorAll: () => [] };
+  const win = { innerWidth: 800, innerHeight: 600, setTimeout: f => f(), requestAnimationFrame: f => frames.push(f) };
+  const heard = [];
+  let now = 0;
+  const start = performance.now();
+  zetsuOverlay({ name: "x", delay: ENMA.delay, seconds: ENMA.storm.seconds, interval: ENMA.storm.interval, onBreak: () => heard.push(now) }, doc, win);
+  while (frames.length) { now += 16; frames.shift()(start + now); }
+  assert.equal(heard.length, 1);
+  assert.ok(Math.abs(heard[0] - ENMA.delay * 1000) < 20, String(heard[0]));
+});
