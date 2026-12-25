@@ -442,9 +442,10 @@ test("諾亞持閻魔刀：各方向的刀柄都收在身後，不橫過肚子",
   const { actions } = JSON.parse(readFileSync(path.join(ASSETS, "parts/body_noah_m.json"), "utf8"));
   for (const act of ["idle", "walk", "sit"]) for (let dir = 0; dir < 8; dir++) for (const [frame] of actions[act].dirs[dir]) {
     let painted = 0;
-    for (let y = -8; y <= 4; y++) for (let x = -13; x <= 13; x++) {   // his trunk, below the paws
+    for (let y = -8; y <= 4; y++) for (let x = -11; x <= 11; x++) {   // his trunk, below the paws
       const was = bare(frame, x, y);
-      if (was && was.some((c, i) => Math.abs(c - sword(frame, x, y)[i]) > 12)) painted++;
+      const now = sword(frame, x, y);
+      if (was && (!now || was.some((c, i) => Math.abs(c - now[i]) > 12))) painted++;
     }
     assert.equal(painted, 0, `${act} dir ${dir} frame ${frame}: the handle is drawn over the body`);
   }

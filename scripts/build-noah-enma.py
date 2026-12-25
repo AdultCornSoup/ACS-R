@@ -38,7 +38,7 @@ POSES = {
     108: (-16, -15, L, 0), 109: (-16, -15, L, 0), 110: (-16, -14, L, 0), 111: (-15, -13, L, 0), 112: (15, -13, R, 0),
     113: (16, -14, R, 0), 114: (-10, -15, L, 1), 115: (10, -15, R, 1),
     # knocked out: spinning, then lying down with the sword dropped in front
-    116: (-14, -21, L, 0), 117: (-15, -21, L, 0), 118: (-18, -28, -140, 0), 119: (-22, -28, -165, 0), 120: (-22, -29, -160, 0),
+    116: (-11, -20, 158, 0), 117: (-15, -21, 158, 0), 118: (-18, -28, -140, 0), 119: (-22, -28, -165, 0), 120: (-22, -29, -160, 0),
     121: (-21, -33, -140, 0), 122: (19, -32, -40, 0), 123: (20, -31, -20, 0), 124: (20, -29, -15, 0), 125: (16, -29, -40, 0),
 }
 WALK = {  # paws while walking; the blade keeps its resting angle
@@ -56,42 +56,68 @@ for first, paws in WALK.items():
 MIRROR = {64 + i: 23 - i for i in range(8)} | {72 + i: 89 - i for i in range(9)} | {i + 1: i for i in range(90, 107, 2)}
 for frame, of in MIRROR.items():
     x, y, a, behind = POSES[of]
-    POSES[frame] = (-x, y, -180 - a, behind)
+    POSES[frame] = (-x, y, {L: R, R: L}.get(a, -180 - a), behind)
 DROPPED = range(126, 134)
-# The blade points ahead of him, so his body hides the handle below the paw.
+# The blade points ahead of him, so his body hides the end of the handle.
 
-# The grip follows the user's reference picture: a round fist closed over the
-# handle and a clear guard bar right above it, both with Noah's dark outline.
-RIM, PAW, PAW_SHADE = (150, 58, 94), (255, 176, 194), (238, 138, 160)
+# The grip follows the user's reference picture, a forward grip: the arm comes
+# down from above and ends at the guard, and the handle runs back UNDER it to
+# behind the body. A fist drawn over the handle would read as a reverse grip.
+RIM, LINE, PAW, PAW_SHADE = (150, 58, 94), (178, 74, 108), (255, 176, 194), (238, 138, 160)
 GOLD, GOLD_LIGHT = (240, 134, 128), (255, 176, 144)
-INKS = [RIM, PAW, PAW_SHADE, GOLD, GOLD_LIGHT]
-TWO_HANDED = {*range(72, 90), *range(91, 106)} - {91}    # his drawn paws already close on the handle
-PEEK = 1                  # a far hand's middle shows this far out from behind the body
+WRAP, WRAP_LIGHT = (220, 116, 146), (244, 166, 184)
+INKS = [RIM, LINE, PAW, PAW_SHADE, GOLD, GOLD_LIGHT, WRAP, WRAP_LIGHT]
+TO_GUARD = 4.7            # from the hand to the middle of the guard
+SLOPE = .2                # the handle rises a little on its way back
 
 
-def grip(paw, angle, fist, body):
-    """The guard and the fist at `paw`, blade along `angle`: {(x, y): ink}.
-    Over the `body` the fist has no rim, so that it grows out of the arm."""
+def guard(at, angle):
+    """The guard bar across the blade, with its dark outline: {(x, y): ink}."""
     c, n = math.cos(angle), math.sin(angle)
-    out = {}
+    fill, out = {}, {}
+    for y in range(round(at[1]) - 7, round(at[1]) + 8):
+        for x in range(round(at[0]) - 7, round(at[0]) + 8):
+            u, v = (x - at[0]) * c + (y - at[1]) * n, (y - at[1]) * c - (x - at[0]) * n
+            if abs(u) <= .95 and abs(v) <= 3.7:
+                fill[x, y] = GOLD_LIGHT if u > 0 and abs(v) < 2.8 else GOLD
+    for x, y in fill:
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q not in fill:
+                out[q] = RIM
+    return out | fill
 
-    def shape(inside, ink, over=()):
-        fill = {}
-        for y in range(round(paw[1]) - 12, round(paw[1]) + 13):
-            for x in range(round(paw[0]) - 12, round(paw[0]) + 13):
-                dx, dy = x - paw[0], y - paw[1]
-                u, v = dx * c + dy * n, dy * c - dx * n
-                if inside(u, v):
-                    fill[x, y] = ink(u, v, dy)
-        for x, y in fill:
-            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if q not in fill and q not in over:
-                    out[q] = RIM
-        out.update(fill)
-    if fist:
-        shape(lambda u, v: u * u + v * v <= 2.45 ** 2, lambda u, v, dy: PAW if dy < 1 else PAW_SHADE, body)
-    shape(lambda u, v: abs(u - 4.7) <= .95 and abs(v) <= 3.7, lambda u, v, dy: GOLD_LIGHT if u > 4.7 and abs(v) < 2.8 else GOLD)
-    return out
+
+def rest(body, paw, face, far):
+    """Lowered sword in a forward grip. far: the hand is on the far side of the
+    body. Returns (guard middle, pixels drawn, arm pixels to clear)."""
+    edge = {}
+    for x, y in body:
+        edge[y] = max(edge.get(y, -99), x * face)
+    draw, clear = {}, set()
+    if far:                                   # the arm is hidden: show the hand beside the body
+        trunk = max(edge[y] for y in range(paw[1] - 1, paw[1] + 2))
+        gx, gy = trunk + 5, paw[1] + 1
+    else:
+        reach = max(edge[y] for y in range(paw[1] - 1, paw[1] + 2))
+        low = next((y for y in range(paw[1] + 1, paw[1] + 7) if edge.get(y, -99) <= reach - 2), paw[1] + 4)
+        under = min(edge.get(y, reach) for y in range(low + 1, low + 4))
+        trunk = min(max(under, reach - 7), reach - 5)
+        gx, gy = reach + 2, low - 2
+    for x in range(trunk - (7 if far else 0) + 1, gx):
+        mid = round(gy - SLOPE * (gx - x))
+        for y in range(mid - 1, mid + 2):
+            draw[x * face, y] = WRAP_LIGHT if (x + y) % 3 == 0 and y == mid else WRAP
+        draw[x * face, mid - 2], draw[x * face, mid + 2] = LINE, RIM
+        if far:
+            top = mid - 5 - round(.35 * max(0, gx - 2 - x))      # the arm slopes up to the shoulder
+            draw[x * face, mid - 3], draw[x * face, top] = PAW_SHADE, RIM
+            for y in range(top + 1, mid - 3):
+                draw[x * face, y] = PAW
+        else:
+            clear |= {(x * face, y) for y in range(mid + 3, low + 1)}
+    for x, y, ink in ((3, 3, RIM), (1, 4, PAW_SHADE), (2, 4, PAW_SHADE), (3, 4, RIM), (1, 5, RIM), (2, 5, RIM)):
+        draw[(gx - x) * face, gy + y] = ink   # the fingers, coming round from below
+    return (gx * face, gy), draw, clear
 
 
 def main():
@@ -136,10 +162,19 @@ def main():
         else:
             x, y, angle, behind = POSES[i]
             face = 1 if x >= 0 else -1             # edge forward and down
-            if behind:
-                x = face * (max(face * q[0] for q in body if abs(q[1] - y) <= 1) + PEEK)
-            sword = held.lay((x, y), math.radians(angle), SCALE, face, set() if behind else set(body), tuck=True)
-            sword.update(grip((x, y), math.radians(angle), i not in TWO_HANDED, set() if behind else set(body)))
+            clear, hand, turn = set(), {}, math.radians(angle)
+            if angle in (L, R):
+                (gx, gy), hand, clear = rest(body, (x, y), face, behind)
+                x, y = gx - math.cos(turn) * TO_GUARD, gy - math.sin(turn) * TO_GUARD
+            else:
+                out_by = TO_GUARD if i < 116 else 2.6  # a raised arm holds it closer
+                x, y = x + math.cos(turn) * (out_by - TO_GUARD), y + math.sin(turn) * (out_by - TO_GUARD)
+                gx, gy = x + math.cos(turn) * TO_GUARD, y + math.sin(turn) * TO_GUARD
+            sword = held.lay((x, y), turn, SCALE, face, set() if behind else set(body), tuck=True)
+            if hand or i >= 116:                   # rest() draws the handle; a raised arm hides it
+                sword = {p: k for p, k in sword.items() if (p[0] - gx) * math.cos(turn) + (p[1] - gy) * math.sin(turn) > 0}
+            sword = sword | hand | guard((gx, gy), turn)
+            body = {p: k for p, k in body.items() if p not in clear}
         out = dict(body)
         for p, s in sword.items():
             if not (behind and p in body):
