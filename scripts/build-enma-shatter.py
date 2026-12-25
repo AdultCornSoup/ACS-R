@@ -80,7 +80,7 @@ floor = even(floor * np.minimum(1, now / .025) * np.exp(-now / .36))
 # a little of the middle, so that it is clear but not thin
 body = even(band(rng.normal(size=n), 260, 2600, 2) * np.exp(-now / .16))
 
-mix = glass + .62 * rise + .5 * air + .62 * floor + .24 * body
+mix = glass + .3 * rise + .42 * air + .62 * floor + .27 * body
 
 # a clear, bright space around it
 t = now[:int(.9 * RATE)]
@@ -88,6 +88,7 @@ space = band(rng.normal(size=len(t)) * np.exp(-t / .2), 5000, 10000)
 wet = fftconvolve(mix, space)[:n]
 mix += wet / np.abs(wet).max() * np.abs(mix).max() * .13
 
+mix = sosfilt(butter(1, 7800, "lowpass", fs=RATE, output="sos"), mix)      # takes the edge off the top
 mix = sosfilt(butter(2, 10800, "lowpass", fs=RATE, output="sos"), mix)
 mix *= np.minimum(1, now / .0006) * np.clip((LENGTH - now) / .5, 0, 1)
 mix = np.tanh(mix / np.abs(mix).max() * 1.25)                # only the highest peaks are touched
