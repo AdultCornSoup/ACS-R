@@ -81,25 +81,25 @@ test("諾亞一轉全能被動新增「哈亞酷」「摸頭哈亞酷」：位�
   }
 });
 
-test("哈亞酷 1–10 級：每級 +100 冷卻縮減，滿級 +1000", () => {
+test("哈亞酷 1–10 級：每級 +60 冷卻縮減，滿級 +600", () => {
   const nodes = registeredNodes(buildTrees());
   const hayaku = nodes[HAYAKU];
   assert.equal(HAYAKU_MAX_RANK, 10);
   for (let r = 1; r <= 10; r++) {
     const s = { haste: 0, ext: {} };
     hayaku.stat(s, r);
-    assert.ok(Math.abs(s.haste - 1.0 * r) < 1e-9, `rank ${r}: haste ${s.haste}`);
-    assert.ok(Math.abs(s.haste * 100 - 100 * r) < 1e-9, `rank ${r}: points`);
-    assert.match(hayaku.desc(r), new RegExp(`冷卻縮減 \\+${100 * r}（`));
+    assert.ok(Math.abs(s.haste - 0.6 * r) < 1e-9, `rank ${r}: haste ${s.haste}`);
+    assert.ok(Math.abs(s.haste * 100 - 60 * r) < 1e-9, `rank ${r}: points`);
+    assert.match(hayaku.desc(r), new RegExp(`冷卻縮減 \\+${60 * r}（`));
   }
   const s = { haste: 0.2, ext: {} };
   hayaku.stat(s, 10);
-  assert.ok(Math.abs(s.haste - 10.2) < 1e-9, "stacks with existing haste");
-  assert.match(hayaku.desc(10), /\+1000/);
-  assert.match(hayaku.desc(10), /每級 \+100/);
-  // 1000 haste points: base / (1 + 10.0) = base / 11; with 摸頭哈亞酷 10/10 again x0.5
-  assert.ok(Math.abs(1 / (1 + 10.0) - 1 / 11) < 1e-12);
-  assert.ok(Math.abs(noahHeadpatCooldown({ ext: { noahHeadpatCdMult: 0.5 } }, 11 / (1 + 10.0)) - 0.5) < 1e-12);
+  assert.ok(Math.abs(s.haste - 6.2) < 1e-9, "stacks with existing haste");
+  assert.match(hayaku.desc(10), /\+600/);
+  assert.match(hayaku.desc(10), /每級 \+60/);
+  // 600 haste points: base / (1 + 6.0) = base / 7; with 摸頭哈亞酷 10/10 again x0.5
+  assert.ok(Math.abs(1 / (1 + 6.0) - 1 / 7) < 1e-12);
+  assert.ok(Math.abs(noahHeadpatCooldown({ ext: { noahHeadpatCdMult: 0.5 } }, 7 / (1 + 6.0)) - 0.5) < 1e-12);
 });
 
 test("摸頭哈亞酷前置：哈亞酷 0–9 級不可點，10/10 才能點", () => {
