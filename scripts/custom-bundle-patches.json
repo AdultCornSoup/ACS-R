@@ -557,6 +557,42 @@
       "find": "I===\"cos\"?(us=void 0,yl()):Wh()",
       "replace": "I===\"cos\"?(us=void 0,yl()):(clearJobCosmeticPreview(),Wh())",
       "marker": "(clearJobCosmeticPreview(),Wh())"
+    },
+    {
+      "id": "chrono-first-rules-import",
+      "find": "import { MOONCAKE_STAGE,",
+      "replace": "import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, isChronoSword, chronoSlowFactor, registerChronoSkills } from \"../standalone-chrono-walker.js\";\nimport { MOONCAKE_STAGE,",
+      "marker": "import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, isChronoSword, chronoSlowFactor, registerChronoSkills } from \"../standalone-chrono-walker.js\";"
+    },
+    {
+      "id": "chrono-first-equip",
+      "find": "  if (item.gender && item.gender !== character.look?.gender) return false;\n  if (!item.jobs) return true;",
+      "replace": "  if (item.gender && item.gender !== character.look?.gender) return false;\n  if (character.job === CHRONO_JOB && item.slot === \"weapon\") return isChronoSword(item.wtype);\n  if (!item.jobs) return true;",
+      "marker": "  if (item.gender && item.gender !== character.look?.gender) return false;\n  if (character.job === CHRONO_JOB && item.slot === \"weapon\") return isChronoSword(item.wtype);\n  if (!item.jobs) return true;"
+    },
+    {
+      "id": "chrono-first-starter",
+      "find": "function rC(a){for(const e of zu[a.job]??zu[_e(a.job).base??\"\"]??[])",
+      "replace": "function rC(a){for(const e of (a.job===CHRONO_JOB?[1101,2301]:zu[a.job]??zu[_e(a.job).base??\"\"]??[]))",
+      "marker": "function rC(a){for(const e of (a.job===CHRONO_JOB?[1101,2301]:zu[a.job]??zu[_e(a.job).base??\"\"]??[]))"
+    },
+    {
+      "id": "chrono-first-register",
+      "find": "registerAdvancedTalents(It, za, glastText);",
+      "replace": "registerChronoSkills(we, ActiveWeapon, { Graphics: no });\nregisterAdvancedTalents(It, za, glastText);",
+      "marker": "registerChronoSkills(we, ActiveWeapon, { Graphics: no });\nregisterAdvancedTalents(It, za, glastText);"
+    },
+    {
+      "id": "chrono-first-start",
+      "find": "  return{applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:",
+      "replace": "  if(a.job===CHRONO_JOB){\n    s.push({skill:CHRONO_PAW,level:1});\n    if(isChronoSword(g?.wtype))s.push({skill:CHRONO_MOON,level:1});\n  }\n  return{applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:",
+      "marker": "  if(a.job===CHRONO_JOB){\n    s.push({skill:CHRONO_PAW,level:1});\n    if(isChronoSword(g?.wtype))s.push({skill:CHRONO_MOON,level:1});\n  }\n  return{applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:"
+    },
+    {
+      "id": "chrono-first-slow",
+      "find": "*(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1)*(p.poisonUntil>this.time?1-this.stats.poisonSlow:1)",
+      "replace": "*(Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,chronoSlowFactor(p,this.time)))*(p.poisonUntil>this.time?1-this.stats.poisonSlow:1)",
+      "marker": "*(Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,chronoSlowFactor(p,this.time)))*(p.poisonUntil>this.time?1-this.stats.poisonSlow:1)"
     }
   ],
   "soul_linker": [
@@ -703,6 +739,54 @@
       "find": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n  ) : undefined;",
       "replace": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n    ?? (appearance.bodyJob ? equipment?.weapons[appearance.bodyJob]?.[gender]?.[weapon] : undefined)\n  ) : undefined;",
       "marker": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n    ?? (appearance.bodyJob ? equipment?.weapons[appearance.bodyJob]?.[gender]?.[weapon] : undefined)\n  ) : undefined;"
+    },
+    {
+      "id": "chrono-first-rules-import",
+      "find": "import { isNoahJob,",
+      "replace": "import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, chronoBody } from \"../standalone-chrono-walker.js\";\nimport { isNoahJob,",
+      "marker": "import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, chronoBody } from \"../standalone-chrono-walker.js\";"
+    },
+    {
+      "id": "chrono-first-class",
+      "find": "{id:\"mage\",name:\"Mage\",",
+      "replace": "{id:CHRONO_JOB,name:\"力力・時序行者\",desc:\"以出爪留下時序，持劍時可施展月半月半斬。\",hp:130,speed:150,armor:1,start:CHRONO_PAW,castAction:\"attack\",tier:\"extended\",scaling:\"melee\"},{id:\"mage\",name:\"Mage\",",
+      "marker": "{id:CHRONO_JOB,name:\"力力・時序行者\",desc:\"以出爪留下時序，持劍時可施展月半月半斬。\",hp:130,speed:150,armor:1,start:CHRONO_PAW,castAction:\"attack\",tier:\"extended\",scaling:\"melee\"},{id:\"mage\",name:\"Mage\","
+    },
+    {
+      "id": "chrono-first-skill-pool",
+      "find": "XT={swordsman:",
+      "replace": "XT={[CHRONO_JOB]:[CHRONO_PAW,CHRONO_MOON],swordsman:",
+      "marker": "XT={[CHRONO_JOB]:[CHRONO_PAW,CHRONO_MOON],swordsman:"
+    },
+    {
+      "id": "chrono-first-registered-tree",
+      "find": "cr(\"swordsman\",[{name:\"Armas\",",
+      "replace": "cr(CHRONO_JOB,[{name:\"共用底座\",icon:\"chrono_paw\",desc:\"一轉試玩；完整技能樹將在後續開放。\",talents:[P(0,0,\"paw_might\",{name:\"爪勁\",icon:\"chrono_paw\",maxRank:5,stat:(stats,rank)=>{stats.powerMelee+=.02*rank},desc:rank=>`近戰物理威力 +${2*rank}%。`})]}]);\ncr(\"swordsman\",[{name:\"Armas\",",
+      "marker": "cr(CHRONO_JOB,[{name:\"共用底座\",icon:\"chrono_paw\",desc:\"一轉試玩；完整技能樹將在後續開放。\",talents:[P(0,0,\"paw_might\",{name:\"爪勁\",icon:\"chrono_paw\",maxRank:5,stat:(stats,rank)=>{stats.powerMelee+=.02*rank},desc:rank=>`近戰物理威力 +${2*rank}%。`})]}]);\ncr(\"swordsman\",[{name:\"Armas\","
+    },
+    {
+      "id": "chrono-first-sword-look",
+      "find": "async function nJ(job, look, equip = {}, loadPart = C0) {\n",
+      "replace": "async function nJ(job, look, equip = {}, loadPart = C0) {\n  if (job === CHRONO_JOB) {\n    const wtype = equip.weapon ? af(equip.weapon) : undefined;\n    const bodyJob = chronoBody(wtype);\n    const original = await loadPart(_1(CHRONO_JOB, \"m\").json, 0);\n    const body = bodyJob === CHRONO_JOB ? original : await loadPart(_1(bodyJob, \"m\").json, 0);\n    return { body, ...(body !== original ? { chronoPawBody: original } : {}), weaponType: wtype, hideShield: true, headgear: [] };\n  }\n",
+      "marker": "async function nJ(job, look, equip = {}, loadPart = C0) {\n  if (job === CHRONO_JOB) {\n    const wtype = equip.weapon ? af(equip.weapon) : undefined;\n    const bodyJob = chronoBody(wtype);\n    const original = await loadPart(_1(CHRONO_JOB, \"m\").json, 0);\n    const body = bodyJob === CHRONO_JOB ? original : await loadPart(_1(bodyJob, \"m\").json, 0);\n    return { body, ...(body !== original ? { chronoPawBody: original } : {}), weaponType: wtype, hideShield: true, headgear: [] };\n  }\n"
+    },
+    {
+      "id": "chrono-first-pose-guard",
+      "find": "pose(e){this.dead||(this.sprite.play(e,!1,!0),wr(this.sprite,350),this.castLock=350)}",
+      "replace": "pose(e){if(this.chronoPose&&this.castLock>0)return;this.dead||(this.sprite.play(e,!1,!0),wr(this.sprite,350),this.castLock=350)}",
+      "marker": "pose(e){if(this.chronoPose&&this.castLock>0)return;this.dead||(this.sprite.play(e,!1,!0),wr(this.sprite,350),this.castLock=350)}"
+    },
+    {
+      "id": "chrono-first-pose-facing",
+      "find": ",this.sprite.dir=yl(this.facingX,this.facingY),this.rushLeft>0",
+      "replace": ";if(this.chronoPose&&this.castLock<=0){if(this.chronoPose.restore)this.sprite.setSheets(this.chronoPose.restore);this.chronoPose=null}\n    this.sprite.dir=this.chronoPose?yl(this.chronoPose.x,this.chronoPose.y):yl(this.facingX,this.facingY),this.rushLeft>0",
+      "marker": ";if(this.chronoPose&&this.castLock<=0){if(this.chronoPose.restore)this.sprite.setSheets(this.chronoPose.restore);this.chronoPose=null}\n    this.sprite.dir=this.chronoPose?yl(this.chronoPose.x,this.chronoPose.y):yl(this.facingX,this.facingY),this.rushLeft>0"
+    },
+    {
+      "id": "chrono-first-pose-on-death",
+      "find": "die(){this.dead=!0,this.sprite.play(\"dead\",!1,!0)",
+      "replace": "die(){if(this.chronoPose?.restore)this.sprite.setSheets(this.chronoPose.restore);this.chronoPose=null;this.dead=!0,this.sprite.play(\"dead\",!1,!0)",
+      "marker": "die(){if(this.chronoPose?.restore)this.sprite.setSheets(this.chronoPose.restore);this.chronoPose=null;this.dead=!0,this.sprite.play(\"dead\",!1,!0)"
     }
   ]
 }

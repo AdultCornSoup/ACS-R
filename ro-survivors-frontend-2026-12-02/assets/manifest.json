@@ -366,6 +366,8 @@
     "fx_mooncake_stamp": "sprites/fx_mooncake_stamp.json"
   },
   "icons": {
+    "chrono_paw": "icons/chrono_paw.png",
+    "chrono_moon": "icons/chrono_moon.png",
     "job_knight": "icons/job_knight.png",
     "job_priest": "icons/job_priest.png",
     "job_wizard": "icons/job_wizard.png",
@@ -2997,6 +2999,14 @@
           "json": "parts/body_creator_f.json",
           "palettes": 4
         }
+      },
+      "chrono_walker_1": {
+        "m": { "json": "parts/body_chrono_walker_1_m.json", "palettes": 1 },
+        "f": { "json": "parts/body_chrono_walker_1_m.json", "palettes": 1 }
+      },
+      "chrono_walker_1_sword": {
+        "m": { "json": "parts/body_chrono_walker_1_sword_m.json", "palettes": 1 },
+        "f": { "json": "parts/body_chrono_walker_1_sword_m.json", "palettes": 1 }
       },
       "noah": {
         "m": {
