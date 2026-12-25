@@ -21,8 +21,9 @@ test('both compressed phases preserve original files and stay within transfer bu
   // the plaza's Santa) raised the startup budget from 550 000 to 556 000 bytes, and the
   // Glast Heim Underprison's six native residents to 562 000 and its six cards to 563 000.
   // Abyss Lake's nine dragons, each with eight directions, and their nine cards take it to 573 000.
-  // Upstream 2.8.0 (Abyss Lake) plus custom fork content (Noah, Erdi, Chung-E, Enma Katana, Lili, Chung-E soul) measures 600 248 bytes; budget set to 606 000.
-  for (const [phase, budget] of [['startup', 606000], ['battle', 1200000]]) {
+  // The seven residents of Sphinx Dungeon B5 and their cards raise upstream to 588 000 (+15 000).
+  // Plus custom fork content (Noah, Erdi, Chung-E, Enma Katana, Lili, Chung-E soul, Mooncake) measures 620 689 bytes; budget set to 626 000.
+  for (const [phase, budget] of [['startup', 626000], ['battle', 1200000]]) {
     const actual = new Map();
     let total = 0;
     for (const pack of index[phase].packs) {
