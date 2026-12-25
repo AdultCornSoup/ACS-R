@@ -64,6 +64,26 @@ def native_reference(table):
     return None, None
 
 
+def edge_out(angle, reach, height, native):
+    """Which side the blade bulges to (+1: 90 degrees clockwise of its
+    direction, on screen). The bulging side is the cutting edge, and it always
+    faces away from the holder: down and outward for a raised or level blade,
+    as on the native Katana; outward for one hanging down behind a raised arm.
+    reach: how far right of the body's middle the fist is. height: how far above
+    the feet. native: the native
+    Katana's own curve, which decides the poses that point down."""
+    c, s = np.cos(angle), np.sin(angle)
+    if s < .35:                          # raised or level
+        if abs(c) < .2:                  # upright: away from the body
+            return (1 if reach >= 0 else -1) * (1 if s < 0 else -1)
+        return 1 if c > 0 else -1
+    if abs(native) >= .001:
+        return -1 if native > 0 else 1
+    down = 1 if c > 0 else -1            # a low cut: edge to the ground
+    low = s < .72 or (s < .9 and height < 48)
+    return down if low else -down        # hanging: edge outward
+
+
 def build_sheet(name, ref_rel, kind, body_rels):
     ref = Sheet(ref_rel)
     bodies = [Sheet(b) for b in body_rels]
@@ -94,8 +114,8 @@ def build_sheet(name, ref_rel, kind, body_rels):
     tiles, remap = [], {}
     for fi, (behind, fist, angle, length, curve) in held_frames.items():
         scale = held.LENGTH * min(1, max(.72, length / longest))
-        # edge forward: the blade bulges down and away from the shoulder, as native katanas do
-        bend = (1 if curve > 0 else -1) if str(LOOK) in Path(ref_rel).name and abs(curve) > .002 else (1 if np.cos(angle) >= 0 else -1)
+        middle = np.mean([x for b in behind for x, _ in b])
+        bend = edge_out(angle, fist[0] - middle, -fist[1], curve if str(LOOK) in Path(ref_rel).name else 0)
         body = set.intersection(*(set(b) for b in behind))
         px = held.lay(fist, angle, scale, bend, body)
         xs, ys = [p[0] for p in px], [p[1] for p in px]

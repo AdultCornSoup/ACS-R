@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { PNG } from "pngjs";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 
 // 二弟的閻魔刀 (1199): 依使用者規則，有原生持武器圖的職業把刀對齊到該職業原生武器
@@ -78,4 +79,29 @@ test("every 閻魔刀 weapon sheet has valid frame offsets", () => {
       assert.ok(Number.isFinite(fr[4]) && Number.isFinite(fr[5]), `${f} ox/oy`);
     }
   }
+});
+
+test("the cutting edge (the outer side of the curve) never faces the holder in the ready pose", () => {
+  let checked = 0;
+  const bad = [];
+  for (const f of readdirSync(equip).filter(f => /^wpn_.*_1199\.json$/.test(f))) {
+    const d = JSON.parse(readFileSync(new URL(f, equip), "utf8"));
+    const img = PNG.sync.read(readFileSync(new URL(d.image, equip)));
+    for (const i of new Set(d.actions.ready.dirs.flat().map(e => e[0]).filter(i => i >= 0))) {
+      const [x0, y0, w, h] = d.frames[i], px = [];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (img.data[((y0 + y) * img.width + x0 + x) * 4 + 3]) px.push([x, y]);
+      const mx = px.reduce((s, p) => s + p[0], 0) / px.length, my = px.reduce((s, p) => s + p[1], 0) / px.length;
+      let xx = 0, yy = 0, xy = 0;
+      for (const [x, y] of px) { xx += (x - mx) ** 2; yy += (y - my) ** 2; xy += (x - mx) * (y - my); }
+      const a = .5 * Math.atan2(2 * xy, xx - yy), c = Math.cos(a), s = Math.sin(a);
+      if (Math.abs(c) < .5) continue; // upright swords bulge sideways, not down
+      const pts = px.map(([x, y]) => [(x - mx) * c + (y - my) * s, (y - my) * c - (x - mx) * s]);
+      const lo = Math.min(...pts.map(p => p[0])), len = Math.max(...pts.map(p => p[0])) - lo;
+      const mean = (from, to) => { const q = pts.filter(p => p[0] >= lo + from * len && p[0] <= lo + to * len); return q.reduce((n, p) => n + p[1], 0) / q.length; };
+      checked++;
+      if (!(mean(.35, .65) > (mean(0, .12) + mean(.88, 1)) / 2)) bad.push(`${f} frame ${i}`);
+    }
+  }
+  assert.ok(checked > 100, `checked ${checked}`);
+  assert.deepEqual(bad, []);
 });
