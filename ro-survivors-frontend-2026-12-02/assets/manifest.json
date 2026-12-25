@@ -3050,6 +3050,16 @@
           "json": "parts/body_chrono_walker_1_sword_m.json",
           "palettes": 1
         }
+      },
+      "chrono_walker_2": {
+        "m": {
+          "json": "parts/body_chrono_walker_2_m.json",
+          "palettes": 1
+        },
+        "f": {
+          "json": "parts/body_chrono_walker_2_m.json",
+          "palettes": 1
+        }
       }
     },
     "heads": {
