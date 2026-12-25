@@ -4,23 +4,24 @@
 Usage: python3 scripts/build-enma-katana.py
 
 - items/1199.png and items/1199_art.png: the inventory icon and the item art,
-  drawn by enma_candy_art.py in the 糖果王國 style after the user's reference.
+  copied from assets-src/enma.
 - parts/equip/wpn_<job>_<g>_1199.json + .png + .pal.png: the held sword. The
   steps below first place the Katana (1117) in every job's hand; then
-  candy_sprites() redraws each frame as the new sword along that same line.
+  held_sprites() lays the sword of the item art along that same line.
 - Jobs without Katana sprites get the swordsman's sakura katana itself (same
   shape), shifted frame by frame so its grip sits in that job's hand; see
   katana_shapes().
 """
-import colorsys, json, sys
+import colorsys, json, shutil
 from pathlib import Path
 from PIL import Image
 
-import enma_candy_art as candy
+import enma_held as held
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONT = ROOT / "ro-survivors-frontend-2026-12-02" / "assets"
 ITEMS, EQUIP = FRONT / "items", FRONT / "parts" / "equip"
+SOURCE = ROOT / "assets-src" / "enma"
 ID, LOOK = 1199, 1117
 
 def sakura(rgb):
@@ -329,27 +330,27 @@ def apply_frame_adjust():
         f.write_text(json.dumps(d, separators=(",", ":")))
 
 
-def candy_sprites(manifest):
-    """Redraw every placed katana frame as the 糖果王國 sword (its own image,
-    no longer the shared 1117 one)."""
+def held_sprites(manifest):
+    """Replace every placed katana frame with the sword of the item art (in its
+    own image, no longer the shared 1117 one)."""
     done = sorted({t[str(ID)] for gs in manifest["equipment"]["weapons"].values() for t in gs.values() if str(ID) in t})
     for rel in done:
         f = FRONT / rel
         d = json.loads(f.read_text())
         old = [tuple(int(v) for v in c) for c in np.asarray(Image.open(EQUIP / d["palette"]).convert("RGBA"))[0]]
-        d["frames"], image = candy.restyle(d["frames"], Image.open(EQUIP / d["image"]), old)
+        d["frames"], image = held.restyle(d["frames"], Image.open(EQUIP / d["image"]), old)
         d["image"] = f"{f.stem}.png"
         image.save(EQUIP / d["image"], optimize=True)
-        candy.palette().save(EQUIP / d["palette"], optimize=True)
+        held.palette().save(EQUIP / d["palette"], optimize=True)
         f.write_text(json.dumps(d, separators=(",", ":")))
-    print("candy sprites", len(done))
+    print("held sprites", len(done))
 
 
 def main():
     manifest_path = FRONT / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
-    candy.candy_icon().save(ITEMS / f"{ID}.png", optimize=True)
-    candy.candy_art().save(ITEMS / f"{ID}_art.png", optimize=True)
+    shutil.copyfile(SOURCE / "katana_icon.png", ITEMS / f"{ID}.png")
+    shutil.copyfile(SOURCE / "katana_art.png", ITEMS / f"{ID}_art.png")
     manifest["items"][str(ID)] = {
         "name": "二弟的閻魔刀", "slots": 0, "icon": f"items/{ID}.png", "art": f"items/{ID}_art.png",
         "description": ["二弟從The☆Crystal兔那裏偷來的武器，具有斬裂次元之能", "_______________________",
@@ -358,7 +359,7 @@ def main():
     }
     print("sprites", sprites(manifest))
     katana_shapes(manifest)
-    candy_sprites(manifest)
+    held_sprites(manifest)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
 

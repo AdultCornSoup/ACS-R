@@ -64,7 +64,7 @@ test("the manifest has the item, its icon and art, and the sakura katana sprites
       }
       const sheet = JSON.parse(readFileSync(new URL("assets/" + table["1199"], front)));
       const katana = JSON.parse(readFileSync(new URL("assets/" + table["1117"], front)));
-      assert.equal(sheet.image, table["1199"].split("/").pop().replace(/\.json$/, ".png"), "the 糖果王國 sword is drawn in its own image");
+      assert.equal(sheet.image, table["1199"].split("/").pop().replace(/\.json$/, ".png"), "the item-art sword has its own image");
       assert.notEqual(sheet.palette, katana.palette, "and has its own palette");
       readFileSync(new URL("assets/parts/equip/" + sheet.image, front));
       readFileSync(new URL("assets/parts/equip/" + sheet.palette, front));
