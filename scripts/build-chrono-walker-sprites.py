@@ -726,10 +726,14 @@ def main():
     parser = argparse.ArgumentParser(description="Build Chrono Walker (力力) body sprite atlases.")
     parser.add_argument("--src-dir", type=Path, default=DEFAULT_SRC, help="Root sprite-src/chrono_walker directory")
     parser.add_argument("--preview-dir", type=Path, default=None, help="Directory for preview PNGs, GIFs, and missing_sources.txt")
+    parser.add_argument("--only", nargs="*", default=None, help="Optional manifest keys or out_names to build (default: all present sets)")
     args = parser.parse_args()
 
+    only_set = set(args.only) if args.only else None
     built = []
     for look, mode, mkey, out_name in SETS:
+        if only_set is not None and mkey not in only_set and out_name not in only_set:
+            continue
         res = build_set(args.src_dir, look, mode, mkey, out_name)
         if res is not None:
             built.append(res)
