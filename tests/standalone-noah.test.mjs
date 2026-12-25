@@ -476,3 +476,46 @@ test("諾亞的身體圖不用水平翻轉標記：人物零件的載入程式�
     assert.deepEqual(frames.flatMap((f, i) => f.length === 6 ? [] : [i]), [], name);
   }
 });
+
+test("諾亞的公事包：站立和走路都提在手下面，不拖地、不蓋到頭", () => {
+  const load = name => {
+    const meta = JSON.parse(readFileSync(path.join(ASSETS, "parts", `${name}.json`), "utf8"));
+    const [sheet, pal] = [meta.image, meta.palette].map(f => PNG.sync.read(readFileSync(path.join(ASSETS, "parts", f))));
+    return { meta, at(frame, x, y) {
+      const [fx, fy, w, h, ox, oy] = meta.frames[frame];
+      const [px, py] = [x + ox, y + oy];
+      if (px < 0 || py < 0 || px >= w || py >= h) return null;
+      const i = ((fy + py) * sheet.width + fx + px) * 4;
+      return sheet.data[i + 3] ? [...pal.data.subarray(sheet.data[i] * 4, sheet.data[i] * 4 + 3)] : null;
+    } };
+  };
+  const bare = load("body_noah_m"), bag = load("body_noah_bag_m");
+  for (let dir = 0; dir < 8; dir++) {
+    const walk = bag.meta.actions.walk.dirs[dir].map(s => s[0]);
+    assert.deepEqual([...walk].sort((a, b) => a - b), bare.meta.actions.walk.dirs[dir].map(s => s[0]), `dir ${dir}: every step once`);
+    for (const frame of [dir, ...walk]) {
+      let top = 99, bottom = -99;
+      for (let y = -84; y <= 12; y++) for (let x = -40; x <= 40; x++) {
+        const was = bare.at(frame, x, y), now = bag.at(frame, x, y);
+        if (y > -20 && now && (!was || was.some((c, i) => Math.abs(c - now[i]) > 40))) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
+      }
+      assert.ok(top >= -18 && top <= -9, `frame ${frame}: the case starts at the hand (${top})`);
+      assert.ok(bottom <= 4, `frame ${frame}: the case stays off the ground (${bottom})`);
+    }
+  }
+});
+
+test("諾亞的公事包：站立八格就是使用者畫的圖", () => {
+  const art = PNG.sync.read(readFileSync(path.join(ASSETS, "../../assets-src/noah-bag/standing.png")));
+  const meta = JSON.parse(readFileSync(path.join(ASSETS, "parts/body_noah_bag_m.json"), "utf8"));
+  const sheet = PNG.sync.read(readFileSync(path.join(ASSETS, "parts", meta.image)));
+  for (let i = 0; i < 8; i++) {
+    assert.equal(meta.actions.idle.dirs[i][0][0], i);
+    const [fx, fy, w, h, ox, oy] = meta.frames[i];
+    for (let y = 0; y < 92; y++) for (let x = 0; x < 72; x++) {
+      const [px, py] = [x - 36 + ox, y - 82 + oy];
+      const drawn = px >= 0 && py >= 0 && px < w && py < h && sheet.data[((fy + py) * sheet.width + fx + px) * 4 + 3] > 0;
+      assert.equal(drawn, art.data[((Math.floor(i / 4) * 92 + y) * art.width + (i % 4) * 72 + x) * 4 + 3] > 0, `view ${i} at ${x},${y}`);
+    }
+  }
+});

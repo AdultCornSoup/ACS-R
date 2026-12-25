@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bring finished Noah sheets (body_noah_m, _bag_m, _ball_m) into the game.
 
-Usage: python3 scripts/import-noah-parts.py FOLDER && python3 scripts/build-noah-enma.py
+Usage: python3 scripts/import-noah-parts.py FOLDER, then build-noah-bag.py and build-noah-enma.py
 
 The loader for character parts ignores the mirror flag (7th and 8th value of a
 frame) that the monster loader knows, so a mirrored frame would face the wrong
