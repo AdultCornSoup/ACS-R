@@ -3030,6 +3030,16 @@
           "json": "parts/body_noah_m.json",
           "palettes": 1
         }
+      },
+      "noah_enma": {
+        "m": {
+          "json": "parts/body_noah_enma_m.json",
+          "palettes": 1
+        },
+        "f": {
+          "json": "parts/body_noah_enma_m.json",
+          "palettes": 1
+        }
       }
     },
     "heads": {

@@ -5,7 +5,7 @@
 //   - Account-permanent unlock for 30,000 Kafra coins (currency from selling items)
 //   - Upper-tier bonus: +10 to all base stats (STR/AGI/VIT/INT/DEX/LUK)
 //   - Equips ALL weapons; ignores weapon-type restrictions for all learned passives/skills
-//   - Weapon-based bunny forms: unarmed -> bare, melee -> briefcase, ranged -> pink lace winged-heart basketball (+ rotating pink basketball projectile)
+//   - Weapon-based bunny forms: unarmed -> bare, melee -> briefcase, 二弟的閻魔刀 -> the sword, ranged -> pink lace winged-heart basketball (+ rotating pink basketball projectile)
 //   - Omni cross-class skill trees (1st -> all 1st-job skills, 2nd -> all 2nd-job skills, Adv -> all advanced skills)
 //   - Learned-only in-run level-up card pool + Noah-only unlimited Banish 「諾亞不喜歡這個」
 
@@ -21,6 +21,7 @@ export const NOAH_RANGED_WTYPES = Object.freeze(new Set([
   "활", "권총", "라이플", "샷건", "수리검", "롯드", "악기",
 ]));
 
+export const NOAH_ENMA_ID = 1199;
 export const NOAH_FALLBACK_SKILLS = Object.freeze(["bash", "firebolt", "double_strafe"]);
 
 export function isNoahJob(job) {
@@ -82,8 +83,9 @@ function resolveNoahAuraFlags(tierOrChar, options = null) {
   };
 }
 
-export function noahBodyForWeapon(wtype) {
+export function noahBodyForWeapon(wtype, weapon) {
   if (!wtype) return "noah";
+  if (weapon === NOAH_ENMA_ID) return "noah_enma"; // 二弟的閻魔刀: the sword itself in his paw
   return NOAH_RANGED_WTYPES.has(wtype) ? "noah_ball" : "noah_bag";
 }
 

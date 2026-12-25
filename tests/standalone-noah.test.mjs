@@ -214,7 +214,7 @@ test("Noah-only unlimited banish 「諾亞不喜歡這個」: unlimited uses, so
 
 test("Noah sprite sheets, head icons, manifest entries, and startup pack budget <= 626,000 bytes", () => {
   const manifest = JSON.parse(readFileSync(path.join(ASSETS, "manifest.json"), "utf8"));
-  for (const key of ["noah", "noah_bag", "noah_ball", "rabbit_walker"]) {
+  for (const key of ["noah", "noah_bag", "noah_ball", "noah_enma", "rabbit_walker"]) {
     const entry = manifest.characters.bodies[key];
     assert.ok(entry?.m?.json, `manifest missing body ${key}.m`);
     assert.ok(entry?.f?.json, `manifest missing body ${key}.f`);
@@ -413,4 +413,14 @@ test("Main bundle hooks: Noah aura rendering in town/previews and character pane
   assert.ok(main.includes("drawNoahCanvasAura(de,pe.width/2,pe.height*.76,t"), "Character panel preview draws Noah aura");
   assert.ok(main.includes("mountNoahAuraToggles("), "Character panel mounts Noah aura toggles");
   assert.ok(main.includes("noahSlotDraw(Ui,C)"), "Character select draws Noah aura");
+});
+
+test("諾亞持閻魔刀：動作、格數與空手相同，只是手上多了刀", () => {
+  const read = name => JSON.parse(readFileSync(path.join(ASSETS, "parts", `${name}.json`), "utf8"));
+  const bare = read("body_noah_m"), sword = read("body_noah_enma_m");
+  assert.deepEqual(sword.actions, bare.actions);
+  assert.equal(sword.frames.length, bare.frames.length);
+  // every frame reaches beyond the bare body: the sword is really there
+  const short = sword.frames.flatMap((f, i) => f[2] > bare.frames[i][2] || f[3] > bare.frames[i][3] ? [] : [i]);
+  assert.deepEqual(short, []);
 });

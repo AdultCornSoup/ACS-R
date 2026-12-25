@@ -5608,7 +5608,7 @@ function _1(t,e){var a;return(a=Ma.manifest.characters.bodies[kP(t)])==null?void
   if (isNoahJob(job)) {
     const formless = equip.formless === true || look.formless === true;
     const wtype = !formless && equip.weapon ? af(equip.weapon) : undefined;
-    const noahBodyJob = noahBodyForWeapon(wtype);
+    const noahBodyJob = noahBodyForWeapon(wtype, equip.weapon);
     const bodyPart = _1(noahBodyJob, "m") ?? _1("noah", "m");
     if (!bodyPart) throw new Error("Apariencia no disponible: " + job);
     const body = await loadPart(bodyPart.json, 0);

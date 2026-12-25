@@ -46,7 +46,7 @@ test("every job, outfit and mount resolves all wearable items and same-type skin
       }
     }
   }
-  assert.equal(checked.size, Object.entries(bodies).filter(([job]) => !["noah","noah_bag","noah_ball","rabbit_walker"].includes(job)).reduce((n,[,row]) => n+Object.keys(row).length,0));
+  assert.equal(checked.size, Object.entries(bodies).filter(([job]) => !["noah","noah_bag","noah_ball","noah_enma","rabbit_walker"].includes(job)).reduce((n,[,row]) => n+Object.keys(row).length,0));
 });
 
 test("native variants, shared art, job-specific guard positions and gender restrictions", () => {
