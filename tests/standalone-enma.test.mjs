@@ -5,6 +5,7 @@ import {
   ENMA, ENMA_ID, enmaGearDefinition, registerEnmaGear, makeEnmaItem, isEnmaWeapon, armEnma, enmaRelease,
   enmaCut, enmaTick, enmaTargets, releaseEnma, enmaText, enmaLore, enmaName, spawnHitFx, pruneHitFx,
 } from "../ro-survivors-frontend-2026-12-02/standalone-enma.js";
+import { SLASH, wrapPoint, ribPoint, dimensionSlash, splitPolygon, breakScreen, zetsuOverlay } from "../ro-survivors-frontend-2026-12-02/standalone-enma-fx.js";
 
 const front = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("assets/manifest.json", front)));
@@ -395,4 +396,50 @@ test("次元斬絕: the item text says the kill repeats while the effect lasts",
   assert.match(enmaText()[1], /特效持續期間連續秒殺畫面上所有非BOSS敵人，直到特效結束/);
   assert.equal(ENMA.storm.seconds, 1.3);
   assert.ok(ENMA.storm.interval > 0 && ENMA.storm.interval < ENMA.storm.seconds);
+});
+
+// ---- the looks: standalone-enma-fx.js ----------------------------------------
+
+test("次元斬 closes around the player: the blade goes past the half-circle and its ends come in behind", () => {
+  assert.deepEqual(wrapPoint(0), [0, 1], "full reach in front");
+  const [left, near] = wrapPoint(-1), [right] = wrapPoint(1);
+  assert.ok(left < -Math.PI / 2 && right > Math.PI / 2 && right - left > 5, "more than 280° round");
+  assert.ok(near < .6 && near > .4, "the ends are tucked in");
+  for (const { lean } of SLASH.ribs) {
+    for (const s of [0, 1]) assert.ok(Math.abs(ribPoint(s, lean)[2]) < 1e-9, "a rib of the dome starts and ends on the ground");
+    assert.ok(ribPoint(.5, lean)[2] > .15, "and passes overhead");
+  }
+  assert.ok(SLASH.ribs.some(r => r.lean < 0) && SLASH.ribs.some(r => r.lean > 0), "both in front and behind");
+});
+
+test("次元斬: the effect draws on the engine's layer, ends by itself and cleans up", () => {
+  let destroyed = 0, polys = 0;
+  class Graphics { clear() {} poly(p) { assert.ok(p.every(Number.isFinite)); polys++; return this; } circle() { return this; } fill() { return this; } destroy() { destroyed++; } }
+  const game = { _noahPixi: { Graphics, Container: class {} }, fxLayer: { addChild() {} }, screenPos: (x, y, up = 0) => ({ x, y: y * .7 - up }), pixelScale: () => 1 };
+  const fx = dimensionSlash(game, 0, 0, 1, 150);
+  assert.ok(fx.view);
+  let ms = 0;
+  while (!fx.update(16)) { ms += 16; assert.ok(ms < 1000); }
+  assert.ok(Math.abs(ms - SLASH.ms) < 20);
+  assert.equal(destroyed, 1);
+  assert.ok(polys > 100);
+  assert.equal(dimensionSlash({}, 0, 0, 0, 150), null, "without the drawing classes the engine's own sweep is used");
+});
+
+test("次元斬絕: the pieces of the broken screen cover it exactly, without gaps", () => {
+  const area = p => Math.abs(p.reduce((s, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return s + x * v - u * y; }, 0)) / 2;
+  assert.equal(splitPolygon([[0, 0], [10, 0], [10, 10], [0, 10]], 5, 5, 0).length, 2);
+  assert.equal(splitPolygon([[0, 0], [10, 0], [10, 10], [0, 10]], 50, 50, 0).length, 1, "a line that misses cuts nothing");
+  for (const [W, H] of [[1280, 900], [390, 844], [844, 390]]) {
+    const cuts = Array.from({ length: 9 }, () => ({ x: W * (.3 + .4 * Math.random()), y: H * (.3 + .4 * Math.random()), a: Math.random() * 3 }));
+    const pieces = breakScreen(W, H, cuts, { cap: 55 });
+    assert.ok(pieces.length >= 20 && pieces.length <= 56 * 2, String(pieces.length));
+    assert.ok(Math.abs(pieces.reduce((s, p) => s + area(p), 0) - W * H) < W * H * .001);
+    assert.ok(pieces.flat().every(([x, y]) => x >= -1e-6 && y >= -1e-6 && x <= W + 1e-6 && y <= H + 1e-6));
+  }
+  assert.equal(zetsuOverlay({ name: "x", delay: .5, seconds: 1, interval: .1 }, null, null), null, "no page: nothing");
+});
+
+test("the effects module is preloaded with the page", () => {
+  assert.match(readFileSync(new URL("index.html", front), "utf8"), /modulepreload" crossorigin href="\.\/standalone-enma-fx\.js"/);
 });
