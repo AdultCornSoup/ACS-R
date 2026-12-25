@@ -107,10 +107,11 @@ def palette():
     return out
 
 
-def lay(fist, angle, scale, bend, body, ss=6):
+def lay(fist, angle, scale, bend, body, ss=6, tuck=False):
     """The art's sword gripped at `fist` (x, y), pointing along `angle`, as
     {(x, y): palette slot}. bend: +1/-1, the side the curve bulges to. body:
-    the pixels every pose has behind it; the fingers there stay visible."""
+    the pixels every pose has behind it; the fingers there stay visible.
+    tuck: the handle below the hand goes behind the body as well."""
     art = sword()
     k = np.linspace(0, 1, 160)
     a, b = art.line[0], art.line[-1]
@@ -150,6 +151,8 @@ def lay(fist, angle, scale, bend, body, ss=6):
     ring[:, :-1] |= solid[:, 1:]
     out[ring & ~solid] = np.where(along < GUARD + 5, OUTLINE, SOFT)[ring & ~solid]
     grasp = np.abs(along - FIST) * scale <= FINGERS / 2   # the fingers close over the handle here
+    if tuck:
+        grasp |= along < FIST
     return {(int(x) + x0, int(y) + y0): int(out[y, x]) for y, x in zip(*np.nonzero(out))
             if not (grasp[y, x] and (int(x) + x0, int(y) + y0) in body)}
 

@@ -59,6 +59,9 @@ for frame, of in MIRROR.items():
     x, y, a, behind = POSES[of]
     POSES[frame] = (-x, y, -180 - a, behind)
 DROPPED = range(126, 134)
+# The blade points ahead of him, so the pommel is behind him: his body hides the
+# handle below the paw. Only seen from the back does the handle face us.
+FROM_BACK = {3, 4, 5, *range(32, 56), *range(90, 108), 108, 111, 112}
 
 
 def main():
@@ -100,7 +103,7 @@ def main():
         else:
             x, y, angle, behind = POSES[i]
             face = 1 if x >= 0 else -1             # edge forward and down
-            sword = held.lay((x, y), math.radians(angle), SCALE, face, set() if behind else set(body))
+            sword = held.lay((x, y), math.radians(angle), SCALE, face, set() if behind else set(body), tuck=i not in FROM_BACK)
         out = dict(body)
         for p, s in sword.items():
             if not (behind and p in body):

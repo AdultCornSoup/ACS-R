@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
+import { PNG } from "pngjs";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -423,4 +424,28 @@ test("諾亞持閻魔刀：動作、格數與空手相同，只是手上多了�
   // every frame reaches beyond the bare body: the sword is really there
   const short = sword.frames.flatMap((f, i) => f[2] > bare.frames[i][2] || f[3] > bare.frames[i][3] ? [] : [i]);
   assert.deepEqual(short, []);
+});
+
+test("諾亞持閻魔刀：正面與側面的刀柄收在身後，不橫過肚子", () => {
+  const load = name => {
+    const meta = JSON.parse(readFileSync(path.join(ASSETS, "parts", `${name}.json`), "utf8"));
+    const [sheet, pal] = [meta.image, meta.palette].map(f => PNG.sync.read(readFileSync(path.join(ASSETS, "parts", f))));
+    return (frame, x, y) => {
+      const [fx, fy, w, h, ox, oy] = meta.frames[frame];
+      const [px, py] = [x + ox, y + oy];
+      if (px < 0 || py < 0 || px >= w || py >= h) return null;
+      const at = ((fy + py) * sheet.width + fx + px) * 4;
+      return sheet.data[at + 3] ? [...pal.data.subarray(sheet.data[at] * 4, sheet.data[at] * 4 + 3)] : null;
+    };
+  };
+  const bare = load("body_noah_m"), sword = load("body_noah_enma_m");
+  const { actions } = JSON.parse(readFileSync(path.join(ASSETS, "parts/body_noah_m.json"), "utf8"));
+  for (const act of ["idle", "walk", "sit"]) for (const dir of [0, 1, 2, 6, 7]) for (const [frame] of actions[act].dirs[dir]) {
+    let painted = 0;
+    for (let y = -10; y <= 4; y++) for (let x = -30; x <= 30; x++) {   // below the paws
+      const was = bare(frame, x, y);
+      if (was && was.some((c, i) => Math.abs(c - sword(frame, x, y)[i]) > 12)) painted++;
+    }
+    assert.equal(painted, 0, `${act} dir ${dir} frame ${frame}: the handle is drawn over the body`);
+  }
 });
