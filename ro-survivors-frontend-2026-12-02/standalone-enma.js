@@ -49,7 +49,7 @@ export const ENMA = Object.freeze({
     seconds: 1.3,          // the full-screen effect lasts this long after the cut (overlay: cutAt + 1300 ms)
     interval: .15,         // the full-screen cut repeats this often until the effect ends
   }),
-  shatter: Object.freeze({ id: "enma_shatter", gain: .95 }),   // the screen breaking (assets/sounds)
+  shatter: Object.freeze({ id: "enma_shatter", gain: .95 }),   // the whole sound of 次元斬絕, cuts to broken screen (assets/sounds)
   hitFx: Object.freeze({
     ms: 400,               // a slash mark lasts 0.4 s
     cap: 32,               // slash marks on screen at once; past it the oldest goes
@@ -190,7 +190,7 @@ export function enmaTargets(game) {
   return { mobs: list.filter(e => !e.def?.boss), bosses: list.filter(e => e.def?.boss) };
 }
 
-// Has the sound of the breaking screen ready, so that its first time is in step too.
+// Has the sound of 次元斬絕 ready, so that its first time is in step with the picture too.
 function loadShatter(kit) {
   try {
     const audio = kit?.audio, url = audio?.assets?.sounds?.get(ENMA.shatter.id);
@@ -202,11 +202,9 @@ function loadShatter(kit) {
 export function enmaZetsu(game, kit = game?.enma?.kit ?? {}) {
   const state = game.enma ?? (game.enma = { count: 0, triggers: 1, marks: [], kit });
   drawCounter(game);
-  try { kit.audio?.play?.("sonicblow", .6, 2); } catch {}
-  loadShatter(kit);
+  try { kit.audio?.play?.(ENMA.shatter.id, ENMA.shatter.gain, 1); } catch {}
   game.events?.onAnnounce?.(enmaZetsuName() + "！");
-  zetsuOverlay({ name: enmaZetsuName(), delay: ENMA.delay, seconds: ENMA.storm.seconds, interval: ENMA.storm.interval,
-    onCrack: () => kit.audio?.play?.(ENMA.shatter.id, ENMA.shatter.gain, 1) });
+  zetsuOverlay({ name: enmaZetsuName(), delay: ENMA.delay, seconds: ENMA.storm.seconds, interval: ENMA.storm.interval });
   const cut = () => {
     const result = enmaCut(game, kit);
     beginStorm(game, state);
@@ -244,7 +242,7 @@ function stormTick(game, state) {
 }
 
 // The cut itself: kills the mobs, marks the bosses. Returns what it did.
-// opts.repeat: a follow-up cut during the same effect (quieter sound, no shake).
+// opts.repeat: a follow-up cut during the same effect (its own quiet sound, no shake).
 export function enmaCut(game, kit = game?.enma?.kit ?? {}, opts = {}) {
   if (!game || game.state === "over") return null;
   const state = game.enma ?? (game.enma = { count: 0, triggers: 0, marks: [], kit });
@@ -254,7 +252,6 @@ export function enmaCut(game, kit = game?.enma?.kit ?? {}, opts = {}) {
   if (repeat) {
     try { if (mobs.length) kit.audio?.play?.("bowling_bash", .3, 2); } catch {}
   } else {
-    try { kit.audio?.play?.("bowling_bash", .5, 2); kit.audio?.play?.("ef_magnumbreak", .22, 2); } catch {}   // under the sound of the screen breaking
     game.shake?.(.45, 12);
   }
   let fx = 0;
