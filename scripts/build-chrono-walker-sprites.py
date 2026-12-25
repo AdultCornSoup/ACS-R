@@ -509,7 +509,7 @@ def update_manifest(built_results):
             "m": {"json": res["json_rel"], "palettes": 1},
             "f": {"json": res["json_rel"], "palettes": 1},
         }
-    mpath.write_text(json.dumps(manifest, separators=(",", ":")) + "\n", encoding="utf-8")
+    mpath.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def write_missing_report(src_root, out_path):
