@@ -5,7 +5,7 @@ import {
   ENMA, ENMA_ID, enmaGearDefinition, registerEnmaGear, makeEnmaItem, isEnmaWeapon, armEnma, enmaRelease,
   enmaCut, enmaTick, enmaTargets, releaseEnma, enmaText, enmaLore, enmaName, spawnHitFx, pruneHitFx,
 } from "../ro-survivors-frontend-2026-12-02/standalone-enma.js";
-import { SLASH, crescent, dimensionSlash, drawWrapMark, splitPolygon, breakScreen, zetsuOverlay } from "../ro-survivors-frontend-2026-12-02/standalone-enma-fx.js";
+import { SLASH, CRACK_AT, crescent, dimensionSlash, drawWrapMark, splitPolygon, breakScreen, zetsuOverlay } from "../ro-survivors-frontend-2026-12-02/standalone-enma-fx.js";
 
 const front = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("assets/manifest.json", front)));
@@ -455,4 +455,29 @@ test("次元斬絕: the pieces of the broken screen cover it exactly, without ga
 
 test("the effects module is preloaded with the page", () => {
   assert.match(readFileSync(new URL("index.html", front), "utf8"), /modulepreload" crossorigin href="\.\/standalone-enma-fx\.js"/);
+});
+
+test("次元斬絕: the sound of breaking space is there and its break is in step with the picture", () => {
+  const manifest = JSON.parse(readFileSync(new URL("assets/manifest.json", front), "utf8"));
+  const wav = readFileSync(new URL("assets/" + manifest.sounds[ENMA.shatter.id], front));
+  const rate = wav.readUInt32LE(24), pcm = new Int16Array(wav.buffer.slice(wav.byteOffset + 44, wav.byteOffset + wav.length));
+  const level = (from, to) => { let s = 0; const a = Math.floor(from * rate), b = Math.floor(to * rate); for (let i = a; i < b; i++) s += pcm[i] ** 2; return Math.sqrt(s / (b - a)); };
+  const cut = ENMA.delay * (1 - CRACK_AT), fall = cut + ENMA.storm.seconds / 2;
+  assert.ok(level(cut, cut + .05) > level(cut - .07, cut - .02) * 2, "the screen breaks here");
+  assert.ok(level(fall, fall + .1) > level(fall - .12, fall - .02) * 1.3, "and the pieces fall here");
+  assert.ok(level(pcm.length / rate - .02, pcm.length / rate) < 200, "it fades out");
+});
+
+test("次元斬絕: the screen starts its sound once, with the first crack", () => {
+  const frames = [], ctx = new Proxy({}, { get: (o, k) => o[k] ?? (() => ({ addColorStop() {} })), set: () => true });
+  const element = () => ({ style: {}, getContext: () => ctx, remove() {}, isConnected: true });
+  const doc = { body: { append() {} }, getElementById: () => null, createElement: element, querySelectorAll: () => [] };
+  const win = { innerWidth: 800, innerHeight: 600, setTimeout: f => f(), requestAnimationFrame: f => frames.push(f) };
+  const heard = [];
+  let now = 0;
+  const start = performance.now();
+  zetsuOverlay({ name: "x", delay: ENMA.delay, seconds: ENMA.storm.seconds, interval: ENMA.storm.interval, onCrack: () => heard.push(now) }, doc, win);
+  while (frames.length) { now += 16; frames.shift()(start + now); }
+  assert.equal(heard.length, 1);
+  assert.ok(Math.abs(heard[0] - ENMA.delay * CRACK_AT * 1000) < 20, String(heard[0]));
 });
