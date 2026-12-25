@@ -61,13 +61,17 @@ DROPPED = range(126, 134)
 # The blade points ahead of him, so his body hides the end of the handle.
 
 # The user drew the front walk himself (assets-src/noah-enma/front_walk.png, 8
-# cells of 88x88, feet at 58,82): those frames are used as they are, and the
-# grip of every other direction copies his. It is a forward grip: the arm slopes
+# cells of 88x88, feet at 58,82): his arm, hand and sword are used as
+# they are, and the grip of every other direction copies his. It is a forward grip: the arm slopes
 # from the shoulder to the guard, the handle runs through the paw in line with
 # the blade, and the fingers close under it. A fist drawn over the handle, or
 # a handle lying level, does not read as holding it.
 FRONT_WALK = Path(__file__).resolve().parent.parent / "assets-src" / "noah-enma" / "front_walk.png"
 CELL, FEET = 88, (58, 82)
+# They were drawn on the earlier Noah. The present one has the same trunk with
+# the neck and shoulders 2 pixels higher, so from the drawings come the arm, the
+# hand and the sword (left of ARM_X, in rows ARM_Y), moved up by LIFT.
+LIFT, ARM_X, ARM_Y = -2, -9, range(-24, -6)
 RIM, EDGE, PAW, PAW_SHADE = (150, 58, 94), (162, 70, 102), (252, 180, 196), (242, 156, 180)
 GOLD, GOLD_LIGHT = (240, 134, 128), (255, 176, 144)
 DARK, WRAP, WRAP_LIGHT = (170, 64, 104), (198, 90, 128), (220, 112, 146)
@@ -169,11 +173,14 @@ def main():
         x0, y0, w, h, ox, oy = f[:6]
         cell = img[y0:y0 + h, x0:x0 + w]
         body = {(int(x) - ox, int(y) - oy): int(cell[y, x, 0]) for y, x in zip(*np.nonzero(cell[..., 3]))}
-        if i in range(8, 16):                      # the user's own drawing
+        if i in range(8, 16):                      # the user's own arm, hand and sword
             cx, cy = (i - 8) % 4 * CELL, (i - 8) // 4 * CELL
             art = drawn[cy:cy + CELL, cx:cx + CELL]
-            body = {(int(x) - FEET[0], int(y) - FEET[1]): int(taken[((colors[taken][:, :3].astype(int) - art[y, x, :3]) ** 2).sum(-1).argmin()])
-                    for y, x in zip(*np.nonzero(art[..., 3]))}
+            body = {p: k for p, k in body.items() if not (p[0] <= ARM_X and p[1] in ARM_Y)}
+            for y, x in zip(*np.nonzero(art[..., 3])):
+                p = int(x) - FEET[0], int(y) - FEET[1] + LIFT
+                if p[0] <= ARM_X and p[1] in ARM_Y or p[0] <= -15 and p[1] > ARM_Y[-1]:
+                    body[p] = int(taken[((colors[taken][:, :3].astype(int) - art[y, x, :3]) ** 2).sum(-1).argmin()])
             sword, behind = {}, False
         elif i in DROPPED:
             sword, behind = held.lay((-9, 8), math.radians(-4), SCALE, 1, set()), False
@@ -204,7 +211,7 @@ def main():
             tile[y - ay, x - ax] = s, 255
         key = tile.shape, tile.tobytes()
         tiles.setdefault(key, None)
-        frames.append((key, -ax, -ay, f[6:]))
+        frames.append((key, -ax, -ay))
     x = y = row = 0
     for key in sorted(tiles, key=lambda k: -k[0][0]):
         h, w = key[0][:2]
@@ -217,7 +224,7 @@ def main():
         t = np.frombuffer(data, np.uint8).reshape(shape)
         sheet[py:py + shape[0], px:px + shape[1], 0] = t[..., 0]
         sheet[py:py + shape[0], px:px + shape[1], 3] = t[..., 1]
-    d["frames"] = [[*tiles[k], k[0][1], k[0][0], ox, oy, *rest] for k, ox, oy, rest in frames]
+    d["frames"] = [[*tiles[k], k[0][1], k[0][0], ox, oy] for k, ox, oy in frames]
     d["image"], d["palette"] = f"{NAME}.png", f"{NAME}.pal.png"
     Image.fromarray(sheet, "RGBA").save(parts / d["image"], optimize=True)
     Image.fromarray(colors[None], "RGBA").save(parts / d["palette"], optimize=True)
