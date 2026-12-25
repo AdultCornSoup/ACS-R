@@ -45,7 +45,7 @@ test("every job/gender keeps 1199 only when it has a native melee weapon sprite"
       assert.ok(nativeReference(table), `${key}: has a native reference weapon`);
     }
   }
-  for (const job of ["taekwon", "star_gladiator", "noah", "noah_bag", "noah_ball", "rabbit_walker"])
+  for (const job of ["taekwon", "star_gladiator", "noah", "noah_bag", "noah_ball", "noah_enma", "rabbit_walker"])
     assert.equal(manifest.equipment.weapons[job], undefined, `${job}: never draws a held weapon`);
 });
 

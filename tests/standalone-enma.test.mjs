@@ -73,7 +73,7 @@ test("the manifest has the item, its icon and art, and the sakura katana sprites
   assert.equal(sheets, 18);
   assert.equal(borrowed, 54, "every other job/gender weapon table except gunslinger");
   const bodies = Object.keys(manifest.characters.bodies).filter(j => !manifest.equipment.weapons[j]);
-  assert.deepEqual(bodies.sort(), ["noah", "noah_bag", "noah_ball", "rabbit_walker", "star_gladiator", "taekwon"], "these jobs never draw a held weapon");
+  assert.deepEqual(bodies.sort(), ["noah", "noah_bag", "noah_ball", "noah_enma", "rabbit_walker", "star_gladiator", "taekwon"], "these jobs never draw a held weapon");
 });
 
 test("the lent item is a Relic T4 piece bound to its character", () => {

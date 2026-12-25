@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
+import { PNG } from "pngjs";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -214,7 +215,7 @@ test("Noah-only unlimited banish 「諾亞不喜歡這個」: unlimited uses, so
 
 test("Noah sprite sheets, head icons, manifest entries, and startup pack budget <= 626,000 bytes", () => {
   const manifest = JSON.parse(readFileSync(path.join(ASSETS, "manifest.json"), "utf8"));
-  for (const key of ["noah", "noah_bag", "noah_ball", "rabbit_walker"]) {
+  for (const key of ["noah", "noah_bag", "noah_ball", "noah_enma", "rabbit_walker"]) {
     const entry = manifest.characters.bodies[key];
     assert.ok(entry?.m?.json, `manifest missing body ${key}.m`);
     assert.ok(entry?.f?.json, `manifest missing body ${key}.f`);
@@ -413,4 +414,59 @@ test("Main bundle hooks: Noah aura rendering in town/previews and character pane
   assert.ok(main.includes("drawNoahCanvasAura(de,pe.width/2,pe.height*.76,t"), "Character panel preview draws Noah aura");
   assert.ok(main.includes("mountNoahAuraToggles("), "Character panel mounts Noah aura toggles");
   assert.ok(main.includes("noahSlotDraw(Ui,C)"), "Character select draws Noah aura");
+});
+
+test("諾亞持閻魔刀：動作、格數與空手相同，只是手上多了刀", () => {
+  const read = name => JSON.parse(readFileSync(path.join(ASSETS, "parts", `${name}.json`), "utf8"));
+  const bare = read("body_noah_m"), sword = read("body_noah_enma_m");
+  assert.deepEqual(sword.actions, bare.actions);
+  assert.equal(sword.frames.length, bare.frames.length);
+  // every frame reaches beyond the bare body: the sword is really there
+  const short = sword.frames.flatMap((f, i) => f[2] > bare.frames[i][2] || f[3] > bare.frames[i][3] ? [] : [i]);
+  assert.deepEqual(short, []);
+});
+
+test("諾亞持閻魔刀：各方向的刀柄都收在身後，不橫過肚子", () => {
+  const load = name => {
+    const meta = JSON.parse(readFileSync(path.join(ASSETS, "parts", `${name}.json`), "utf8"));
+    const [sheet, pal] = [meta.image, meta.palette].map(f => PNG.sync.read(readFileSync(path.join(ASSETS, "parts", f))));
+    return (frame, x, y) => {
+      const [fx, fy, w, h, ox, oy] = meta.frames[frame];
+      const [px, py] = [x + ox, y + oy];
+      if (px < 0 || py < 0 || px >= w || py >= h) return null;
+      const at = ((fy + py) * sheet.width + fx + px) * 4;
+      return sheet.data[at + 3] ? [...pal.data.subarray(sheet.data[at] * 4, sheet.data[at] * 4 + 3)] : null;
+    };
+  };
+  const bare = load("body_noah_m"), sword = load("body_noah_enma_m");
+  const { actions } = JSON.parse(readFileSync(path.join(ASSETS, "parts/body_noah_m.json"), "utf8"));
+  for (const act of ["idle", "walk", "sit"]) for (let dir = 0; dir < 8; dir++) for (const [frame] of actions[act].dirs[dir]) {
+    if (act === "walk" && dir === 0) continue;   // drawn by the user, feet and all: see below
+    let painted = 0;
+    for (let y = -8; y <= 4; y++) for (let x = -9; x <= 9; x++) {   // his belly and back, below the paws
+      const was = bare(frame, x, y);
+      const now = sword(frame, x, y);
+      if (was && (!now || was.some((c, i) => Math.abs(c - now[i]) > 12))) painted++;
+    }
+    assert.equal(painted, 0, `${act} dir ${dir} frame ${frame}: the handle is drawn over the body`);
+  }
+});
+
+test("諾亞持閻魔刀：正面走路就是使用者畫的那 8 格", () => {
+  const art = PNG.sync.read(readFileSync(path.join(ASSETS, "../../assets-src/noah-enma/front_walk.png")));
+  const meta = JSON.parse(readFileSync(path.join(ASSETS, "parts/body_noah_enma_m.json"), "utf8"));
+  const [sheet, pal] = [meta.image, meta.palette].map(f => PNG.sync.read(readFileSync(path.join(ASSETS, "parts", f))));
+  assert.deepEqual(meta.actions.walk.dirs[0].map(s => s[0]), [8, 9, 10, 11, 12, 13, 14, 15]);
+  for (let i = 0; i < 8; i++) {
+    const [fx, fy, w, h, ox, oy] = meta.frames[8 + i];
+    for (let y = 0; y < 88; y++) for (let x = 0; x < 88; x++) {
+      const a = ((Math.floor(i / 4) * 88 + y) * art.width + (i % 4) * 88 + x) * 4;
+      const [px, py] = [x - 58 + ox, y - 82 + oy];
+      const b = px >= 0 && py >= 0 && px < w && py < h ? ((fy + py) * sheet.width + fx + px) * 4 : -1;
+      const drawn = b >= 0 && sheet.data[b + 3] > 0;
+      assert.equal(drawn, art.data[a + 3] > 0, `frame ${i + 1} at ${x},${y}`);
+      if (drawn) for (let c = 0; c < 3; c++)
+        assert.ok(Math.abs(pal.data[sheet.data[b] * 4 + c] - art.data[a + c]) <= 40, `frame ${i + 1} colour at ${x},${y}`);
+    }
+  }
 });

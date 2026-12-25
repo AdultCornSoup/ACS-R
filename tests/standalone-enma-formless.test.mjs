@@ -44,7 +44,9 @@ test("套用「無形」：只有裝備二弟的閻魔刀時生效，武器圖�
   // 諾亞: bare body when there is no shown weapon
   assert.ok(soul.includes("const wtype = !formless && equip.weapon ? af(equip.weapon) : undefined;"));
   assert.equal(noahBodyForWeapon(undefined), "noah", "bare-handed Noah body");
-  assert.equal(noahBodyForWeapon("양손검"), "noah_bag", "Enma is a melee weapon: briefcase body");
+  assert.equal(noahBodyForWeapon("양손검", ENMA_WEAPON_ID), "noah_enma", "the shown Enma: the sword in his paw");
+  assert.equal(noahBodyForWeapon("양손검", 1116), "noah_bag", "other melee weapons: briefcase body");
+  assert.ok(soul.includes("noahBodyForWeapon(wtype, equip.weapon)"));
   assert.ok(soul.includes("...(formless ? { formless: true } : {})"));
   assert.ok(soul.includes("...(formlessLook ? { formless: true } : {})"));
 });
