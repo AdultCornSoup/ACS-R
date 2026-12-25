@@ -5,7 +5,7 @@ import {
   ENMA, ENMA_ID, enmaGearDefinition, registerEnmaGear, makeEnmaItem, isEnmaWeapon, armEnma, enmaRelease,
   enmaCut, enmaTick, enmaTargets, releaseEnma, enmaText, enmaLore, enmaName, spawnHitFx, pruneHitFx,
 } from "../ro-survivors-frontend-2026-12-02/standalone-enma.js";
-import { SLASH, wrapPoint, ribPoint, dimensionSlash, splitPolygon, breakScreen, zetsuOverlay } from "../ro-survivors-frontend-2026-12-02/standalone-enma-fx.js";
+import { SLASH, crescent, dimensionSlash, drawWrapMark, splitPolygon, breakScreen, zetsuOverlay } from "../ro-survivors-frontend-2026-12-02/standalone-enma-fx.js";
 
 const front = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("assets/manifest.json", front)));
@@ -400,16 +400,29 @@ test("次元斬絕: the item text says the kill repeats while the effect lasts",
 
 // ---- the looks: standalone-enma-fx.js ----------------------------------------
 
-test("次元斬 closes around the player: the blade goes past the half-circle and its ends come in behind", () => {
-  assert.deepEqual(wrapPoint(0), [0, 1], "full reach in front");
-  const [left, near] = wrapPoint(-1), [right] = wrapPoint(1);
-  assert.ok(left < -Math.PI / 2 && right > Math.PI / 2 && right - left > 5, "more than 280° round");
-  assert.ok(near < .6 && near > .4, "the ends are tucked in");
-  for (const { lean } of SLASH.ribs) {
-    for (const s of [0, 1]) assert.ok(Math.abs(ribPoint(s, lean)[2]) < 1e-9, "a rib of the dome starts and ends on the ground");
-    assert.ok(ribPoint(.5, lean)[2] > .15, "and passes overhead");
+test("次元斬 is one cut over the half-circle in front, never round the back", () => {
+  const drawn = [];
+  class Graphics { clear() {} poly(p) { drawn.push(p); return this; } fill() { return this; } destroy() {} }
+  const reach = 150, game = { _noahPixi: { Graphics, Container: class {} }, fxLayer: { addChild() {} }, screenPos: (x, y) => ({ x, y }), pixelScale: () => 1 };
+  const fx = dimensionSlash(game, 0, 0, 0, reach);
+  let far = 0;
+  for (let ms = 0; ms < SLASH.cut; ms += 10) {
+    drawn.length = 0; fx.update(10);
+    for (const p of drawn.filter(p => p.length > 40)) for (let i = 0; i < p.length; i += 2) {   // the blade, not the petals
+      assert.ok(p[i] > -1, "nothing behind the player");
+      far = Math.max(far, Math.hypot(p[i], p[i + 1]));
+    }
   }
-  assert.ok(SLASH.ribs.some(r => r.lean < 0) && SLASH.ribs.some(r => r.lean > 0), "both in front and behind");
+  assert.ok(far >= reach && far < reach * 1.1, "it is drawn as far as it hits");
+  assert.equal(crescent(0), 0);
+  assert.ok(crescent(1) < 1e-9 && crescent(.66) > .99, "pointed at both ends");
+  assert.ok(SLASH.ms > SLASH.cut * 3, "the petals stay after the cut");
+});
+
+test("斬痕: the rings go all the way round the enemy", () => {
+  const sides = new Set(), ctx = new Proxy({ createRadialGradient: () => ({ addColorStop() {} }), lineTo(x, y) { sides.add((x > 0) + "," + (y > 0)); } }, { get: (o, k) => o[k] ?? (() => {}), set: () => true });
+  drawWrapMark(ctx, 0, 0, 80, .3, 1, ENMA.hitFx.slashes);
+  assert.equal(sides.size, 4);
 });
 
 test("次元斬: the effect draws on the engine's layer, ends by itself and cleans up", () => {
@@ -419,7 +432,7 @@ test("次元斬: the effect draws on the engine's layer, ends by itself and clea
   const fx = dimensionSlash(game, 0, 0, 1, 150);
   assert.ok(fx.view);
   let ms = 0;
-  while (!fx.update(16)) { ms += 16; assert.ok(ms < 1000); }
+  while (!fx.update(16)) { ms += 16; assert.ok(ms < 2000); }
   assert.ok(Math.abs(ms - SLASH.ms) < 20);
   assert.equal(destroyed, 1);
   assert.ok(polys > 100);

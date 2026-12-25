@@ -1,7 +1,7 @@
 // The looks of 二弟的閻魔刀 (standalone-enma.js has its rules):
-//   dimensionSlash  次元斬: a blade that closes around the player and a dome of
-//                   slashes that comes down over the half-circle in front.
-//   drawWrapMark    斬痕: curved cuts going round the body of an enemy that was hit.
+//   dimensionSlash  次元斬: one single sweeping cut in front of the player, and
+//                   cherry petals that drift down after it.
+//   drawWrapMark    斬痕: rings of cuts that close around the body of an enemy that was hit.
 //   zetsuOverlay    次元斬絕: the picture on screen itself cracks, breaks into
 //                   pieces along the cuts and falls apart.
 // Nothing here deals damage or changes a range or a time.
@@ -15,37 +15,23 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 // ---- 次元斬 -------------------------------------------------------------------
 
 export const SLASH = Object.freeze({
-  ms: 520,        // the whole effect
-  sweep: 150,     // the blade's way round
-  wrap: 2.75,     // radians the blade goes to each side: past the half-circle, in behind the back
-  tuck: .46,      // how far its ends come in towards the player
-  ribs: Object.freeze([ // the dome: lean to the front (0 upright, 90 flat, below 0 behind), start (ms), way, colour
-    Object.freeze({ lean: 18, at: 25, way: 1, color: CYAN }),
-    Object.freeze({ lean: 44, at: 65, way: -1, color: PINK }),
-    Object.freeze({ lean: 68, at: 105, way: 1, color: PALE }),
-    Object.freeze({ lean: -26, at: 50, way: -1, color: PINK }),   // and one behind the back
-  ]),
-  height: .62,    // of the dome, as a share of the reach
+  ms: 1250,       // the whole effect: the last petal
+  cut: 330,       // the cut itself is gone after this
+  sweep: 120,     // the blade's way from one side to the other
+  half: 1.57,     // radians to each side: the half-circle that is hit, never round the back
+  width: .4,      // of the crescent at its thickest, as a share of the reach
+  petals: 16,
 });
 
-// A point of the closing blade, a from -1 to 1: [angle from the front, share of the reach].
-export function wrapPoint(a) {
-  const angle = a * SLASH.wrap, beyond = clamp((Math.abs(angle) - 1) / (SLASH.wrap - 1));
-  return [angle, 1 - SLASH.tuck * beyond * beyond];
-}
+// Thickness of the crescent, u from 0 (its tail) to 1 (the blade's tip): fullest close behind the tip.
+export const crescent = u => Math.sin(Math.PI * clamp(u) ** 1.7);
 
-// A point of a dome rib, s from 0 (one side) to 1 (the other): [front, side, up], shares of the reach.
-export function ribPoint(s, lean) {
-  const t = s * Math.PI, l = lean * Math.PI / 180;
-  return [Math.sin(t) * Math.sin(l), Math.cos(t), Math.sin(t) * Math.cos(l) * SLASH.height];
-}
-
-// A ribbon along points, thick in the middle and pointed at both ends.
-export function ribbon(points, width) {
+// A ribbon along points, thick in the middle and pointed at both ends. depth(i): 0..1 of the width there.
+export function ribbon(points, width, depth = () => 1) {
   const n = points.length - 1, left = [], right = [];
   for (let i = 0; i <= n; i++) {
     const p = points[Math.max(0, i - 1)], q = points[Math.min(n, i + 1)];
-    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, w = width * Math.sin(Math.PI * i / n) ** .8 / 2;
+    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, w = width * Math.sin(Math.PI * i / n) ** .8 / 2 * depth(i);
     left.push(points[i].x - dy / d * w, points[i].y + dx / d * w);
     right.unshift(points[i].x + dy / d * w, points[i].y - dx / d * w);
   }
@@ -60,10 +46,23 @@ export function dimensionSlash(game, x, y, angle, reach) {
   game.fxLayer.addChild(g);
   const cos = Math.cos(angle), sin = Math.sin(angle);
   const at = (front, side, up) => game.screenPos(x + cos * front - sin * side, y + sin * front + cos * side, up);
-  const wrapAt = (a, r, up) => { const [t, k] = wrapPoint(a); return at(Math.cos(t) * r * k, Math.sin(t) * r * k, up); };
-  const line = (from, to, point, steps) => Array.from({ length: steps + 1 }, (_, i) => point(from + (to - from) * i / steps));
   const way = Math.random() < .5 ? 1 : -1;
-  const sparks = Array.from({ length: 16 }, () => ({ a: rnd(-1, 1), up: rnd(8, reach * .55), at: rnd(40, 170), turn: rnd(.25, .6) * way, color: Math.random() < .5 ? PALE : CYAN }));
+  // a point of the blade's way, k from -1 (where it starts, low) to 1 (where it ends, high)
+  const on = (k, r) => at(Math.cos(k * SLASH.half) * r, Math.sin(k * SLASH.half) * r * way, 6 + reach * (.1 + .1 * k));
+  // the part of the crescent between two shares of its thickness, measured from the edge
+  const blade = (from, to, r, thick, a, b) => {
+    const outer = [], inner = [], n = 32;
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, k = from + (to - from) * u, w = thick * crescent(u), p = on(k, r - w * a), q = on(k, r - w * b);
+      outer.push(p.x, p.y); inner.unshift(q.x, q.y);
+    }
+    return [...outer, ...inner];
+  };
+  const petals = Array.from({ length: SLASH.petals }, (_, i) => {
+    const k = -1 + 2 * (i + Math.random()) / SLASH.petals, r = reach * rnd(.45, 1.05), t = k * SLASH.half;
+    return { at: (k + 1) / 2 * SLASH.sweep + rnd(0, 60), front: Math.cos(t) * r, side: Math.sin(t) * r * way, up: reach * rnd(.35, .7),
+      push: rnd(10, 34), sway: rnd(5, 12), phase: rnd(0, TAU), turn: rnd(3, 6) * (Math.random() < .5 ? 1 : -1), size: rnd(6, 10), life: rnd(850, 1060), color: [0xffc4de, 0xff8fbf, 0xffa9cf][i % 3] };
+  });
   let age = 0;
   return {
     view: new Container(),
@@ -72,54 +71,56 @@ export function dimensionSlash(game, x, y, angle, reach) {
       g.clear();
       if (age >= SLASH.ms) { g.destroy(); return true; }
       const unit = game.pixelScale?.(x, y) ?? 1;
-      const fade = age < 270 ? 1 : 1 - (age - 270) / (SLASH.ms - 270);
-      // the ground that is hit, faintly
-      const floor = line(-1, 1, k => at(Math.cos(k * Math.PI / 2) * reach, Math.sin(k * Math.PI / 2) * reach, 2), 20);
-      const foot = at(0, 0, 2);
-      g.poly([foot.x, foot.y, ...floor.flatMap(p => [p.x, p.y])]).fill({ color: PINK, alpha: .1 * Math.min(1, age / 60) * fade });
-      // the blade: from behind one shoulder, round the front, to behind the other
-      const head = easeOut(age / SLASH.sweep), tail = easeOut((age - 150) / (SLASH.sweep * 2.2));
-      if (head - tail > .02) {
-        const from = way * (tail * 2 - 1), to = way * (head * 2 - 1);
-        for (const [r, up, width, color, alpha] of [
-          [.98, 14, .34, PINK, .2], [.98, 14, .2, PINK, .55], [1, 15, .1, PALE, .9], [1.01, 16, .045, WHITE, 1],
-          [.72, 24, .13, CYAN, .4], [.72, 24, .04, WHITE, .7],
-        ]) g.poly(ribbon(line(from, to, k => wrapAt(k, reach * r, up), 30), reach * width * unit)).fill({ color, alpha: alpha * fade });
+      if (age < SLASH.cut) {
+        const to = easeOut(age / SLASH.sweep) * 2 - 1, from = easeOut((age - 95) / (SLASH.cut - 95)) * 2 - 1;
+        const fade = 1 - clamp((age - 170) / (SLASH.cut - 170)), thin = .35 + .65 * fade;
+        if (to - from > .02) {
+          const thick = reach * SLASH.width * thin * ((to - from) / 2) ** .8;   // slim while short, at both ends of its way
+          for (const [r, w, a, b, color, alpha] of [
+            [1.05, 1.3, 0, 1, PINK, .16],         // glow
+            [1, 1, 0, 1, PINK, .26], [1, 1, 0, .8, PINK, .34], [1, 1, 0, .6, PINK, .5],   // light, denser towards the edge
+            [1, 1, 0, .43, 0xff9fcd, .8],
+            [1, 1, .7, .735, CYAN, .75],          // a thin wake inside it
+            [1, 1, 0, .25, WHITE, 1],             // the edge
+          ]) g.poly(blade(from, to, reach * r, thick * w, a, b)).fill({ color, alpha: alpha * fade });
+          // a glint on the tip while it moves
+          if (age < SLASH.sweep + 40) {
+            const p = on(to, reach), l = reach * .2 * unit * (1 - age / (SLASH.sweep + 40) * .6);
+            for (const [u, v] of [[l, l * .1], [l * .1, l]]) g.poly([p.x - u, p.y, p.x, p.y - v, p.x + u, p.y, p.x, p.y + v]).fill({ color: WHITE, alpha: .9 });
+          }
+        }
       }
-      // the dome: slashes from the ground on one side, over the top, to the other
-      const close = 1 - .1 * easeOut((age - 200) / 220);       // it draws in as it fades
-      for (const rib of SLASH.ribs) {
-        const t = age - rib.at;
-        if (t <= 0) continue;
-        const h = easeOut(t / 130), b = easeOut((t - 165) / 270);
-        if (h - b < .02) continue;
-        const flip = rib.way * way > 0;
-        const pts = line(b, h, s => { const [f, side, up] = ribPoint(flip ? s : 1 - s, rib.lean); return at(f * reach * close, side * reach * close, 4 + up * reach * close); }, 24);
-        const a = Math.min(1, t / 40) * fade;
-        g.poly(ribbon(pts, reach * .17 * unit)).fill({ color: rib.color, alpha: .42 * a });
-        g.poly(ribbon(pts, reach * .045 * unit)).fill({ color: WHITE, alpha: .95 * a });
-      }
-      // petals carried round inside
-      for (const s of sparks) {
-        const t = (age - s.at) / 260;
+      // petals shaken loose by the cut, drifting down to the ground
+      for (const s of petals) {
+        const ms = age - s.at, t = ms / s.life;
         if (t <= 0 || t >= 1) continue;
-        const p = wrapAt(clamp(s.a + s.turn * t, -1, 1), reach * (.92 - .35 * t), s.up);
-        g.circle(p.x, p.y, (1 + 2 * (1 - t)) * unit).fill({ color: s.color, alpha: 1 - t * t });
+        const out = s.push * easeOut(t * 2.5), d = Math.hypot(s.front, s.side) || 1;
+        const p = at(s.front * (1 + out / d), s.side * (1 + out / d), 2 + s.up * (1 - t) * (1 + .3 * Math.sin(t * Math.PI)));
+        const swing = Math.sin(s.phase + t * 7), px = p.x + swing * s.sway * unit;
+        g.poly(petal(px, p.y, s.size * unit, s.phase + s.turn * t + swing * .5, .35 + .65 * Math.abs(Math.cos(s.phase + t * 6))))
+          .fill({ color: s.color, alpha: Math.min(1, ms / 60, (1 - t) * 4) });
       }
       return false;
     },
   };
 }
 
+// A cherry petal with its notched tip; flat: how much of its width is seen as it turns.
+const PETAL = [[0, 1], [.5, .55], [.68, -.05], [.5, -.7], [.22, -1], [0, -.68], [-.22, -1], [-.5, -.7], [-.68, -.05], [-.5, .55]];
+export function petal(x, y, size, turn, flat = 1) {
+  const c = Math.cos(turn), s = Math.sin(turn);
+  return PETAL.flatMap(([u, v]) => { const a = u * size * flat, b = v * size; return [x + a * c - b * s, y + a * s + b * c]; });
+}
+
 // ---- 斬痕 ---------------------------------------------------------------------
 
-// The cuts round an enemy: tilt, height of the ring, start, way round, colour.
-const MARK_CUTS = [[-.42, .4, 0, 1, "#ff5fa8"], [.5, .34, .07, -1, "#7ad7ff"], [1.32, .3, .14, 1, "#ffb3d9"]];
+// The rings round an enemy: tilt, how open the ring is seen, start, way round, colour.
+const MARK_CUTS = [[-.38, .36, 0, 1, "#ff5fa8"], [.46, .34, .05, -1, "#7ad7ff"], [1.25, .4, .1, 1, "#ffb3d9"], [-1.2, .42, .15, -1, "#ff5fa8"]];
 
 // t: 0..1 of the mark's life.
 export function drawWrapMark(ctx, cx, cy, size, t, seed, cuts = MARK_CUTS.length) {
   if (t < 0 || t >= 1) return;
-  const R = Math.max(14, size * .62);
+  const R = Math.max(18, size * .6);
   ctx.save();
   const flash = 1 - t / .25;
   if (flash > 0) {
@@ -128,19 +129,26 @@ export function drawWrapMark(ctx, cx, cy, size, t, seed, cuts = MARK_CUTS.length
     ctx.globalAlpha = .35 * flash; ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
   }
+  // a shell of light that closes on the body
+  const shell = Math.min(1, t * 8) * (1 - t), sr = R * (1.12 - .22 * easeOut(t));
+  const glow = ctx.createRadialGradient(cx, cy, sr * .5, cx, cy, sr);
+  glow.addColorStop(0, "rgba(255,95,168,0)"); glow.addColorStop(.8, "rgba(255,120,190,.3)"); glow.addColorStop(.94, "rgba(255,215,235,.6)"); glow.addColorStop(1, "rgba(122,215,255,0)");
+  ctx.globalAlpha = shell; ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(cx, cy, sr, 0, TAU); ctx.fill();
   for (const [tilt, flat, delay, way, color] of MARK_CUTS.slice(0, cuts)) {
     const life = (t - delay) / (1 - delay);
     if (life <= 0) continue;
     const head = easeOut(life / .32), tail = easeOut((life - .3) / .7), start = seed + tilt;
     if (head - tail < .02) continue;
     const r = R * (1.12 - .2 * easeOut(life)), rot = tilt + Math.sin(seed) * .15;   // the ring tightens
-    const c = Math.cos(rot), s = Math.sin(rot), span = 5.2 * way;
-    const pts = Array.from({ length: 23 }, (_, i) => {
-      const a = start + span * (tail + (head - tail) * i / 22), ex = Math.cos(a) * r, ey = Math.sin(a) * r * flat;
+    const c = Math.cos(rot), s = Math.sin(rot), span = 6.1 * way, near = [];
+    const pts = Array.from({ length: 31 }, (_, i) => {
+      const a = start + span * (tail + (head - tail) * i / 30), ex = Math.cos(a) * r, ey = Math.sin(a) * r * flat;
+      near.push(.62 + .38 * Math.sin(a));                      // thin behind the body, thick in front
       return { x: cx + ex * c - ey * s, y: cy + ex * s + ey * c };
     });
     for (const [w, col, alpha] of [[.42, color, .28], [.24, color, .85], [.09, "#fff", 1]]) {
-      const p = ribbon(pts, R * w);
+      const p = ribbon(pts, R * w, i => near[i]);
       ctx.globalAlpha = alpha * Math.min(1, (1 - life) * 2.2);
       ctx.fillStyle = col;
       ctx.beginPath();
