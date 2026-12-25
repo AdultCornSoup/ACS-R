@@ -62,11 +62,11 @@ test("每個職業的二弟的閻魔刀都是劍士那把武士刀的造型", ()
     if (!t["1199"]) continue;
     const name = t["1199"].replace(/^parts\/equip\//, "").replace(/\.json$/, "");
     if (t["1117"]) {
-      // 本來就有武士刀（1117）圖的職業：1199 直接沿用 1117 的刀身圖，只換櫻粉調色盤。
+      // 本來就有武士刀（1117）圖的職業：動作與格數沿用 1117，刀身重畫成糖果王國造型，不再共用 1117 的圖。
       const k = JSON.parse(readFileSync(equip(`${name}.json`), "utf8"));
       const src = JSON.parse(readFileSync(new URL("assets/" + t["1117"], front), "utf8"));
       checked++;
-      if (k.image !== src.image || JSON.stringify(k.frames) !== JSON.stringify(src.frames)) bad.push(`${job}_${g}: not the 1117 katana sheet`);
+      if (k.image !== `${name}.png` || k.frames.length !== src.frames.length || JSON.stringify(k.actions) !== JSON.stringify(src.actions)) bad.push(`${job}_${g}: not the redrawn katana sheet`);
       continue;
     }
     const other = g === "m" ? "f" : "m";

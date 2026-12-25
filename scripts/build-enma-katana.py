@@ -3,89 +3,25 @@
 
 Usage: python3 scripts/build-enma-katana.py
 
-- items/1199.png: the 24x24 inventory icon, drawn pixel by pixel in the
-  style of the other sword icons (tip top-left, grip bottom-right) after the
-  user's sakura katana art: pale pink blade, sakura tsuba with a gold rim and
-  a pearl, pink wrapped grip with cream diamonds.
-- items/1199_art.png: the 75x100 item art, the katana from the user's cut-out
-  (ART_SOURCE, black background removed) laid diagonally like 1117_art.
-- parts/equip/wpn_<job>_<g>_1199.json + .pal.png: the Katana (1117) weapon
-  sprites with a sakura palette (the indexed images are shared, only the
-  palette changes), and the manifest entries for them.
+- items/1199.png and items/1199_art.png: the inventory icon and the item art,
+  drawn by enma_candy_art.py in the 糖果王國 style after the user's reference.
+- parts/equip/wpn_<job>_<g>_1199.json + .png + .pal.png: the held sword. The
+  steps below first place the Katana (1117) in every job's hand; then
+  candy_sprites() redraws each frame as the new sword along that same line.
 - Jobs without Katana sprites get the swordsman's sakura katana itself (same
   shape), shifted frame by frame so its grip sits in that job's hand; see
   katana_shapes().
 """
 import colorsys, json, sys
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image
+
+import enma_candy_art as candy
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONT = ROOT / "ro-survivors-frontend-2026-12-02" / "assets"
 ITEMS, EQUIP = FRONT / "items", FRONT / "parts" / "equip"
-ART_SOURCE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/workspace/enma-katana/katana_only.png")
 ID, LOOK = 1199, 1117
-
-C = dict(
-    out=(122, 46, 80), edge=(236, 120, 165), blade=(255, 214, 230), hi=(255, 250, 252),
-    gold=(226, 170, 60), goldd=(164, 108, 30), petal=(247, 150, 186), petald=(214, 92, 140),
-    pearl=(255, 250, 236), hand=(244, 140, 178), handd=(196, 82, 128), wrap=(255, 236, 214),
-)
-
-
-def icon():
-    S = 24
-    img = Image.new("RGBA", (S, S))
-    px = img.load()
-
-    def put(x, y, c):
-        if 0 <= x < S and 0 <= y < S:
-            px[x, y] = C[c] + (255,)
-    cells = set()
-    for i in range(101):  # a gently curved blade from the guard to the tip
-        t = i / 100
-        x = (1 - t) ** 2 * 14.0 + 2 * (1 - t) * t * 7.0 + t * t * 1.5
-        y = (1 - t) ** 2 * 14.0 + 2 * (1 - t) * t * 9.2 + t * t * 1.5
-        cells.add((int(round(x)), int(round(y))))
-    for x, y in cells:
-        put(x, y, "blade")
-    for x, y in sorted(cells):
-        if (x - 1, y + 1) not in cells and (x, y + 1) not in cells and px[x, y + 1][3] == 0:
-            put(x, y + 1, "edge")
-    for x, y in cells:
-        if 5 <= x <= 10 and (x + y) % 3 == 0:
-            put(x, y, "hi")
-    for dx, dy, c in [(0, -1, "petal"), (-1, 0, "petal"), (1, 0, "petal"), (0, 1, "petal"), (0, 0, "pearl"),
-                      (-1, -1, "gold"), (1, 1, "gold"), (1, -1, "petald"), (-1, 1, "petald")]:
-        put(15 + dx, 15 + dy, c)
-    for x, y, c in [(16, 13, "gold"), (13, 16, "gold"), (17, 15, "goldd"), (15, 17, "goldd")]:
-        put(x, y, c)
-    for i in range(5):
-        x = y = 17 + i
-        put(x, y, "hand" if i % 2 == 0 else "wrap")
-        put(x + 1, y, "handd")
-        put(x, y + 1, "hand")
-    for x, y, c in [(22, 22, "gold"), (23, 22, "goldd"), (22, 23, "goldd")]:
-        put(x, y, c)
-    filled = [[px[x, y][3] > 0 for y in range(S)] for x in range(S)]
-    for x in range(S):  # a dark rose outline under the blade
-        for y in range(1, S):
-            if not filled[x][y] and filled[x][y - 1]:
-                px[x, y] = C["out"] + (255,)
-    img.save(ITEMS / f"{ID}.png", optimize=True)
-    return img
-
-
-def art():
-    k = Image.open(ART_SOURCE).convert("RGBA")
-    r = k.rotate(28, resample=Image.BICUBIC, expand=True)
-    r = r.crop(r.getbbox())
-    scale = min(71 / r.width, 96 / r.height)
-    r = r.resize((max(1, round(r.width * scale)), max(1, round(r.height * scale))), Image.LANCZOS)
-    out = Image.new("RGBA", (75, 100))
-    out.paste(r, ((75 - r.width) // 2, (100 - r.height) // 2), r)
-    out.save(ITEMS / f"{ID}_art.png", optimize=True)
-
 
 def sakura(rgb):
     """Katana palette colour -> sakura version. Silver blade -> pale pink,
@@ -393,11 +329,27 @@ def apply_frame_adjust():
         f.write_text(json.dumps(d, separators=(",", ":")))
 
 
+def candy_sprites(manifest):
+    """Redraw every placed katana frame as the 糖果王國 sword (its own image,
+    no longer the shared 1117 one)."""
+    done = sorted({t[str(ID)] for gs in manifest["equipment"]["weapons"].values() for t in gs.values() if str(ID) in t})
+    for rel in done:
+        f = FRONT / rel
+        d = json.loads(f.read_text())
+        old = [tuple(int(v) for v in c) for c in np.asarray(Image.open(EQUIP / d["palette"]).convert("RGBA"))[0]]
+        d["frames"], image = candy.restyle(d["frames"], Image.open(EQUIP / d["image"]), old)
+        d["image"] = f"{f.stem}.png"
+        image.save(EQUIP / d["image"], optimize=True)
+        candy.palette().save(EQUIP / d["palette"], optimize=True)
+        f.write_text(json.dumps(d, separators=(",", ":")))
+    print("candy sprites", len(done))
+
+
 def main():
     manifest_path = FRONT / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
-    icon()
-    art()
+    candy.candy_icon().save(ITEMS / f"{ID}.png", optimize=True)
+    candy.candy_art().save(ITEMS / f"{ID}_art.png", optimize=True)
     manifest["items"][str(ID)] = {
         "name": "二弟的閻魔刀", "slots": 0, "icon": f"items/{ID}.png", "art": f"items/{ID}_art.png",
         "description": ["二弟從The☆Crystal兔那裏偷來的武器，具有斬裂次元之能", "_______________________",
@@ -406,6 +358,7 @@ def main():
     }
     print("sprites", sprites(manifest))
     katana_shapes(manifest)
+    candy_sprites(manifest)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
 
