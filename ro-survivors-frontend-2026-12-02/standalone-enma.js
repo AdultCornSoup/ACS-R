@@ -254,7 +254,7 @@ export function enmaCut(game, kit = game?.enma?.kit ?? {}, opts = {}) {
   if (repeat) {
     try { if (mobs.length) kit.audio?.play?.("bowling_bash", .3, 2); } catch {}
   } else {
-    try { kit.audio?.play?.("bowling_bash", .7, 2); kit.audio?.play?.("ef_magnumbreak", .35, 2); } catch {}   // under the sound of the screen breaking
+    try { kit.audio?.play?.("bowling_bash", .45, 2); kit.audio?.play?.("ef_magnumbreak", .18, 2); } catch {}   // under the sound of the screen breaking
     game.shake?.(.45, 12);
   }
   let fx = 0;

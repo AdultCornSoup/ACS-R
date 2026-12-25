@@ -21,8 +21,8 @@ now = np.arange(n) / RATE
 # dB of each band at these moments (seconds)
 WHEN = (0, .035, .08, .2, .35, .6, .8, 1.05, 1.4, 1.9, 2.4)
 SHAPE = {
-    (40, 90): (-3, -3, -6, -8, -10, -14, -18, -25, -34, -48, -70),
-    (90, 180): (-6, -8, -9, -9, -12, -20, -25, -32, -43, -57, -75),
+    (40, 90): (-10, -6, -8, -8, -10, -14, -18, -25, -34, -48, -70),
+    (90, 180): (-9, -10, -10, -9, -12, -20, -25, -32, -43, -57, -75),
     (180, 355): (-8, -11, -15, -15, -19, -24, -30, -35, -46, -62, -80),
     (355, 710): (-6, -9, -11, -12, -16, -21, -25, -31, -43, -60, -80),
     (710, 1400): (-6, -12, -15, -15, -17, -20, -24, -29, -37, -53, -75),
@@ -76,18 +76,20 @@ smooth = np.hanning(int(.08 * RATE))
 smooth /= smooth.sum()
 for edges, levels in SHAPE.items():
     x = band(glass if edges[0] >= 1400 else crumble, edges)
+    if edges[0] < 1400:                                                # the blow stays under the glass
+        levels = [v - 5 * max(0, 1 - at / .8) for at, v in zip(WHEN, levels)]
     x /= np.sqrt(np.convolve(x ** 2, smooth, "same")) + 1e-9          # even over time, the grain stays
     mix += x * 10 ** (np.interp(now, WHEN, levels) / 20)
 
 # the very first instant: a crack over the whole range and a drop in the deep
-mix += rng.normal(size=n) * np.exp(-now / .0035) * .9
-mix += np.sin(2 * np.pi * (48 * now + 5 * (1 - np.exp(-now / .035)))) * np.exp(-now / .13) * .35
+mix += rng.normal(size=n) * np.exp(-now / .0035) * .6
+mix += np.sin(2 * np.pi * (48 * now + 5 * (1 - np.exp(-now / .035)))) * np.exp(-now / .13) * .16
 # one brighter piece late on
 t = now[:int(.4 * RATE)]
 add(mix, .58, sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((6890, .16, .045), (9420, .08, .03), (4310, .05, .05))))
 
 mix *= np.minimum(1, now / .0008)
-mix = np.tanh(mix / np.abs(mix).max() * 1.9)
+mix = np.tanh(mix / np.abs(mix).max() * 1.3)
 pcm = (mix / np.abs(mix).max() * .97 * 32767).astype("<i2")
 with wave.open(str(OUT), "wb") as f:
     f.setnchannels(1); f.setsampwidth(2); f.setframerate(RATE)
