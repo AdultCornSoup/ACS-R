@@ -81,6 +81,25 @@ async function smoke() {
   check(bare.body && one.chronoPawBody === bare.body && two.body === one.body && !one.weapon,
     "A sword uses the embedded Lili atlas, with no duplicate weapon layer");
   check(one.body.actions.chrono_moon_cast.dirs[0].length === 10, "Synchronized sword action resolution");
+  const face = sheets => {
+    const canvas = document.createElement("canvas");
+    jC(canvas, sheets);
+    const pixels = canvas.getContext("2d").getImageData(0, 0, 96, 96).data;
+    const extents = {left:96, top:96, right:-1, bottom:-1};
+    for (let y=0;y<96;y++) for (let x=0;x<96;x++) {
+      if (!pixels[(y*96+x)*4+3]) continue;
+      extents.left=Math.min(extents.left,x); extents.top=Math.min(extents.top,y);
+      extents.right=Math.max(extents.right,x); extents.bottom=Math.max(extents.bottom,y);
+    }
+    return { image: canvas.toDataURL(), ...extents };
+  };
+  const portrait = face(bare);
+  check(portrait.image === face(one).image && portrait.image === face(two).image,
+    "Bare, sword and two-handed sword use the same HUD face");
+  check(portrait.top >= 8 && portrait.top <= 11 && portrait.bottom >= 72 &&
+    portrait.bottom <= 79 && Math.abs((portrait.left + portrait.right)/2 - 47.5) <= 1,
+    `Portrait keeps both ears in frame and centers the face: ${JSON.stringify({...portrait,image:undefined})}`);
+
   const equipped = st(window.chronoCreated);
   check(equipped?.job === CHRONO_JOB, "Created and reloaded the selected character");
   const sword = equipped.inventory.find(item => item.uid === equipped.equipped.weapon);

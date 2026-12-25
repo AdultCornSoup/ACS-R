@@ -5611,7 +5611,7 @@ function _1(t,e){var a;return(a=Ma.manifest.characters.bodies[kP(t)])==null?void
     const bodyJob = chronoBody(wtype);
     const original = await loadPart(_1(CHRONO_JOB, "m").json, 0);
     const body = bodyJob === CHRONO_JOB ? original : await loadPart(_1(bodyJob, "m").json, 0);
-    return { body, ...(body !== original ? { chronoPawBody: original } : {}), weaponType: wtype, hideShield: true, headgear: [] };
+    return { body, chronoPortraitBody: original, ...(body !== original ? { chronoPawBody: original } : {}), weaponType: wtype, hideShield: true, headgear: [] };
   }
   const { gender } = look;
   if (isNoahJob(job)) {
