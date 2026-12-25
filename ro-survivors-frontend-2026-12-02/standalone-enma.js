@@ -49,7 +49,7 @@ export const ENMA = Object.freeze({
     seconds: 1.3,          // the full-screen effect lasts this long after the cut (overlay: cutAt + 1300 ms)
     interval: .15,         // the full-screen cut repeats this often until the effect ends
   }),
-  shatter: Object.freeze({ id: "enma_shatter", gain: .8 }),    // the screen breaking (assets/sounds)
+  shatter: Object.freeze({ id: "enma_shatter", gain: 1.2 }),   // the screen breaking (assets/sounds)
   hitFx: Object.freeze({
     ms: 400,               // a slash mark lasts 0.4 s
     cap: 32,               // slash marks on screen at once; past it the oldest goes
