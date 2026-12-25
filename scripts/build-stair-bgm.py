@@ -27,9 +27,10 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "ro-survivors-frontend-2026-12-02" / "minigames" / "mystery-challenge" / "audio" / "bgm-loop.mp3"
 SR, BEAT, LOOP, MARGIN = 48000, 24000, 8 * 48000, 12000
 FADE = 384  # 8 ms
-ROOM = .16          # level of the room sound
-SWELL = .55         # level of the lead-in, against the first chord
-SOFTEN = 2.5        # dB off the first attack, back to normal within half a beat
+ROOM = .18          # level of the room sound
+SWELL = .36         # level of the lead-in, against the first chord
+LEAD = 1.2           # its length in seconds
+SOFTEN = 3.0        # dB off the first attack, back to normal within half a beat
 
 
 def band(x, lo, hi):
@@ -68,11 +69,11 @@ def ease(ring, seam):
     a, b = seam + int(.06 * SR), seam + int(.46 * SR)
     chord[a:b] = band(ring, 240, 2600)[a:b] * np.hanning(b - a)[:, None]
     blur = around(chord, room(1.1))
-    n = int(.75 * SR)
-    lead = blur[b - int(.12 * SR):][:n][::-1] * (np.linspace(0, 1, n) ** 1.6)[:, None]
+    n = int(LEAD * SR)
+    lead = blur[b - int(.12 * SR):][:n][::-1] * (np.sin(np.linspace(0, 1, n) * np.pi / 2) ** 2)[:, None]
     first = np.sqrt((notes[seam:seam + int(.3 * SR)] ** 2).mean())
     lead *= SWELL * first / np.sqrt((lead[-int(.15 * SR):] ** 2).mean())
-    tail = int(.05 * SR)                             # hands over to the real chord
+    tail = int(.18 * SR)                             # hands over to the real chord
     lead = np.concatenate([lead, lead[::-1][:tail] * np.linspace(1, 0, tail)[:, None] ** 2])
     wet = np.zeros_like(ring)
     wet[(np.arange(len(lead)) + seam - n) % LOOP] = lead
