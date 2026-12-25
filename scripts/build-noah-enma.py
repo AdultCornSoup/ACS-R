@@ -22,21 +22,21 @@ ASSETS = Path(__file__).resolve().parent.parent / "ro-survivors-frontend-2026-12
 SRC, NAME = "body_noah_m", "body_noah_enma_m"
 SCALE = .44
 
-L, R = -128, -52          # the blade at rest: up and away from the head
+L, R = 153, 27            # the blade at rest: lowered, ahead of him (the user's reference picture)
 # frame: (paw x, paw y, blade angle, behind the body?). 0 degrees points right, -90 up.
 POSES = {
     # standing: front, then turning round through the left, the back and the right
-    0: (-16, -13, L, 0), 1: (-14, -14, L, 0), 2: (-10, -14, -140, 1), 3: (-14, -12, L, 0),
-    4: (-16, -12, L, 0), 5: (15, -12, R, 0), 6: (10, -14, -40, 1), 7: (14, -14, R, 0),
+    0: (-16, -13, L, 0), 1: (-14, -14, L, 0), 2: (-10, -14, L, 1), 3: (-14, -12, L, 0),
+    4: (-16, -12, L, 0), 5: (15, -12, R, 0), 6: (10, -14, R, 1), 7: (14, -14, R, 0),
     # attack, facing right: guard, lift, overhead, cut, follow through, back to guard
     81: (14, -24, -55, 0), 82: (21, -39, -72, 0), 83: (18, -56, -104, 0), 84: (18, -55, -114, 0), 85: (9, -25, -14, 0),
     86: (9, -17, 22, 0), 87: (11, -13, 26, 0), 88: (13, -22, -14, 0), 89: (13, -21, -44, 0),
     # attack from behind, facing left
     90: (-14, -17, L, 0), 92: (-20, -36, -106, 0), 94: (-21, -39, -76, 0), 96: (-12, -38, -166, 0), 98: (-6, -14, 156, 0),
-    100: (-10, -13, 156, 0), 102: (-10, -14, 166, 0), 104: (-10, -14, -168, 0), 106: (-10, -14, -140, 0),
+    100: (-10, -13, 156, 0), 102: (-10, -14, 166, 0), 104: (-10, -14, 163, 0), 106: (-10, -14, L, 0),
     # sitting
     108: (-16, -15, L, 0), 109: (-16, -15, L, 0), 110: (-16, -14, L, 0), 111: (-15, -13, L, 0), 112: (15, -13, R, 0),
-    113: (16, -14, R, 0), 114: (-10, -15, -140, 1), 115: (10, -15, -40, 1),
+    113: (16, -14, R, 0), 114: (-10, -15, L, 1), 115: (10, -15, R, 1),
     # knocked out: spinning, then lying down with the sword dropped in front
     116: (-14, -21, L, 0), 117: (-15, -21, L, 0), 118: (-18, -28, -140, 0), 119: (-22, -28, -165, 0), 120: (-22, -29, -160, 0),
     121: (-21, -33, -140, 0), 122: (19, -32, -40, 0), 123: (20, -31, -20, 0), 124: (20, -29, -15, 0), 125: (16, -29, -40, 0),
@@ -52,16 +52,13 @@ WALK = {  # paws while walking; the blade keeps its resting angle
 }
 for first, paws in WALK.items():
     for i, p in enumerate(paws):
-        side = {24: -140, 56: -40}.get(first, L if p[0] < 0 else R)
-        POSES[first + i] = (p[0], p[1], side, p[2] if len(p) > 2 else 0)
+        POSES[first + i] = (p[0], p[1], L if p[0] < 0 else R, p[2] if len(p) > 2 else 0)
 MIRROR = {64 + i: 23 - i for i in range(8)} | {72 + i: 89 - i for i in range(9)} | {i + 1: i for i in range(90, 107, 2)}
 for frame, of in MIRROR.items():
     x, y, a, behind = POSES[of]
     POSES[frame] = (-x, y, -180 - a, behind)
 DROPPED = range(126, 134)
-# The blade points ahead of him, so the pommel is behind him: his body hides the
-# handle below the paw. Only seen from the back, at rest, does the handle face us.
-FROM_BACK = {3, 4, 5, *range(32, 56), 90, 91, 106, 107, 108, 111, 112}
+# The blade points ahead of him, so his body hides the handle below the paw.
 
 # The grip follows the user's reference picture: a round fist closed over the
 # handle and a clear guard bar right above it, both with Noah's dark outline.
@@ -72,12 +69,13 @@ TWO_HANDED = {*range(72, 90), *range(91, 106)} - {91}    # his drawn paws alread
 PEEK = 1                  # a far hand's middle shows this far out from behind the body
 
 
-def grip(paw, angle, fist):
-    """The guard and the fist at `paw`, blade along `angle`: {(x, y): ink}."""
+def grip(paw, angle, fist, body):
+    """The guard and the fist at `paw`, blade along `angle`: {(x, y): ink}.
+    Over the `body` the fist has no rim, so that it grows out of the arm."""
     c, n = math.cos(angle), math.sin(angle)
     out = {}
 
-    def shape(inside, ink):
+    def shape(inside, ink, over=()):
         fill = {}
         for y in range(round(paw[1]) - 12, round(paw[1]) + 13):
             for x in range(round(paw[0]) - 12, round(paw[0]) + 13):
@@ -87,11 +85,11 @@ def grip(paw, angle, fist):
                     fill[x, y] = ink(u, v, dy)
         for x, y in fill:
             for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if q not in fill:
+                if q not in fill and q not in over:
                     out[q] = RIM
         out.update(fill)
     if fist:
-        shape(lambda u, v: u * u + v * v <= 2.45 ** 2, lambda u, v, dy: PAW if dy < 1 else PAW_SHADE)
+        shape(lambda u, v: u * u + v * v <= 2.45 ** 2, lambda u, v, dy: PAW if dy < 1 else PAW_SHADE, body)
     shape(lambda u, v: abs(u - 4.7) <= .95 and abs(v) <= 3.7, lambda u, v, dy: GOLD_LIGHT if u > 4.7 and abs(v) < 2.8 else GOLD)
     return out
 
@@ -140,8 +138,8 @@ def main():
             face = 1 if x >= 0 else -1             # edge forward and down
             if behind:
                 x = face * (max(face * q[0] for q in body if abs(q[1] - y) <= 1) + PEEK)
-            sword = held.lay((x, y), math.radians(angle), SCALE, face, set() if behind else set(body), tuck=i not in FROM_BACK)
-            sword.update(grip((x, y), math.radians(angle), i not in TWO_HANDED))
+            sword = held.lay((x, y), math.radians(angle), SCALE, face, set() if behind else set(body), tuck=True)
+            sword.update(grip((x, y), math.radians(angle), i not in TWO_HANDED, set() if behind else set(body)))
         out = dict(body)
         for p, s in sword.items():
             if not (behind and p in body):

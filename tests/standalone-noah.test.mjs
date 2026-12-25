@@ -426,7 +426,7 @@ test("諾亞持閻魔刀：動作、格數與空手相同，只是手上多了�
   assert.deepEqual(short, []);
 });
 
-test("諾亞持閻魔刀：正面與側面的刀柄收在身後，不橫過肚子", () => {
+test("諾亞持閻魔刀：各方向的刀柄都收在身後，不橫過肚子", () => {
   const load = name => {
     const meta = JSON.parse(readFileSync(path.join(ASSETS, "parts", `${name}.json`), "utf8"));
     const [sheet, pal] = [meta.image, meta.palette].map(f => PNG.sync.read(readFileSync(path.join(ASSETS, "parts", f))));
@@ -440,9 +440,9 @@ test("諾亞持閻魔刀：正面與側面的刀柄收在身後，不橫過肚�
   };
   const bare = load("body_noah_m"), sword = load("body_noah_enma_m");
   const { actions } = JSON.parse(readFileSync(path.join(ASSETS, "parts/body_noah_m.json"), "utf8"));
-  for (const act of ["idle", "walk", "sit"]) for (const dir of [0, 1, 2, 6, 7]) for (const [frame] of actions[act].dirs[dir]) {
+  for (const act of ["idle", "walk", "sit"]) for (let dir = 0; dir < 8; dir++) for (const [frame] of actions[act].dirs[dir]) {
     let painted = 0;
-    for (let y = -8; y <= 4; y++) for (let x = -30; x <= 30; x++) {   // below the paws
+    for (let y = -8; y <= 4; y++) for (let x = -13; x <= 13; x++) {   // his trunk, below the paws
       const was = bare(frame, x, y);
       if (was && was.some((c, i) => Math.abs(c - sword(frame, x, y)[i]) > 12)) painted++;
     }
