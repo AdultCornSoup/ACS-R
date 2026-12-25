@@ -499,7 +499,7 @@ test("諾亞的公事包：站立和走路都提在手下面，不拖地、不�
         const was = bare.at(frame, x, y), now = bag.at(frame, x, y);
         if (now && (!was || was.some((c, i) => Math.abs(c - now[i]) > 40))) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
       }
-      assert.ok(top >= -15 && top <= -8, `frame ${frame}: the case starts at the hand (${top})`);
+      assert.ok(top >= -18 && top <= -9, `frame ${frame}: the case starts at the hand (${top})`);
       assert.ok(bottom <= 3, `frame ${frame}: the case stays off the ground (${bottom})`);
     }
   }
