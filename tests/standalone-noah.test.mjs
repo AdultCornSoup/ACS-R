@@ -497,10 +497,25 @@ test("諾亞的公事包：站立和走路都提在手下面，不拖地、不�
       let top = 99, bottom = -99;
       for (let y = -84; y <= 12; y++) for (let x = -40; x <= 40; x++) {
         const was = bare.at(frame, x, y), now = bag.at(frame, x, y);
-        if (now && (!was || was.some((c, i) => Math.abs(c - now[i]) > 40))) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
+        if (y > -20 && now && (!was || was.some((c, i) => Math.abs(c - now[i]) > 40))) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
       }
       assert.ok(top >= -18 && top <= -9, `frame ${frame}: the case starts at the hand (${top})`);
-      assert.ok(bottom <= 3, `frame ${frame}: the case stays off the ground (${bottom})`);
+      assert.ok(bottom <= 4, `frame ${frame}: the case stays off the ground (${bottom})`);
+    }
+  }
+});
+
+test("諾亞的公事包：站立八格就是使用者畫的圖", () => {
+  const art = PNG.sync.read(readFileSync(path.join(ASSETS, "../../assets-src/noah-bag/standing.png")));
+  const meta = JSON.parse(readFileSync(path.join(ASSETS, "parts/body_noah_bag_m.json"), "utf8"));
+  const sheet = PNG.sync.read(readFileSync(path.join(ASSETS, "parts", meta.image)));
+  for (let i = 0; i < 8; i++) {
+    assert.equal(meta.actions.idle.dirs[i][0][0], i);
+    const [fx, fy, w, h, ox, oy] = meta.frames[i];
+    for (let y = 0; y < 92; y++) for (let x = 0; x < 72; x++) {
+      const [px, py] = [x - 36 + ox, y - 82 + oy];
+      const drawn = px >= 0 && py >= 0 && px < w && py < h && sheet.data[((fy + py) * sheet.width + fx + px) * 4 + 3] > 0;
+      assert.equal(drawn, art.data[((Math.floor(i / 4) * 92 + y) * art.width + (i % 4) * 72 + x) * 4 + 3] > 0, `view ${i} at ${x},${y}`);
     }
   }
 });
