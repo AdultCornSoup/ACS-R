@@ -364,12 +364,12 @@ function noahSecondPassives(P, branch) {
   if (branch === 0) {
     return [
       P(7, 2, "s0_combo_kick", {
-        name: "連環兔踢", icon: "mo_chaincombo", maxRank: R,
+        name: "連環兔踢", icon: "noah_combo_kick", maxRank: R,
         stat: (s, r) => { s.powerMelee += NOAH_COMBO_MELEE_DMG_PER_RANK * r; (s.ext ??= {}).noahComboKick = r; },
         desc: r => `近戰威力 +${passivePct(NOAH_COMBO_MELEE_DMG_PER_RANK * r)}%。普攻或近戰技能每命中 ${NOAH_COMBO_EVERY} 次，第 ${NOAH_COMBO_EVERY} 擊追加該次傷害 ${passivePct(NOAH_COMBO_BONUS_PER_RANK * r)}% 的「連環兔踢」（每級 +${passivePct(NOAH_COMBO_BONUS_PER_RANK)}%，滿級 ${R} 級 +${passivePct(NOAH_COMBO_BONUS_PER_RANK * R)}%）。`,
       }),
       P(7, 3, "s0_guard_counter", {
-        name: "武神兔盾", icon: "cr_defender", maxRank: R,
+        name: "武神兔盾", icon: "noah_guard_counter", maxRank: R,
         stat: (s, r) => { s.damageReduction += NOAH_GUARD_REDUCTION_PER_RANK * r; (s.ext ??= {}).noahGuardCounter = r; },
         desc: r => `受到的傷害 -${passivePct(NOAH_GUARD_REDUCTION_PER_RANK * r)}%。被敵人擊中時有 ${passivePct(NOAH_GUARD_COUNTER_CHANCE_PER_RANK * r)}% 機率以武神兔盾反擊，對攻擊者及其周圍敵人造成最大 HP 5% × ${Math.round(NOAH_GUARD_COUNTER_MULT * 100)}% × 近戰威力的傷害（反擊機率每級 +${passivePct(NOAH_GUARD_COUNTER_CHANCE_PER_RANK)}%，滿級 ${R} 級 ${passivePct(NOAH_GUARD_COUNTER_CHANCE_PER_RANK * R)}%；減傷滿級 ${passivePct(NOAH_GUARD_REDUCTION_PER_RANK * R)}%）。`,
       }),
@@ -378,12 +378,12 @@ function noahSecondPassives(P, branch) {
   if (branch === 1) {
     return [
       P(7, 2, "s1_star_resonance", {
-        name: "星兔共鳴", icon: "wz_meteor", maxRank: R,
+        name: "星兔共鳴", icon: "noah_star_resonance", maxRank: R,
         stat: (s, r) => { s.powerMagic += 0.02 * r; (s.ext ??= {}).noahStarResonance = r; },
         desc: r => `魔法威力 +${2 * r}%。魔法傷害命中時有 ${passivePct(NOAH_RESONANCE_CHANCE_PER_RANK * r)}% 機率引發星兔共鳴，對目標周圍最多 ${NOAH_RESONANCE_TARGETS} 名敵人造成該次傷害 ${passivePct(NOAH_RESONANCE_SPLASH)}% 的共鳴傷害（觸發機率每級 +${passivePct(NOAH_RESONANCE_CHANCE_PER_RANK)}%，滿級 ${R} 級 ${passivePct(NOAH_RESONANCE_CHANCE_PER_RANK * R)}%）。`,
       }),
       P(7, 3, "s1_soul_pact", {
-        name: "月兔靈契", icon: "sl_ska", maxRank: R,
+        name: "月兔靈契", icon: "noah_soul_pact", maxRank: R,
         stat: (s, r) => { (s.ext ??= {}).noahSoulPact = r; },
         desc: r => `每擊殺一名敵人獲得 1 層「靈契」（最多 ${NOAH_SOUL_MAX_STACKS} 層，${NOAH_SOUL_SECONDS} 秒內未擊殺則清空）。每層靈契使魔法傷害 +${passivePct(NOAH_SOUL_PER_STACK_PER_RANK * r)}%（每級 +${passivePct(NOAH_SOUL_PER_STACK_PER_RANK)}%），滿級 ${R} 級每層 +${passivePct(NOAH_SOUL_PER_STACK_PER_RANK * R)}%、滿 ${NOAH_SOUL_MAX_STACKS} 層共 +${passivePct(NOAH_SOUL_PER_STACK_PER_RANK * R * NOAH_SOUL_MAX_STACKS)}%。`,
       }),
@@ -391,12 +391,12 @@ function noahSecondPassives(P, branch) {
   }
   return [
     P(6, 0, "s2_shadow_pierce", {
-      name: "兔影穿心", icon: "as_katar", maxRank: R,
+      name: "兔影穿心", icon: "noah_shadow_pierce", maxRank: R,
       stat: (s, r) => { s.critChance += 0.01 * r; s.critMult += 0.04 * r; (s.ext ??= {}).noahShadowPierce = r; },
       desc: r => `暴擊率 +${r}%、暴擊傷害倍率 +${(0.04 * r).toFixed(2)}（滿級 ${R} 級暴擊率 +${R}%、暴擊傷害倍率 +${(0.04 * R).toFixed(2)}）。遠程物理攻擊命中時有 ${passivePct(NOAH_SHADOW_CHANCE_PER_RANK * r)}% 機率留下「穿心」弱點 ${NOAH_SHADOW_MARK_SECONDS} 秒，使其受到的所有傷害 +${passivePct(NOAH_SHADOW_MARK_PER_RANK * r)}%（滿級 ${R} 級機率 ${passivePct(NOAH_SHADOW_CHANCE_PER_RANK * R)}%、受傷 +${passivePct(NOAH_SHADOW_MARK_PER_RANK * R)}%）。`,
     }),
     P(6, 1, "s2_venom_ambush", {
-      name: "毒兔潛襲", icon: "as_venomdust", maxRank: R,
+      name: "毒兔潛襲", icon: "noah_venom_ambush", maxRank: R,
       stat: (s, r) => { s.dotDmg = (s.dotDmg ?? 0) + 0.03 * r; (s.ext ??= {}).noahVenomAmbush = r; },
       desc: r => `持續傷害（中毒、流血、燃燒）+${3 * r}%。任何直接命中有 ${passivePct(NOAH_VENOM_CHANCE_PER_RANK * r)}% 機率使目標中毒約 3 秒，毒素強度 ${(NOAH_VENOM_POISON_PER_RANK * r).toFixed(1)}（觸發機率每級 +${passivePct(NOAH_VENOM_CHANCE_PER_RANK)}%，滿級 ${R} 級 ${passivePct(NOAH_VENOM_CHANCE_PER_RANK * R)}%、毒素強度 ${(NOAH_VENOM_POISON_PER_RANK * R).toFixed(1)}）。`,
     }),

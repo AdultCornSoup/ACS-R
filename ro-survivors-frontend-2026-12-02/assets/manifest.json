@@ -1883,7 +1883,13 @@
     "am_spheremine": "icons/am_spheremine.png",
     "erdi_roar": "icons/erdi_roar.png",
     "job_noah": "icons/job_noah.png",
-    "job_rabbit_walker": "icons/job_rabbit_walker.png"
+    "job_rabbit_walker": "icons/job_rabbit_walker.png",
+    "noah_combo_kick": "icons/noah_combo_kick.png",
+    "noah_guard_counter": "icons/noah_guard_counter.png",
+    "noah_star_resonance": "icons/noah_star_resonance.png",
+    "noah_soul_pact": "icons/noah_soul_pact.png",
+    "noah_shadow_pierce": "icons/noah_shadow_pierce.png",
+    "noah_venom_ambush": "icons/noah_venom_ambush.png"
   },
   "sounds": {
     "poring_move": "sounds/poring_move.wav",

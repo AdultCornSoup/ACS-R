@@ -27,6 +27,14 @@ const NEW = {
   2: ["rabbit_walker.2.s2_shadow_pierce", "rabbit_walker.2.s2_venom_ambush"],
 };
 const byId = id => talents.find(t => t.id === id);
+const DEDICATED_ICONS = {
+  "rabbit_walker.0.s0_combo_kick": "noah_combo_kick",
+  "rabbit_walker.0.s0_guard_counter": "noah_guard_counter",
+  "rabbit_walker.1.s1_star_resonance": "noah_star_resonance",
+  "rabbit_walker.1.s1_soul_pact": "noah_soul_pact",
+  "rabbit_walker.2.s2_shadow_pierce": "noah_shadow_pierce",
+  "rabbit_walker.2.s2_venom_ambush": "noah_venom_ambush",
+};
 
 function withRandom(value, fn) {
   const orig = Math.random;
@@ -73,6 +81,12 @@ test("諾亞二轉 3 個專精各新增 2 招 maxRank 10 被動，位置不重�
       assert.ok(!t.learn, `${t.id} is passive`);
       assert.ok(manifest.icons[t.icon], `${t.id} icon ${t.icon} in manifest`);
       assert.ok(existsSync(path.join(GAME, "assets", manifest.icons[t.icon])), `${t.id} icon file`);
+      assert.equal(t.icon, DEDICATED_ICONS[t.id], `${t.id} uses its dedicated icon`);
+      assert.equal(manifest.icons[t.icon], `icons/${t.icon}.png`, `${t.id} icon path`);
+      const png = readFileSync(path.join(GAME, "assets", manifest.icons[t.icon]));
+      assert.equal(png.subarray(1, 4).toString("ascii"), "PNG", `${t.id} icon is PNG`);
+      assert.equal(png.readUInt32BE(16), 24, `${t.id} icon width`);
+      assert.equal(png.readUInt32BE(20), 24, `${t.id} icon height`);
       for (const r of [1, 10]) {
         const text = t.desc(r);
         assert.ok(text.length > 10, `${t.id} desc`);
