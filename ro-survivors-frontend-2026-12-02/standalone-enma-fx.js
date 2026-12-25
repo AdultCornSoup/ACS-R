@@ -201,6 +201,7 @@ const STYLE_FONT = "px 'Noto Serif TC','Noto Sans TC',serif";
 // The pieces keep showing the running game, shifted, so nothing on screen is hidden for long.
 // Without a copy of it they are only clear glass over the game itself.
 // Its sound runs along from the first moment (scripts/build-enma-shatter.py): change a time in both.
+const SWINGS = [0, 110, 220, 330];   // ms: a flash of the blade with each swing that is heard
 export function zetsuOverlay({ name, delay, seconds, interval }, doc = globalThis.document, win = globalThis.window) {
   if (!doc?.body || !win?.requestAnimationFrame) return null;
   doc.getElementById("enma-zetsu")?.remove();
@@ -323,9 +324,9 @@ export function zetsuOverlay({ name, delay, seconds, interval }, doc = globalThi
     if (ms < cutAt) {
       ctx.fillStyle = "rgba(18,0,28," + (.62 * Math.min(1, ms / 160)).toFixed(3) + ")";
       ctx.fillRect(0, 0, W, H);
-      for (const l of cuts.slice(0, 3)) if (ms > l.at - cutAt + 130 && ms < l.at - cutAt + 220) slash(l, 1, .7, 1.2);
-      // cracks run out from the middle before it breaks
-      const crack = clamp((ms - cutAt * .55) / (cutAt * .45));
+      SWINGS.forEach((at, i) => { const t = (ms - at - 25) / 130; if (t > 0 && t < 1) slash(cuts[i], Math.min(1, t * 3), .9 * (1 - t), 1.4); });
+      // the sheath has clicked: cracks run out from the middle before it breaks
+      const crack = clamp((ms - cutAt * .68) / (cutAt * .32));
       if (crack > 0) {
         ctx.save();
         ctx.beginPath(); ctx.arc(cx, cy, diag * .5 * crack * crack, 0, TAU); ctx.clip();

@@ -457,16 +457,15 @@ test("the effects module is preloaded with the page", () => {
   assert.match(readFileSync(new URL("index.html", front), "utf8"), /modulepreload" crossorigin href="\.\/standalone-enma-fx\.js"/);
 });
 
-test("次元斬絕: its sound follows the picture: cuts, a hush, the sheath, the break, the fall", () => {
+test("次元斬絕: its sound follows the picture: four swings, the sheath, the glass, the fall", () => {
   const manifest = JSON.parse(readFileSync(new URL("assets/manifest.json", front), "utf8"));
   const wav = readFileSync(new URL("assets/" + manifest.sounds[ENMA.shatter.id], front));
   const rate = wav.readUInt32LE(24), pcm = new Int16Array(wav.buffer.slice(wav.byteOffset + 44, wav.byteOffset + wav.length));
   const level = (from, to) => { let s = 0; const a = Math.floor(from * rate), b = Math.floor(to * rate); for (let i = a; i < b; i++) s += pcm[i] ** 2; return Math.sqrt(s / (b - a)); };
   const cut = ENMA.delay, fall = cut + ENMA.storm.seconds / 2;
-  const hush = level(cut - .045, cut - .005);
-  assert.ok(level(.05, .35) > hush * 4, "the flurry stops before the break");
-  assert.ok(level(cut - .11, cut - .09) > hush * 4, "the sheath clicks in the hush");
-  assert.ok(level(cut, cut + .05) > hush * 8, "the screen breaks here");
+  for (const at of [0, .11, .22, .33]) assert.ok(level(at + .045, at + .08) > level(at + .11, at + .125) * 1.8, "a swing of its own at " + at);
+  assert.ok(level(.5, .51) > level(.47, .495) * 4 && level(.545, .575) > level(.525, .544) * 2, "ka-ching");
+  assert.ok(level(cut, cut + .05) > level(cut - .06, cut - .01) * 2.5, "the screen breaks here");
   assert.ok(level(fall, fall + .1) > level(fall - .1, fall - .02) * 1.2, "and the pieces fall here");
   assert.ok(level(pcm.length / rate - .02, pcm.length / rate) < 200, "it fades out");
 });

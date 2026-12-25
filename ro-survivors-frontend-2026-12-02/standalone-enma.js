@@ -44,7 +44,7 @@ export const ENMA = Object.freeze({
   release: 100,            // releases per 次元斬絕
   boss: Object.freeze({ slow: .5, weak: .3, bleed: .01, seconds: 5 }),
   color: 0xff5fa8,
-  delay: .55,              // seconds from the cut-in to the cut
+  delay: .8,               // seconds from the cut-in to the cut: four swings and the sheath are heard first
   storm: Object.freeze({
     seconds: 1.3,          // the full-screen effect lasts this long after the cut (overlay: cutAt + 1300 ms)
     interval: .15,         // the full-screen cut repeats this often until the effect ends
