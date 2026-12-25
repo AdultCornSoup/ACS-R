@@ -116,9 +116,9 @@
     },
     {
       "id": "main-20",
-      "find": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this)}update(){this.battleControls?.update();",
-      "replace": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this);this.erdiSkill=mountErdiSkill({game:e,text:S,icon:()=>re.icons.get(ERDI_SKILL.icon)??\"\",kit:{strFx:xt,audio:H}})}update(){this.battleControls?.update();this.erdiSkill?.update();",
-      "marker": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this);this.erdiSkill=mountErdiSkill({game:e,text:S,icon:()=>re.icons.get(ERDI_SKILL.icon)??\"\",kit:{strFx:xt,audio:H}})}update(){this.battleControls?.update();this.erdiSkill?.update();"
+      "find": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this),this.skillToggles=mountSkillToggles(e,this,{enabled:!ec})}update(){this.battleControls?.update();",
+      "replace": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this),this.skillToggles=mountSkillToggles(e,this,{enabled:!ec});this.erdiSkill=mountErdiSkill({game:e,text:S,icon:()=>re.icons.get(ERDI_SKILL.icon)??\"\",kit:{strFx:xt,audio:H}})}update(){this.battleControls?.update();this.erdiSkill?.update();",
+      "marker": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this),this.skillToggles=mountSkillToggles(e,this,{enabled:!ec});this.erdiSkill=mountErdiSkill({game:e,text:S,icon:()=>re.icons.get(ERDI_SKILL.icon)??\"\",kit:{strFx:xt,audio:H}})}update(){this.battleControls?.update();this.erdiSkill?.update();"
     },
     {
       "id": "main-21",
@@ -676,9 +676,9 @@
     },
     {
       "id": "soul_linker-20",
-      "find": ",5)]},Ta)]);export{Mn as Active",
-      "replace": ",5)]},Ta)]);registerNoahTalentTrees({registerTree:cr,firstSkillsByJob:XT,secondSkillsByJob:Dp,skillsRegistry:rt,helpers:{P,se,la,cs}});\nexport{Mn as Active",
-      "marker": ",5)]},Ta)]);registerNoahTalentTrees({registerTree:cr,firstSkillsByJob:XT,secondSkillsByJob:Dp,skillsRegistry:rt,helpers:{P,se,la,cs}});\nexport{Mn as Active"
+      "find": ",5)]},Ta)]);export{ty as skillAffixPool,Mn as Active",
+      "replace": ",5)]},Ta)]);registerNoahTalentTrees({registerTree:cr,firstSkillsByJob:XT,secondSkillsByJob:Dp,skillsRegistry:rt,helpers:{P,se,la,cs}});\nexport{ty as skillAffixPool,Mn as Active",
+      "marker": ",5)]},Ta)]);registerNoahTalentTrees({registerTree:cr,firstSkillsByJob:XT,secondSkillsByJob:Dp,skillsRegistry:rt,helpers:{P,se,la,cs}});\nexport{ty as skillAffixPool,Mn as Active"
     },
     {
       "id": "soul_linker-21",
