@@ -15,12 +15,12 @@
 // Every release that starts the attack cooldown (a swing with nothing hit
 // still counts) adds 1 to the counter shown above the basic attack slot.
 // At ENMA.release the counter goes back to 0 and 「次元斬絕」 fires: a
-// full-screen slash that kills every non-boss enemy on screen. The cut lands
-// ENMA.delay s after the cut-in and then repeats every ENMA.storm.interval s
-// for the rest of the full-screen effect (ENMA.storm.seconds after the cut),
-// so enemies that spawn or walk on screen while the effect plays are cut too;
-// it stops cleanly when the effect ends. Bosses and
-// MVPs on screen are instead slowed 50%, deal 30% less damage (the engine's
+// full-screen slash that kills every non-boss enemy on the field, hidden or
+// outside the view included. The cut lands ENMA.delay s after the cut-in and
+// then repeats until ENMA.storm.cuts full-field cuts have landed in all, the
+// last one ENMA.storm.seconds after the first, so enemies that spawn while the
+// effect plays are cut too; it stops cleanly when the effect ends. Bosses and
+// MVPs are instead slowed 50%, deal 30% less damage (the engine's
 // weakUntil / weak) and bleed 1% of max HP per second, all for 5 s.
 // Every enemy a 次元斬 actually damages gets a 「斬痕」 (slash mark): four
 // rings of cuts that close around the enemy, drawn procedurally (no new assets)
@@ -46,8 +46,9 @@ export const ENMA = Object.freeze({
   color: 0xff5fa8,
   delay: .55,              // seconds from the cut-in to the cut
   storm: Object.freeze({
-    seconds: 1.3,          // the full-screen effect lasts this long after the cut (overlay: cutAt + 1300 ms)
-    interval: .15,         // the full-screen cut repeats this often until the effect ends
+    seconds: 2,            // the full-screen effect lasts this long after the cut (overlay: cutAt + 2000 ms)
+    cuts: 20,              // full-field cuts in all: the first as it lands, the last as the effect ends
+    interval: 2 / 19,      // even spacing of the 19 follow-up cuts over those 2 s
   }),
   shatter: Object.freeze({ id: "enma_shatter", gain: 1.2 }),   // the screen breaking (assets/sounds)
   hitFx: Object.freeze({
@@ -77,11 +78,12 @@ export function enmaText() {
       "普攻變為「次元斬」：前方 {a}° 扇形斬擊，範圍內所有敵人各受 100% 普攻傷害",
       "Ataque normal → “Corte dimensional”: corte em leque de {a}° que atinge todos os inimigos à frente (100% do dano)",
       "通常攻撃→「次元斬」：前方{a}°の扇形斬撃、範囲内の敵すべてに100%ダメージ").replace("{a}", String(ENMA.angle)),
-    t("Cada {n} ataques: «Corte dimensional definitivo», que mata una y otra vez a todo enemigo en pantalla salvo jefes mientras dura su efecto; a los jefes: −50% velocidad, −30% de daño y sangrado 1% HP/s durante {s} s",
-      "Every {n} attacks: “Dimension Slash: Zetsu” keeps killing every non-boss on screen while its effect lasts; bosses: 50% slower, 30% less damage dealt and 1% max HP bleed per second for {s} s",
-      "每成功釋放 {n} 次觸發「次元斬絕」：特效持續期間連續秒殺畫面上所有非BOSS敵人，直到特效結束；BOSS 改為緩速 50%、造成傷害 -30%、每秒流血 1% 最大HP，持續 {s} 秒",
-      "A cada {n} ataques: “Corte dimensional supremo” mata repetidamente todo inimigo na tela exceto chefes enquanto dura seu efeito; chefes: −50% de velocidade, −30% de dano e sangramento de 1% do HP/s por {s} s",
-      "{n}回攻撃ごとに「次元斬・絶」：演出中、ボス以外の画面内の敵を演出が終わるまで連続で即死；ボスは{s}秒間 速度-50%・与ダメ-30%・毎秒最大HP1%の出血")
+    t("Cada {n} ataques: «Corte dimensional definitivo», que durante {d} s asesta {c} cortes a todo el campo y mata una y otra vez a todo enemigo salvo jefes, incluidos los ocultos y los que están fuera de la vista; a los jefes: −50% velocidad, −30% de daño y sangrado 1% HP/s durante {s} s",
+      "Every {n} attacks: “Dimension Slash: Zetsu” lands {c} cuts across the whole field over {d} s, repeatedly killing every non-boss, hidden enemies and those outside the view included; bosses: 50% slower, 30% less damage dealt and 1% max HP bleed per second for {s} s",
+      "每成功釋放 {n} 次觸發「次元斬絕」：{d} 秒內對全場連續斬擊 {c} 次，連續秒殺全場所有非BOSS敵人（無視隱身與視野），直到特效結束；BOSS 改為緩速 50%、造成傷害 -30%、每秒流血 1% 最大HP，持續 {s} 秒",
+      "A cada {n} ataques: “Corte dimensional supremo” desfere {c} cortes em todo o campo durante {d} s, matando repetidamente todo inimigo exceto chefes, inclusive os ocultos e os fora da visão; chefes: −50% de velocidade, −30% de dano e sangramento de 1% do HP/s por {s} s",
+      "{n}回攻撃ごとに「次元斬・絶」：{d}秒間にフィールド全体へ{c}回斬撃し、隠密中や視界外を含むボス以外の敵すべてを演出が終わるまで連続で即死；ボスは{s}秒間 速度-50%・与ダメ-30%・毎秒最大HP1%の出血")
+      .replace("{c}", String(ENMA.storm.cuts)).replace("{d}", String(ENMA.storm.seconds))
       .replace("{n}", String(ENMA.release)).replace("{s}", String(ENMA.boss.seconds)),
     t("Equipada, cuenta como cualquier tipo de arma para los talentos pasivos y skills que exigen un arma concreta, en todas las clases",
       "While equipped, it counts as every weapon type for weapon-restricted passive talents and skills of every class",
@@ -176,17 +178,10 @@ export function enmaRelease(game, kit = game?.enma?.kit ?? {}) {
   return null;
 }
 
-const onScreen = (game, enemy) => {
-  try {
-    if (typeof game.onScreen === "function") return game.onScreen(enemy.x, enemy.y);
-    if (typeof game.inView === "function") return game.inView(enemy.x, enemy.y);
-  } catch {}
-  return true;
-};
-
-// The targets of a 次元斬絕 right now.
+// The targets of a 次元斬絕 right now: every living enemy on the field, whether
+// it is hidden (hiddenUntil) or outside the screen / view.
 export function enmaTargets(game) {
-  const list = (game.enemies ?? []).filter(e => e && !e.dead && !e.removed && !(e.hiddenUntil > game.time) && onScreen(game, e));
+  const list = (game.enemies ?? []).filter(e => e && !e.dead && !e.removed);
   return { mobs: list.filter(e => !e.def?.boss), bosses: list.filter(e => e.def?.boss) };
 }
 
@@ -217,30 +212,32 @@ export function enmaZetsu(game, kit = game?.enma?.kit ?? {}) {
   return state;
 }
 
-// The cut has landed: keep repeating the full-screen cut until the effect ends.
+// The cut has landed (cut 1 of ENMA.storm.cuts): keep repeating the full-field
+// cut until all of them have landed. done counts the cuts so far, the first included.
 function beginStorm(game, state) {
   if (!game || game.state === "over" || game.destroyed) { state.storm = null; return; }
   const now = game.time ?? 0;
-  state.storm = { until: now + ENMA.storm.seconds, next: now + ENMA.storm.interval, cuts: 0 };
+  state.storm = { start: now, done: 1, total: ENMA.storm.cuts, cuts: 0 };
 }
 
-// Every battle step while the effect plays: repeat the cut on its interval,
-// one last cut when the effect ends, then clear the storm.
+// Every battle step while the effect plays: cut k (k = 1 … total-1, counted from
+// the first cut) lands at start + k × seconds / (total-1), so the last cut lands
+// exactly when the effect ends, however the frames fall; then clear the storm.
 function stormTick(game, state) {
   const storm = state.storm;
   if (!storm) return;
   if (game.state === "over" || game.destroyed) { state.storm = null; return; }
   const now = game.time ?? 0, eps = 1e-6, kit = state.kit ?? {};
+  const span = Math.max(1, storm.total - 1);
   let guard = 0;
-  while (state.storm === storm && storm.next <= storm.until + eps && now + eps >= storm.next && guard++ < 64) {
-    storm.next += ENMA.storm.interval;
+  while (state.storm === storm && storm.done < storm.total && guard++ < 64) {
+    const next = storm.start + storm.done * ENMA.storm.seconds / span;
+    if (now + eps < next) break;
+    storm.done++;
     storm.cuts++;
     enmaCut(game, kit, { repeat: true });
   }
-  if (state.storm !== storm || now + eps < storm.until) return;
-  // the effect ends between two interval cuts: one last cut as it ends
-  if (storm.next - ENMA.storm.interval < storm.until - eps) enmaCut(game, kit, { repeat: true });
-  state.storm = null;
+  if (state.storm === storm && storm.done >= storm.total) state.storm = null;
 }
 
 // The cut itself: kills the mobs, marks the bosses. Returns what it did.
@@ -305,10 +302,15 @@ function cutFx(game, kit, enemy, reach, half) {
 
 // Exact damage: kit.trueHit (the bundle's own fixed-damage path, the one the
 // Endure reflect uses) when there is one, else a final damageEnemy.
+// kit.trueHit ignores hiddenUntil, but the engine's damageEnemy returns at once
+// for a hidden enemy, so the fallback lifts the hidden state for that one call.
 function hit(game, kit, enemy, amount, color) {
   try {
     if (typeof kit.trueHit === "function") return kit.trueHit(game, enemy, amount, color);
-    game.damageEnemy?.(enemy, amount, { final: true, src: game.basicAttack, part: enmaZetsuName(), numColor: color });
+    const hidden = enemy.hiddenUntil, wasHidden = hidden > (game.time ?? 0);
+    if (wasHidden) enemy.hiddenUntil = 0;
+    try { game.damageEnemy?.(enemy, amount, { final: true, src: game.basicAttack, part: enmaZetsuName(), numColor: color }); }
+    finally { if (wasHidden) enemy.hiddenUntil = hidden; }
   } catch (error) { console.error("[enma]", error); }
 }
 const kit = game => game?.enma?.kit ?? {};
