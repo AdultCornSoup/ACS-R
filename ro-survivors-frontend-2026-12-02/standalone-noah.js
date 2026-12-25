@@ -199,7 +199,7 @@ const SECOND_BRANCH_JOBS = [
 
 // 哈亞酷 / 摸頭哈亞酷 (Noah 1st-job omni passives)
 export const HAYAKU_MAX_RANK = 10;
-export const HAYAKU_HASTE_PER_RANK = 1.0;
+export const HAYAKU_HASTE_PER_RANK = 0.6;
 export const HEADPAT_HAYAKU_MAX_RANK = 10;
 export const HEADPAT_HAYAKU_CUT_PER_RANK = 0.05;
 
@@ -510,13 +510,13 @@ export function registerNoahTalentTrees({ registerTree, firstSkillsByJob, second
       stat: (s, r) => { s.area = (s.area ?? 0) + 0.05 * r; },
       desc: r => `所有技能範圍 +${r * 5}%。`,
     }),
-    // 哈亞酷: +100 冷卻縮減 (Haste points) per rank; 10/10 = +1000.
+    // 哈亞酷: +60 冷卻縮減 (Haste points) per rank; 10/10 = +600.
     // Haste is stored as a fraction in the game (100 points = 1.0), and
     // cooldown = base / (1 + haste), the same unit as potions/blessings/AGI.
     P(2, 2, "omni_hayaku", {
       name: "哈亞酷", icon: "al_incagi", maxRank: HAYAKU_MAX_RANK,
       stat: (s, r) => { s.haste += HAYAKU_HASTE_PER_RANK * r; },
-      desc: r => `冷卻縮減 +${Math.round(r * HAYAKU_HASTE_PER_RANK * 100)}（每級 +100，滿級 ${HAYAKU_MAX_RANK} 級共 +${Math.round(HAYAKU_MAX_RANK * HAYAKU_HASTE_PER_RANK * 100)}）。`,
+      desc: r => `冷卻縮減 +${Math.round(r * HAYAKU_HASTE_PER_RANK * 100)}（每級 +60，滿級 ${HAYAKU_MAX_RANK} 級共 +${Math.round(HAYAKU_MAX_RANK * HAYAKU_HASTE_PER_RANK * 100)}）。`,
     }),
     // 摸頭哈亞酷: requires 哈亞酷 10/10 (req must be maxed). Each rank shortens
     // every skill and basic-attack cooldown by another 5% via an independent
