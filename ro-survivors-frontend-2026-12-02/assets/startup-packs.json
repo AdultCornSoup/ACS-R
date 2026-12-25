@@ -1449,8 +1449,8 @@
     },
     "selection": {
       "roster": {
-        "file": "packs/entry-roster-ad39ebb9d47ce7c8.bin",
-        "sha256": "ad39ebb9d47ce7c819e8c748c1811abf2eb4f3419fbf75ebf4c929f2cc43f902",
+        "file": "packs/entry-roster-9d6de5e08fdd10de.bin",
+        "sha256": "9d6de5e08fdd10de537cbd289a5bc8b5310f30b9e3ddc9831a5ce2a91cfd6d82",
         "keys": [
           "parts"
         ]
@@ -1646,8 +1646,8 @@
           ]
         },
         "noah_enma": {
-          "file": "packs/entry-pose-8df60dba8b11a378.bin",
-          "sha256": "8df60dba8b11a3783243b4aa2cfcdfa347a115831c6c78b9761d32e6fa72324a",
+          "file": "packs/entry-pose-7e628f4dcee2be41.bin",
+          "sha256": "7e628f4dcee2be414f683fe8678c776102466ad72d396809f36404f247d32648",
           "keys": [
             "parts"
           ]

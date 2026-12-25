@@ -60,8 +60,40 @@ for frame, of in MIRROR.items():
     POSES[frame] = (-x, y, -180 - a, behind)
 DROPPED = range(126, 134)
 # The blade points ahead of him, so the pommel is behind him: his body hides the
-# handle below the paw. Only seen from the back does the handle face us.
-FROM_BACK = {3, 4, 5, *range(32, 56), *range(90, 108), 108, 111, 112}
+# handle below the paw. Only seen from the back, at rest, does the handle face us.
+FROM_BACK = {3, 4, 5, *range(32, 56), 90, 91, 106, 107, 108, 111, 112}
+
+# The grip follows the user's reference picture: a round fist closed over the
+# handle and a clear guard bar right above it, both with Noah's dark outline.
+RIM, PAW, PAW_SHADE = (150, 58, 94), (255, 176, 194), (238, 138, 160)
+GOLD, GOLD_LIGHT = (240, 134, 128), (255, 176, 144)
+INKS = [RIM, PAW, PAW_SHADE, GOLD, GOLD_LIGHT]
+TWO_HANDED = {*range(72, 90), *range(91, 106)} - {91}    # his drawn paws already close on the handle
+PEEK = 1                  # a far hand's middle shows this far out from behind the body
+
+
+def grip(paw, angle, fist):
+    """The guard and the fist at `paw`, blade along `angle`: {(x, y): ink}."""
+    c, n = math.cos(angle), math.sin(angle)
+    out = {}
+
+    def shape(inside, ink):
+        fill = {}
+        for y in range(round(paw[1]) - 12, round(paw[1]) + 13):
+            for x in range(round(paw[0]) - 12, round(paw[0]) + 13):
+                dx, dy = x - paw[0], y - paw[1]
+                u, v = dx * c + dy * n, dy * c - dx * n
+                if inside(u, v):
+                    fill[x, y] = ink(u, v, dy)
+        for x, y in fill:
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if q not in fill:
+                    out[q] = RIM
+        out.update(fill)
+    if fist:
+        shape(lambda u, v: u * u + v * v <= 2.45 ** 2, lambda u, v, dy: PAW if dy < 1 else PAW_SHADE)
+    shape(lambda u, v: abs(u - 4.7) <= .95 and abs(v) <= 3.7, lambda u, v, dy: GOLD_LIGHT if u > 4.7 and abs(v) < 2.8 else GOLD)
+    return out
 
 
 def main():
@@ -75,7 +107,7 @@ def main():
     count = np.bincount(img[..., 0][solid], minlength=256).astype(float)
     count[0] = 0 if not count[0] else np.inf
     fold = np.arange(256)
-    while 255 - (count > 0).sum() - 1 < held.SOFT:
+    while 255 - (count > 0).sum() - 1 < held.SOFT + len(INKS):
         on = np.nonzero(count > 0)[0]
         c = colors[on].astype(float)
         cost = ((c[:, None] - c[None]) ** 2).sum(-1) * np.minimum(count[on][:, None], 1e9)
@@ -93,6 +125,9 @@ def main():
     for s in range(1, held.SOFT + 1):              # the sword's colours take free slots
         slot[s] = free.pop(0)
         colors[slot[s]] = steel[s]
+    for c in INKS:
+        slot[c] = free.pop(0)
+        colors[slot[c]] = (*c, 255)
     tiles, frames = {}, []
     for i, f in enumerate(d["frames"]):
         x0, y0, w, h, ox, oy = f[:6]
@@ -103,7 +138,10 @@ def main():
         else:
             x, y, angle, behind = POSES[i]
             face = 1 if x >= 0 else -1             # edge forward and down
+            if behind:
+                x = face * (max(face * q[0] for q in body if abs(q[1] - y) <= 1) + PEEK)
             sword = held.lay((x, y), math.radians(angle), SCALE, face, set() if behind else set(body), tuck=i not in FROM_BACK)
+            sword.update(grip((x, y), math.radians(angle), i not in TWO_HANDED))
         out = dict(body)
         for p, s in sword.items():
             if not (behind and p in body):

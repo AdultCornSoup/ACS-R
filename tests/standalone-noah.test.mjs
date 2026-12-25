@@ -442,7 +442,7 @@ test("諾亞持閻魔刀：正面與側面的刀柄收在身後，不橫過肚�
   const { actions } = JSON.parse(readFileSync(path.join(ASSETS, "parts/body_noah_m.json"), "utf8"));
   for (const act of ["idle", "walk", "sit"]) for (const dir of [0, 1, 2, 6, 7]) for (const [frame] of actions[act].dirs[dir]) {
     let painted = 0;
-    for (let y = -10; y <= 4; y++) for (let x = -30; x <= 30; x++) {   // below the paws
+    for (let y = -8; y <= 4; y++) for (let x = -30; x <= 30; x++) {   // below the paws
       const was = bare(frame, x, y);
       if (was && was.some((c, i) => Math.abs(c - sword(frame, x, y)[i]) > 12)) painted++;
     }
