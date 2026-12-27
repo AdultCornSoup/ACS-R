@@ -858,6 +858,8 @@
             killNpc(world, u.id, 'expedition', 'player');
             world.sugarHearts[u.id] = { npcId: u.id, cracks: world.npcs[u.id].cracks || 0, where: 'forest' };
             world.forestHearts.push({ npcId: u.id, cracks: world.npcs[u.id].cracks || 0 });
+            exp.hearts = exp.hearts || [];
+            exp.hearts.push({ npcId: u.id, x: u.x, y: u.y, cracks: world.npcs[u.id].cracks || 0 });
             exp.log.push(npcName(u.id) + '沒能被救起，留下一顆糖心。');
           }
         }

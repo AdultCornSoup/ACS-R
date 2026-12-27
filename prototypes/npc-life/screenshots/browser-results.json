@@ -1,0 +1,295 @@
+{
+  "A": {
+    "steal": {
+      "ok": true,
+      "text": "你偷拿了麵包，被小麥、糖霜看見了！",
+      "witnesses": [
+        "baker",
+        "sister"
+      ]
+    },
+    "holders": [
+      {
+        "id": "lili",
+        "name": "力力",
+        "distortion": 0,
+        "source": "聽小麥說",
+        "text": "諾亞偷拿了麵包店的麵包"
+      },
+      {
+        "id": "erdi",
+        "name": "兔二弟",
+        "distortion": 1,
+        "source": "聽力力說",
+        "text": "諾亞搶走了麵包店一整籃麵包"
+      },
+      {
+        "id": "baker",
+        "name": "小麥",
+        "distortion": 0,
+        "source": "親眼看到",
+        "text": "諾亞偷拿了麵包店的麵包"
+      },
+      {
+        "id": "sister",
+        "name": "糖霜",
+        "distortion": 0,
+        "source": "親眼看到",
+        "text": "諾亞偷拿了麵包店的麵包"
+      },
+      {
+        "id": "rival",
+        "name": "苦可",
+        "distortion": 1,
+        "source": "聽小麥說",
+        "text": "諾亞搶走了麵包店一整籃麵包"
+      },
+      {
+        "id": "keeper",
+        "name": "蜂蜜",
+        "distortion": 1,
+        "source": "聽小麥說",
+        "text": "諾亞搶走了麵包店一整籃麵包"
+      }
+    ],
+    "explain": {
+      "ok": false,
+      "text": "蜂蜜：越描越黑。我現在更懷疑了。"
+    },
+    "errors": [],
+    "distorted": true,
+    "spread": 6
+  },
+  "B": {
+    "afterDeath": {
+      "bakerAlive": false,
+      "bakery": {
+        "open": true,
+        "price": 8,
+        "owner": "rival",
+        "notice": "苦可暫時接手了店面。"
+      },
+      "usurper": "rival",
+      "sisterMood": 35
+    },
+    "seance": {
+      "ok": true
+    },
+    "afterRevive": {
+      "bakerAlive": true,
+      "bakeryOpen": true,
+      "owner": "baker"
+    },
+    "errors": []
+  },
+  "C": {
+    "obs": {
+      "units": [
+        {
+          "id": "player",
+          "downed": false,
+          "alive": true,
+          "x": 181.79882544739212,
+          "y": 404.8146673008014
+        },
+        {
+          "id": "baker",
+          "downed": true,
+          "alive": true,
+          "x": 165.53728269756127,
+          "y": 436.5251828615171
+        },
+        {
+          "id": "rival",
+          "downed": false,
+          "alive": true,
+          "x": 250.3512732902013,
+          "y": 320.8531689483332
+        }
+      ],
+      "why": [
+        {
+          "day": 1,
+          "period": 0,
+          "actor": "rival",
+          "action": "假裝沒看到倒地同伴",
+          "reasons": [
+            {
+              "type": "關係",
+              "detail": "與小麥是死對頭或好感很低"
+            },
+            {
+              "type": "數值",
+              "detail": "好感 -70"
+            }
+          ]
+        },
+        {
+          "day": 1,
+          "period": 0,
+          "actor": "rival",
+          "action": "假裝沒看到倒地同伴",
+          "reasons": [
+            {
+              "type": "關係",
+              "detail": "與小麥是死對頭或好感很低"
+            },
+            {
+              "type": "數值",
+              "detail": "好感 -70"
+            }
+          ]
+        },
+        {
+          "day": 1,
+          "period": 0,
+          "actor": "rival",
+          "action": "假裝沒看到倒地同伴",
+          "reasons": [
+            {
+              "type": "關係",
+              "detail": "與小麥是死對頭或好感很低"
+            },
+            {
+              "type": "數值",
+              "detail": "好感 -70"
+            }
+          ]
+        },
+        {
+          "day": 1,
+          "period": 0,
+          "actor": "rival",
+          "action": "假裝沒看到倒地同伴",
+          "reasons": [
+            {
+              "type": "關係",
+              "detail": "與小麥是死對頭或好感很低"
+            },
+            {
+              "type": "數值",
+              "detail": "好感 -70"
+            }
+          ]
+        },
+        {
+          "day": 1,
+          "period": 0,
+          "actor": "rival",
+          "action": "假裝沒看到倒地同伴",
+          "reasons": [
+            {
+              "type": "關係",
+              "detail": "與小麥是死對頭或好感很低"
+            },
+            {
+              "type": "數值",
+              "detail": "好感 -70"
+            }
+          ]
+        },
+        {
+          "day": 1,
+          "period": 0,
+          "actor": "rival",
+          "action": "假裝沒看到倒地同伴",
+          "reasons": [
+            {
+              "type": "關係",
+              "detail": "與小麥是死對頭或好感很低"
+            },
+            {
+              "type": "數值",
+              "detail": "好感 -70"
+            }
+          ]
+        },
+        {
+          "day": 1,
+          "period": 0,
+          "actor": "rival",
+          "action": "假裝沒看到倒地同伴",
+          "reasons": [
+            {
+              "type": "關係",
+              "detail": "與小麥是死對頭或好感很低"
+            },
+            {
+              "type": "數值",
+              "detail": "好感 -70"
+            }
+          ]
+        },
+        {
+          "day": 1,
+          "period": 0,
+          "actor": "rival",
+          "action": "假裝沒看到倒地同伴",
+          "reasons": [
+            {
+              "type": "關係",
+              "detail": "與小麥是死對頭或好感很低"
+            },
+            {
+              "type": "數值",
+              "detail": "好感 -70"
+            }
+          ]
+        }
+      ],
+      "log": []
+    },
+    "errors": []
+  },
+  "D": {
+    "seed": 20261227,
+    "days": 7,
+    "stories": [
+      {
+        "day": 2,
+        "period": 0,
+        "text": "紫苑在廣場擺了奇怪的攤位，路過的人都在議論。"
+      },
+      {
+        "day": 2,
+        "period": 0,
+        "text": "糖果日報已張貼，不標示傳聞真假。"
+      },
+      {
+        "day": 3,
+        "period": 0,
+        "text": "信件送錯：苦可讀到了寫給糖霜的信。"
+      }
+    ],
+    "logSample": [
+      "D1 第1天早晨，糖果王國的廣場醒了。",
+      "D1 小麥與糖霜在麵包店「chat」。",
+      "D1 兔二弟與力力在噴泉旁「chat」。",
+      "D1 小麥與蜂蜜在酒館「chat」。",
+      "D1 小麥與力力在酒館「chat」。",
+      "D1 小麥與苦可在酒館「argue」。",
+      "D1 蜂蜜與力力在酒館「chat」。",
+      "D1 蜂蜜與苦可在酒館「chat」。",
+      "D1 力力與苦可在酒館「chat」。",
+      "D2 紫苑在廣場擺了奇怪的攤位，路過的人都在議論。",
+      "D2 糖果日報已張貼，不標示傳聞真假。",
+      "D2 小麥與糖霜在麵包店「gift」。"
+    ]
+  },
+  "mobile": {
+    "errors": [],
+    "stick": {
+      "x": 8,
+      "y": 744,
+      "width": 92,
+      "height": 92
+    },
+    "interact": {
+      "x": 108,
+      "y": 775.5,
+      "width": 48,
+      "height": 29
+    },
+    "width": 390
+  }
+}
