@@ -1410,8 +1410,8 @@
     },
     "selection": {
       "roster": {
-        "file": "packs/entry-roster-727362f35581a357.bin",
-        "sha256": "727362f35581a357544f9566f0a896a6d12a1a364aa17f15a4c6a1e73596ec1a",
+        "file": "packs/entry-roster-941aeacdf201681f.bin",
+        "sha256": "941aeacdf201681f144e6b777cd9f18deaac6a727b44e4a21e23a2048ca36707",
         "keys": [
           "parts"
         ]
@@ -1474,8 +1474,8 @@
           ]
         },
         "chrono_walker_1": {
-          "file": "packs/entry-pose-3cfc5c6e4edf4123.bin",
-          "sha256": "3cfc5c6e4edf4123f7a6f3bd699c728495e63eaa358283600eda4a3b575ae908",
+          "file": "packs/entry-pose-af9eeb730e009e72.bin",
+          "sha256": "af9eeb730e009e72deaca13bf04e2d148c4c54960e2fd18143e8e865745c6210",
           "keys": [
             "parts"
           ]
