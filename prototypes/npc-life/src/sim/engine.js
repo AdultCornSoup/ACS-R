@@ -771,7 +771,7 @@
     };
     var units = [{ id: 'player', x: 200, y: 420, hp: world.player.hp, maxHp: 40, downed: false, downedT: 0, reviveT: 0, alive: true }];
     party.forEach(function (id, idx) {
-      units.push({ id: id, x: 160 + idx * 80, y: 450, hp: 28, maxHp: 28, downed: false, downedT: 0, reviveT: 0, alive: true });
+      units.push({ id: id, x: 160 + idx * 80, y: 450, hp: 22, maxHp: 22, downed: false, downedT: 0, reviveT: 0, alive: true });
     });
     world.expedition.units = units;
     world.forestHearts.forEach(function (h, i) {
@@ -899,7 +899,7 @@
       var d = Math.sqrt(dx * dx + dy * dy) || 1;
       if (d > 22) { e.x += dx / d * 28 * dt; e.y += dy / d * 28 * dt; }
       else {
-        prey.hp -= 6 * dt;
+        prey.hp -= 11 * dt;
         if (prey.hp <= 0) { prey.hp = 0; prey.downed = true; prey.downedT = 0; }
       }
     });
@@ -1238,6 +1238,12 @@
       if (onPeriod) onPeriod(world);
       advancePeriod(world);
     }
+    NPCS.forEach(function (def) {
+      var npc = world.npcs[def.id];
+      if (!npc.alive) return;
+      var pt = MapMod.locationPoint(npc.dest);
+      npc.x = pt.x; npc.y = pt.y; npc.loc = npc.dest; npc.path = [];
+    });
     return world;
   }
 

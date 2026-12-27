@@ -37,7 +37,7 @@
     breadPriceClosed: 11,
     giftCost: 8,
     startGold: 40,
-    startCrystals: 24,
+    startCrystals: 40,
     startMaterials: 6,
     chaosChance: 0.72,
     savePrefix: 'candy-npc-proto.',

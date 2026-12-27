@@ -621,6 +621,13 @@
       startExp: function (ids) { return Engine.startExpedition(world, ids); },
       retreat: function () { Engine.retreatExpedition(world); },
       kill: function (id) { Engine.forceKillForTest(world, id); },
+      down: function (id) {
+        if (!world.expedition) return false;
+        var u = world.expedition.units.filter(function (x) { return x.id === id; })[0];
+        if (!u) return false;
+        u.hp = 0; u.downed = true; u.downedT = 0;
+        return true;
+      },
       seance: function (id, hits) {
         var r = Engine.startSeance(world, id);
         if (!r.ok) return r;
