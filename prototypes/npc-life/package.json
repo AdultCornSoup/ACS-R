@@ -1,0 +1,6 @@
+{
+  "name": "candy-npc-life-prototype",
+  "private": true,
+  "type": "commonjs",
+  "description": "糖果王國 NPC 互動試作，獨立於正式遊戲。"
+}

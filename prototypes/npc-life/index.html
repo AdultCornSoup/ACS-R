@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>糖果王國 NPC 互動試作</title>
+  <style>
+    :root {
+      --ink: #5b3a63; --muted: #755a80; --cream: #fffbf8; --blush: #fdf1f4;
+      --edge: #a77bbd; --violet: #8259bd; --rose: #a54d68; --gold: #f2c879;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #f7e9f2; color: var(--ink); font-family: "Noto Sans TC", "PingFang TC", sans-serif; }
+    #app { display: flex; flex-direction: column; height: 100%; }
+    #top {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 8px; background: linear-gradient(#e9d3fb, #cfb0f2); border-bottom: 2px solid var(--edge);
+    }
+    #top button, .panel button, #dock button {
+      border: 1px solid #c795bf; background: linear-gradient(#fffdfb, #fbe3ef);
+      color: var(--ink); border-radius: 10px; padding: 6px 10px; font-size: 13px;
+    }
+    #hud-day { font-weight: 700; margin-right: 8px; }
+    #hud-res { color: var(--muted); font-size: 13px; }
+    #stage { position: relative; flex: 1; min-height: 240px; background: #9db39a; }
+    #game { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+    #toast {
+      display: none; position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+      background: rgba(255,251,248,0.95); border: 2px solid var(--edge); border-radius: 12px;
+      padding: 8px 12px; max-width: 90%; z-index: 5;
+    }
+    .panel {
+      display: none; position: absolute; right: 8px; top: 8px; width: min(420px, calc(100% - 16px));
+      max-height: calc(100% - 16px); overflow: auto; background: var(--cream);
+      border: 2px solid var(--edge); border-radius: 14px; padding: 12px; z-index: 6;
+    }
+    .panel h2 { margin: 0 0 8px; font-size: 18px; }
+    .card { background: var(--blush); border-radius: 10px; padding: 8px; margin: 6px 0; }
+    #dock {
+      display: flex; gap: 8px; padding: 8px; background: #fff8f3; border-top: 2px solid #ecd5e6;
+      align-items: center;
+    }
+    #stick {
+      width: 92px; height: 92px; border-radius: 50%; background: #efe3f8; border: 2px solid var(--edge);
+      touch-action: none; flex: 0 0 auto;
+    }
+    #obs-body, #char-body, #news-body { font-size: 13px; }
+    details { margin: 4px 0; }
+    @media (max-width: 390px) {
+      #top button { padding: 5px 7px; font-size: 12px; }
+      .panel { width: calc(100% - 12px); right: 6px; }
+      #hud-res { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="top">
+      <span id="hud-day">第1天　早晨</span>
+      <span id="hud-res"></span>
+      <button id="btn-pause">暫停</button>
+      <button id="btn-speed">1倍</button>
+      <button id="btn-skip">跳到下一時段</button>
+      <button id="btn-bgm">音樂：關</button>
+      <button id="btn-news">糖果日報</button>
+      <button id="btn-char">人物頁</button>
+      <button id="btn-obs">觀察模式</button>
+      <button id="btn-sys">系統</button>
+    </div>
+    <div id="stage">
+      <canvas id="game"></canvas>
+      <div id="toast"></div>
+      <div class="panel" id="panel-talk">
+        <h2 id="talk-name">對話</h2>
+        <p id="talk-text"></p>
+        <button data-talk="chat">閒聊</button>
+        <button data-talk="gossip">打聽八卦</button>
+        <button data-talk="gift">送禮</button>
+        <button data-talk="explain">解釋</button>
+        <button data-talk="invite">邀請遠征</button>
+        <button id="btn-buy">買麵包</button>
+        <button id="btn-steal">偷拿麵包</button>
+        <button id="btn-close">關閉</button>
+      </div>
+      <div class="panel" id="panel-news"><h2>糖果日報</h2><div id="news-body"></div><button class="close-any">關閉</button></div>
+      <div class="panel" id="panel-char"><h2>人物頁</h2><div id="char-body"></div><button class="close-any">關閉</button></div>
+      <div class="panel" id="panel-obs"><h2>觀察模式</h2><div id="obs-body"></div><button class="close-any">關閉</button></div>
+      <div class="panel" id="panel-sys">
+        <h2>系統</h2>
+        <p>方向鍵或 WASD 移動，靠近後按 E 或點互動。H4 是自己的家，可以睡到隔天早上。南門可遠征。</p>
+        <button id="btn-save">存檔</button>
+        <button id="btn-load">讀檔</button>
+        <button id="btn-restart">重新開始</button>
+        <button class="close-any">關閉</button>
+      </div>
+      <div class="panel" id="panel-exp">
+        <h2>南門遠征</h2>
+        <p id="exp-text"></p>
+        <button id="btn-goexp">出發</button>
+        <button id="btn-retreat">提早撤退</button>
+        <button class="close-any">關閉</button>
+      </div>
+    </div>
+    <div id="dock">
+      <div id="stick" title="觸控移動"></div>
+      <button id="btn-interact">互動</button>
+      <span style="font-size:12px;color:#755a80">靠近 NPC、店舖、家或南門後按互動</span>
+    </div>
+  </div>
+  <script src="src/config.js"></script>
+  <script src="src/sim/rng.js"></script>
+  <script src="src/sim/map.js"></script>
+  <script src="src/sim/engine.js"></script>
+  <script src="src/ui/game.js"></script>
+  <script>
+    document.querySelectorAll('.close-any').forEach(function (b) {
+      b.onclick = function () {
+        document.querySelectorAll('.panel').forEach(function (p) { p.style.display = 'none'; });
+      };
+    });
+  </script>
+</body>
+</html>
