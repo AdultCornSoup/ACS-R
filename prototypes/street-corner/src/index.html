@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>街角夜話</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a1230;
+      touch-action: none;
+    }
+    #viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    #stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+    #bgmBtn {
+      position: fixed;
+      right: 10px;
+      top: 10px;
+      z-index: 5;
+      border: 2px solid #a77bbd;
+      background: #fffbf8;
+      color: #5b3a63;
+      font: 14px/1.2 "WenQuanYi Micro Hei", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      border-radius: 999px;
+      padding: 4px 10px;
+      opacity: 0.72;
+      cursor: pointer;
+    }
+    #bgmBtn:hover { opacity: 0.95; }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <canvas id="stage" width="1672" height="941"></canvas>
+  </div>
+  <button id="bgmBtn" type="button" aria-label="音樂">音樂</button>
+  <script>
+    window.STREET_CORNER_ASSETS = __ASSETS_JSON__;
+  </script>
+  <script>
+__GAME_JS__
+  </script>
+</body>
+</html>
