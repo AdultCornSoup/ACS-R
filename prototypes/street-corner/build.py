@@ -36,6 +36,7 @@ def cake_uri() -> str:
 def main() -> None:
     assets = {
         "bg": file_uri(ROOT / "assets-src" / "candy-street" / "night.webp", "image/webp"),
+        "dawn": file_uri(ROOT / "assets-src" / "candy-street" / "pre-dawn.webp", "image/webp"),
         "cake": cake_uri(),
         "bgm": file_uri(GAME / "bgm" / "candy_plaza.mp3", "audio/mpeg"),
         "noah": {
@@ -54,7 +55,7 @@ def main() -> None:
         },
     }
     html = (SRC / "index.html").read_text()
-    js = (SRC / "game.js").read_text()
+    js = (SRC / "lines.js").read_text() + "\n" + (SRC / "extra-lines.js").read_text() + "\n" + (SRC / "game.js").read_text()
     html = html.replace("__ASSETS_JSON__", json.dumps(assets, ensure_ascii=False))
     html = html.replace("__GAME_JS__", js)
     DIST.mkdir(parents=True, exist_ok=True)
