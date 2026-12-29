@@ -27,7 +27,8 @@ test('both compressed phases preserve original files and stay within transfer bu
   // Lili's plush restyle (soft shading instead of flat colours) takes it to 651 131 bytes; budget set to 657 000.
   // Upstream 2.13.0 adds the Ice Dungeon (upstream alone 611 446); the merged fork measures 655 818 bytes, still within 657 000.
   // Thirteen plaza NPCs in Candy Kingdom style, eight drawn views each instead of one or two, take it to 831 669 bytes; budget set to 837 000.
-  for (const [phase, budget] of [['startup', 837000], ['battle', 1200000]]) {
+  // Upstream 2.15.0 adds the Nameless Island Abbey's eight residents and eight cards.
+  for (const [phase, budget] of [['startup', 860000], ['battle', 1200000]]) {
     const actual = new Map();
     let total = 0;
     for (const pack of index[phase].packs) {

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "manifestHash": "61b0a4e26d577052cdb67780c76307fc16b9deff605dee9eae59ba5766ec081a",
+  "manifestHash": "4d550867ccebc388b7e927daaf6589d5f68dc8bcbb452f11b618c846d5f1aa73",
   "silentMaps": [
     "prt_fild08",
     "prontera",
@@ -23,8 +23,8 @@
   ],
   "media": {
     "portraits": {
-      "file": "packs/entry-faces-f71fc6658abc1f48.bin",
-      "sha256": "f71fc6658abc1f489969515a2371145b7cf291c5321d8c7facf48293c14dd794",
+      "file": "packs/entry-faces-767d77497219c90e.bin",
+      "sha256": "767d77497219c90e5bb85b337c151d7d5e238fb6f9b9e5de9900e2e329971c08",
       "keys": [
         "andre",
         "ant_egg",
@@ -77,15 +77,15 @@
     "maps": {
       "prontera_plaza": [
         {
-          "file": "packs/entry-prontera_plaza-cc2bbe01a4d56185.bin",
-          "sha256": "cc2bbe01a4d561851f465ab2554428eb11b325d38b2c35c228ecfaef6b9e39dc",
+          "file": "packs/entry-prontera_plaza-32154fd094d6f9db.bin",
+          "sha256": "32154fd094d6f9db6dec38ba516dee8b961ac34dac1b063621429799557f3c3c",
           "keys": [
             "atlas.png"
           ]
         },
         {
-          "file": "packs/entry-prontera_plaza-cb64d90e6905ef60.bin",
-          "sha256": "cb64d90e6905ef6024de55355468ce9078496132d8bf900a252cde6573513587",
+          "file": "packs/entry-prontera_plaza-a37c3168eabc34bd.bin",
+          "sha256": "a37c3168eabc34bd4825bfeb51c6a6fef40586c18a227d8292a9ce714fd7e675",
           "keys": [
             "light.png",
             "shadow.png",
@@ -149,8 +149,8 @@
           ]
         },
         {
-          "file": "packs/entry-prontera_plaza-44983223dc89a066.bin",
-          "sha256": "44983223dc89a066b93ca9a8511d49d51981a6ae5a056ffc58e9aac4c2fd8ec5",
+          "file": "packs/entry-prontera_plaza-0e68beff3e7664f9.bin",
+          "sha256": "0e68beff3e7664f9863c752fc474d4239a478a8113e4cfce511e8d75797b4f06",
           "keys": [
             "models/t57.png",
             "models/t58.png",
@@ -215,8 +215,8 @@
       ],
       "prt_fild08": [
         {
-          "file": "packs/entry-prt_fild08-99d1ec6637a9642d.bin",
-          "sha256": "99d1ec6637a9642dc96e7f956594456f24f83c1180d26befb5cd58d9e12246b3",
+          "file": "packs/entry-prt_fild08-6a847758d46d88e1.bin",
+          "sha256": "6a847758d46d88e14907e7046cb262016963ffadb87335d6b5460710ad627169",
           "keys": [
             "light.png",
             "shadow.png",
@@ -240,8 +240,8 @@
           ]
         },
         {
-          "file": "packs/entry-prt_fild08-90eb3a7c46f90f82.bin",
-          "sha256": "90eb3a7c46f90f82dc51730c096f643b1bae7c7c2a80c4057a2527ef272e03e3",
+          "file": "packs/entry-prt_fild08-2638b71fb43c3ee0.bin",
+          "sha256": "2638b71fb43c3ee072ee47669f7308c8d1be94ef36dfb39fb941383d992b1c3e",
           "keys": [
             "models/t17.png",
             "models/t18.png",
@@ -269,8 +269,8 @@
           ]
         },
         {
-          "file": "packs/entry-prt_fild08-ef4213a52c3796fe.bin",
-          "sha256": "ef4213a52c3796fe6e3a441133640faffb3c0b06bc5469f7443f31e3e6f6de84",
+          "file": "packs/entry-prt_fild08-230a279567402785.bin",
+          "sha256": "230a27956740278541c19e07290c5587a54d5685afe2784deb9192c9d27b0b84",
           "keys": [
             "models/t40.png",
             "models/t41.png",
@@ -326,8 +326,8 @@
     },
     "morePortraits": [
       {
-        "file": "packs/entry-faces-fdaac34ab459dc35.bin",
-        "sha256": "fdaac34ab459dc35242cb551226457667567646132f6965a43fdca12b9629d92",
+        "file": "packs/entry-faces-aeb5508349b66508.bin",
+        "sha256": "aeb5508349b665089a1a11905ddb9abaddb15b0f3c66707f08672a316a5a5de6",
         "keys": [
           "abysmal_knight",
           "acidus",
@@ -348,7 +348,9 @@
           "baby_desert_wolf_acc",
           "baby_desert_wolf_pet",
           "bacsojin",
+          "banshee",
           "baphomet_jr",
+          "beelzebub",
           "bigfoot",
           "bon_gun",
           "bon_gun_acc",
@@ -388,10 +390,12 @@
           "erdi_pet",
           "erend",
           "expedition_captain",
+          "fallen_bishop",
           "familiar",
           "familiar_pet",
           "ferus",
           "ferus_green",
+          "flame_skull",
           "flora",
           "freezer",
           "garm",
@@ -407,22 +411,23 @@
           "goblin_5",
           "goblin_archer",
           "goblin_leader",
-          "goblin_leader_pet",
+          "goblin_leader_pet"
+        ]
+      },
+      {
+        "file": "packs/entry-faces-af6ea2132035df0d.bin",
+        "sha256": "af6ea2132035df0d05255e37ea4d018ce7f2850c55b88412a72129381a33e265",
+        "keys": [
           "greatest_general",
           "heater",
+          "hell_poodle",
           "homun_vanilmirth",
           "horong",
           "hunter_fly",
           "hydra",
           "hydrolancer",
           "hyegun",
-          "hyegun_pet"
-        ]
-      },
-      {
-        "file": "packs/entry-faces-f902ccd1172108f0.bin",
-        "sha256": "f902ccd1172108f055c2a82a4411ed5c4de7ccd48382470f7ca944f607faa640",
-        "keys": [
+          "hyegun_pet",
           "ice_titan",
           "injustice",
           "iron_fist",
@@ -472,6 +477,7 @@
           "munak_acc",
           "munak_pet",
           "mystcase",
+          "necromancer",
           "nightmare",
           "nine_tail",
           "nine_tail_pet",
@@ -497,7 +503,13 @@
           "npc_king_hurt",
           "npc_knight",
           "npc_lab_director",
-          "npc_lady",
+          "npc_lady"
+        ]
+      },
+      {
+        "file": "packs/entry-faces-f1967475f9c2ada4.bin",
+        "sha256": "f1967475f9c2ada4be2d458f4cf065d6ef893172b7710b69de0cbabe9115c214",
+        "keys": [
           "npc_lady2",
           "npc_lantern_girl",
           "npc_librarian",
@@ -510,13 +522,7 @@
           "npc_noble2",
           "npc_petkeeper",
           "npc_postman",
-          "npc_prince"
-        ]
-      },
-      {
-        "file": "packs/entry-faces-29701f0971ad4614.bin",
-        "sha256": "29701f0971ad4614c8bcf060dd4a8c7559ab0bee67aea6da799e86de354e2c53",
-        "keys": [
+          "npc_prince",
           "npc_prince2",
           "npc_princess",
           "npc_princess_traveler",
@@ -561,6 +567,7 @@
           "poring_pet",
           "punk",
           "pupa",
+          "ragged_zombie",
           "rawrel",
           "raydric",
           "raydric_archer",
@@ -598,7 +605,13 @@
           "stone_shooter",
           "strouf",
           "summon_mandragora",
-          "sword_fish",
+          "sword_fish"
+        ]
+      },
+      {
+        "file": "packs/entry-faces-cb2a0a8be5498b2f.bin",
+        "sha256": "cb2a0a8be5498b2f291c2105f7b9eb3a5a4a60bb9e952afd5034d07f21b392b7",
+        "keys": [
           "t3_caster",
           "t3_totem",
           "tarou",
@@ -625,20 +638,15 @@
           "worm_tail",
           "wraith",
           "xmas_goblin",
-          "xmas_jakk"
-        ]
-      },
-      {
-        "file": "packs/entry-faces-4442b78a01272468.bin",
-        "sha256": "4442b78a01272468c088937623e7d517dc936f7365bb34676415cf34fdf7a309",
-        "keys": [
+          "xmas_jakk",
           "xmas_orc",
           "ygnizem",
           "zealotus",
           "zealotus_pet",
           "zerom",
           "zombie",
-          "zombie_prisoner"
+          "zombie_prisoner",
+          "zombie_slaughter"
         ]
       }
     ],
@@ -1268,8 +1276,8 @@
         ]
       },
       {
-        "file": "packs/entry-cards-2c56f4873507e8c8.bin",
-        "sha256": "2c56f4873507e8c8915613cdd949a5fd1f4943cabf529833ca033d714d87611f",
+        "file": "packs/entry-cards-5a9c8b18e51540a2.bin",
+        "sha256": "5a9c8b18e51540a2411f9f9704dbdd246a2b616a51524ef424823d333a19e229",
         "keys": [
           "cards/4103.png",
           "cards/4104.png",
@@ -1299,18 +1307,19 @@
           "cards/4142.png",
           "cards/4143.png",
           "cards/4144.png",
+          "cards/4145.png",
           "cards/4148.png",
           "cards/4155.png",
           "cards/4156.png",
           "cards/4157.png",
-          "cards/4159.png",
-          "cards/4166.png"
+          "cards/4159.png"
         ]
       },
       {
-        "file": "packs/entry-cards-9f0925b4c89878dd.bin",
-        "sha256": "9f0925b4c89878dd5ced2a0a378a84c2ebe924b3276d7759a8b462641eedecf1",
+        "file": "packs/entry-cards-84461bfa03112215.bin",
+        "sha256": "84461bfa031122151c300d0f7a6e822ab8afebb7e2327001cbf00a8cabdceef5",
         "keys": [
+          "cards/4166.png",
           "cards/4168.png",
           "cards/4169.png",
           "cards/4172.png",
@@ -1341,14 +1350,14 @@
           "cards/4227.png",
           "cards/4229.png",
           "cards/4235.png",
-          "cards/4239.png",
-          "cards/4243.png"
+          "cards/4239.png"
         ]
       },
       {
-        "file": "packs/entry-cards-ff903a13018ff01f.bin",
-        "sha256": "ff903a13018ff01fe7e6f1969abbe7865c072e0932058050763c4a378903adf6",
+        "file": "packs/entry-cards-7556ad31dc7e59db.bin",
+        "sha256": "7556ad31dc7e59dbfba5a88b0b20169a9527c30512ea4da7a5deccf2aced0d66",
         "keys": [
+          "cards/4243.png",
           "cards/4244.png",
           "cards/4246.png",
           "cards/4251.png",
@@ -1379,14 +1388,14 @@
           "cards/4315.png",
           "cards/4318.png",
           "cards/4319.png",
-          "cards/4322.png",
-          "cards/4323.png"
+          "cards/4322.png"
         ]
       },
       {
-        "file": "packs/entry-cards-e504f9a457bb8a22.bin",
-        "sha256": "e504f9a457bb8a222c617909ea2dae52fd2d7232a27525bdf88922c362c65906",
+        "file": "packs/entry-cards-15219db555023ccf.bin",
+        "sha256": "15219db555023ccfddc331bed146f099fa3609d82de585fdb9bd1add44191164",
         "keys": [
+          "cards/4323.png",
           "cards/4324.png",
           "cards/4328.png",
           "cards/4329.png",
@@ -1408,8 +1417,21 @@
           "cards/4417.png",
           "cards/4418.png",
           "cards/4419.png",
+          "cards/4435.png",
+          "cards/4436.png",
+          "cards/4437.png",
+          "cards/4438.png",
+          "cards/4439.png",
+          "cards/4440.png",
+          "cards/4441.png",
           "cards/4524.png",
-          "cards/4525.png",
+          "cards/4525.png"
+        ]
+      },
+      {
+        "file": "packs/entry-cards-586abe51a293ccd6.bin",
+        "sha256": "586abe51a293ccd69ed28f03484aa9cccb90dbf42287f68989b0c59ae67b7788",
+        "keys": [
           "cards/4625.png",
           "cards/4626.png",
           "cards/300297.png"
@@ -1809,23 +1831,23 @@
     }
   },
   "startup": {
-    "entries": 432,
+    "entries": 440,
     "packs": [
       {
         "file": "packs/startup-b924b3ae51ccbeaa.bin",
         "sha256": "b924b3ae51ccbeaac606c605c1b399deb56fe2aeb09d2a3d0d37325a94e8c16e"
       },
       {
-        "file": "packs/startup-c713dfc5bc1a9436.bin",
-        "sha256": "c713dfc5bc1a94360f992147b02da6d792c7fe9f8a2a2df1e0465ae7c03cf278"
+        "file": "packs/startup-ae730c67913b5503.bin",
+        "sha256": "ae730c67913b5503e891f0e5de3b2ca6ca30e7996c7f296fe87064496a2967bb"
       },
       {
-        "file": "packs/startup-806b7808e10238cc.bin",
-        "sha256": "806b7808e10238cc504a256331651d2a75d2e7ec3ebb10187e8d601c0f3fafd1"
+        "file": "packs/startup-ee25cab96df69ff8.bin",
+        "sha256": "ee25cab96df69ff871c8d2991a9c1a9867172ca1896abdc99accad21b6aec175"
       },
       {
-        "file": "packs/startup-686faf69a956fb37.bin",
-        "sha256": "686faf69a956fb37107b42e658714e131a34a094f41b10f51e6475b1adab9dc9"
+        "file": "packs/startup-455ab49a02e97ee5.bin",
+        "sha256": "455ab49a02e97ee548722ffde8ed8be7a5bd2de88b0dd276d367bbe8676e8a02"
       }
     ]
   },
