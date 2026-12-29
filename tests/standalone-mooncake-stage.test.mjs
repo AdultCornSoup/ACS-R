@@ -556,7 +556,7 @@ test("max equipment tier is resolved dynamically from the game's tier table and 
   assert.equal(expected, 4, "current game tops out at Tier 4");
   const topLevel = Math.max(...stages.filter(s => s.tier === expected).map(s => Number(s.levels.match(/\d+/g).pop())));
   assert.equal(resolveMaxItemLevel(stages, expected), topLevel);
-  assert.equal(topLevel, 95); // 上游 2.13.0 冰之洞窟 T4 Lv 90–95
+  assert.equal(topLevel, 99); // 上游 2.15.0 無名島修道院 T4 Lv 95–99
 });
 
 test("max equipment tier follows future higher tiers (Tier 5 / Tier 6)", async () => {
