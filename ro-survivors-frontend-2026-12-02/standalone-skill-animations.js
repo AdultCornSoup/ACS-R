@@ -12,6 +12,20 @@ import {
   playVenomDust,
   preloadAssassinResetVfx,
 } from "./standalone-assassin-reset-vfx.js";
+import {
+  createEnvenomHitEffect,
+  createPoisonBombProjectileView,
+  createThrowStoneHitEffect,
+  createThrowStoneProjectileView,
+  hasThiefResetVfx,
+  playCaltrops,
+  playFanOfKnives,
+  playHiding,
+  playPoisonBombSplash,
+  playSandAttack,
+  playShadowstep,
+  preloadThiefResetVfx,
+} from "./standalone-thief-reset-vfx.js";
 
 // Sizes are visual references in sprite pixels. The battle supplies the actual
 // radius for scaling. No timing or target calculation is read back from a clip.
@@ -77,7 +91,7 @@ const composites = {
   arrow_shower: { projectile: "arrow_shower_flight" },
   arrow_repel: { projectile: "arrow_repel_flight" },
   heal: {}, ruwach: { orbit: true },
-  sand_attack: { size: 100 }, throw_stone: {}, hiding: {},
+  sand_attack: { size: 100 }, throw_stone: {}, hiding: {}, poison_bomb: {}, shadowstep: {}, fan_of_knives: {}, caltrops: {},
   shield_boomerang: { name: "mix_shield_flight", projectile: "shield_flight" }, auto_guard: { self: true },
   grand_cross: { size: 160 }, advanced_reflect_shield: { self: true },
   jupitel_thunder: { projectile: "thunder_flight" }, earth_spike: { hit: "earthhit", quakes: [0] },
@@ -163,6 +177,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
   function preload(id) {
     if (quality() === "off") return;
     if (hasAssassinCandy(id) && !legacy(id)) return preloadAssassinCandy(id);
+    if (hasThiefResetVfx(id) && !legacy(id)) return preloadThiefResetVfx(id);
     const spec = resolve(id);
     if (!spec) return;
     if (id === "asura_strike" && !legacy(id)) return preloadAsuraStrike();
@@ -300,6 +315,26 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
       playVenomDust(game, Sprite, Container, x, y, radius, duration);
       return;
     }
+    if (id === "hiding" && !legacy(id)) {
+      playHiding(game, Sprite, Container, x, y);
+      return;
+    }
+    if (id === "poison_bomb" && !legacy(id)) {
+      playPoisonBombSplash(game, Sprite, Container, x, y, radius);
+      return;
+    }
+    if (id === "shadowstep" && !legacy(id)) {
+      playShadowstep(game, Sprite, Container, x, y, radius, roll);
+      return;
+    }
+    if (id === "fan_of_knives" && !legacy(id)) {
+      playFanOfKnives(game, Sprite, Container, x, y, radius);
+      return;
+    }
+    if (id === "caltrops" && !legacy(id)) {
+      playCaltrops(game, Sprite, Container, x, y, radius, duration);
+      return;
+    }
     if (id === "heavens_drive" && duration && legacy(id)) return; // Old art plays per tick.
     const scale = spec.scale ?? radius / spec.size;
     // Consume each screen cue once, even when a long render step skips its frame.
@@ -331,6 +366,8 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (id === "asura_strike" && !legacy(id)) return null;
     if (id === "sonic_blow" && !legacy(id)) return null;
     if (id === "venom_knife" && !legacy(id)) return createVenomKnifeHitEffect(Sprite, Container, x, y);
+    if (id === "envenom" && !legacy(id)) return createEnvenomHitEffect(Sprite, Container, x, y);
+    if (id === "throw_stone" && !legacy(id)) return createThrowStoneHitEffect(Sprite, Container, x, y);
     // The old single-stage effects already include the impact.
     if (legacy(id) && !spec.hit && skillAnimations[id].hit) return;
     return clip(spec.hit ?? spec.name, x, y, spec.scale ?? .6);
@@ -351,6 +388,10 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (!game.fxRoom?.()) return;
     if (id === "grimtooth" && !legacy(id)) {
       playGrimtooth(game, Sprite, Container, x, y, angle, reach);
+      return;
+    }
+    if (id === "sand_attack" && !legacy(id)) {
+      playSandAttack(game, Sprite, Container, x, y, angle, reach);
       return;
     }
     const spec = skillAnimations[id];
@@ -425,6 +466,12 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
   }
 
   function movingView(id, arrow, fallback) {
+    if (id === "throw_stone" && !legacy(id)) {
+      return createThrowStoneProjectileView(Sprite, Container, fallback);
+    }
+    if (id === "poison_bomb" && !legacy(id)) {
+      return createPoisonBombProjectileView(Sprite, Container, fallback);
+    }
     const spec = resolve(id);
     if (id === "venom_knife" && !legacy(id)) {
       return createVenomKnifeProjectileView(Sprite, Container, fallback);
