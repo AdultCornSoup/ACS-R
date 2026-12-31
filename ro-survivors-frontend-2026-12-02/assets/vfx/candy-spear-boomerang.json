@@ -1,0 +1,116 @@
+{
+  "skill": "spear_boomerang",
+  "name": "投擲長矛攻擊（棉花糖長矛）",
+  "duration": 0.533,
+  "anchor": [
+    85,
+    42
+  ],
+  "loop": true,
+  "note": "seamless horizontal flight loop, marshmallow lance pointing right; engine moves and flips the projectile",
+  "fps": 30,
+  "artSource": "host image generation (GenerateImage) -> generate2dsprite.py process (chroma key, slice, registered) -> hibit_fx.py pixelize (route B, candy palette); frames assembled by translation and uniform opacity fades only, no drawn shapes",
+  "frameCount": 16,
+  "columns": 8,
+  "rows": 2,
+  "frameWidth": 170,
+  "frameHeight": 84,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 170,
+      "y": 0,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 340,
+      "y": 0,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 510,
+      "y": 0,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 680,
+      "y": 0,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 850,
+      "y": 0,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 1020,
+      "y": 0,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 1190,
+      "y": 0,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 0,
+      "y": 84,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 170,
+      "y": 84,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 340,
+      "y": 84,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 510,
+      "y": 84,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 680,
+      "y": 84,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 850,
+      "y": 84,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 1020,
+      "y": 84,
+      "w": 170,
+      "h": 84
+    },
+    {
+      "x": 1190,
+      "y": 84,
+      "w": 170,
+      "h": 84
+    }
+  ]
+}

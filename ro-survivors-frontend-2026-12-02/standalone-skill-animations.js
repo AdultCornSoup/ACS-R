@@ -37,6 +37,17 @@ import {
   playSwordDance,
   preloadSwordsmanResetVfx,
 } from "./standalone-swordsman-reset-vfx.js";
+import {
+  createSpearBoomerangProjectileView,
+  hasKnightResetVfx,
+  playAutoCounter,
+  playBowlingBash,
+  playBrandishSpear,
+  playChargeAttack,
+  playKnightAdvanced,
+  playPierce,
+  preloadKnightResetVfx,
+} from "./standalone-knight-reset-vfx.js";
 
 // Sizes are visual references in sprite pixels. The battle supplies the actual
 // radius for scaling. No timing or target calculation is read back from a clip.
@@ -96,7 +107,7 @@ export const skillAnimations = {
 // Only the drawing callbacks use these references. A moving projectile or
 // orbit owns its view, while a cast, hit or field lives in the game's FX list.
 const composites = {
-  bash: {}, magnum: { size: 120 }, coldbolt: {}, endure: { self: true }, sword_dance: {}, shield_bash: {}, provoke: {}, demoralizing_shout: {}, hp_recovery: {},
+  bash: {}, magnum: { size: 120 }, coldbolt: {}, endure: { self: true }, sword_dance: {}, shield_bash: {}, provoke: {}, demoralizing_shout: {}, hp_recovery: {}, charge_attack: {},
   soul_strike: {}, napalm: { size: 90 },
   double_strafe: { projectile: "double_strafe_flight" },
   arrow_shower: { projectile: "arrow_shower_flight" },
@@ -190,6 +201,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (hasAssassinCandy(id) && !legacy(id)) return preloadAssassinCandy(id);
     if (hasThiefResetVfx(id) && !legacy(id)) return preloadThiefResetVfx(id);
     if (hasSwordsmanResetVfx(id) && !legacy(id)) return preloadSwordsmanResetVfx(id);
+    if (hasKnightResetVfx(id) && !legacy(id)) return preloadKnightResetVfx(id);
     const spec = resolve(id);
     if (!spec) return;
     if (id === "asura_strike" && !legacy(id)) return preloadAsuraStrike();
@@ -367,6 +379,30 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
       playShieldBashHit(game, Sprite, Container, x, y, radius);
       return;
     }
+    if (id === "bowling_bash" && !legacy(id)) {
+      playBowlingBash(game, Sprite, Container, x, y, radius);
+      return;
+    }
+    if (id === "spear_boomerang" && !legacy(id)) {
+      preloadKnightResetVfx("spear_boomerang");
+      return;
+    }
+    if (id === "brandish_spear" && !legacy(id)) {
+      playBrandishSpear(game, Sprite, Container, x, y, radius);
+      return;
+    }
+    if (id === "charge_attack" && !legacy(id)) {
+      playChargeAttack(game, Sprite, Container, x, y, radius, roll);
+      return;
+    }
+    if (id === "pierce" && !legacy(id)) {
+      playPierce(game, Sprite, Container, x, y);
+      return;
+    }
+    if (id === "auto_counter" && !legacy(id)) {
+      playAutoCounter(game, Sprite, Container, x, y, radius);
+      return;
+    }
     if (id === "heavens_drive" && duration && legacy(id)) return; // Old art plays per tick.
     const scale = spec.scale ?? radius / spec.size;
     // Consume each screen cue once, even when a long render step skips its frame.
@@ -401,6 +437,8 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (id === "envenom" && !legacy(id)) return createEnvenomHitEffect(Sprite, Container, x, y);
     if (id === "throw_stone" && !legacy(id)) return createThrowStoneHitEffect(Sprite, Container, x, y);
     if (id === "provoke" && !legacy(id)) return createProvokeHitEffect(Sprite, Container, x, y);
+    if (id === "bowling_bash" && !legacy(id)) return null;
+    if (id === "pierce" && !legacy(id)) return null;
     // The old single-stage effects already include the impact.
     if (legacy(id) && !spec.hit && skillAnimations[id].hit) return;
     return clip(spec.hit ?? spec.name, x, y, spec.scale ?? .6);
@@ -504,6 +542,9 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     }
     if (id === "poison_bomb" && !legacy(id)) {
       return createPoisonBombProjectileView(Sprite, Container, fallback);
+    }
+    if (id === "spear_boomerang" && !legacy(id)) {
+      return createSpearBoomerangProjectileView(Sprite, Container, fallback);
     }
     const spec = resolve(id);
     if (id === "venom_knife" && !legacy(id)) {
@@ -621,6 +662,10 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (hasAssassinCandy(id) && !legacy(id)) {
       if (quality() === "off" || !game.fxRoom?.()) return true;
       return playAssassinCandy(game, Container, Sprite, id, at);
+    }
+    if (hasKnightResetVfx(id) && !legacy(id)) {
+      if (quality() === "off" || !game.fxRoom?.()) return true;
+      return playKnightAdvanced(game, Sprite, Container, id, at);
     }
     if (!skillAnimations[id]) return false;
     if (event === "reaction") {

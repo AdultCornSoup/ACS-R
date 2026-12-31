@@ -1,0 +1,152 @@
+{
+  "skill": "advanced_tension_relax",
+  "name": "極速回復",
+  "duration": 0.733,
+  "anchor": [
+    105,
+    202
+  ],
+  "loop": false,
+  "artSource": "GenerateImage -> generate2dsprite (--key magenta, cell-size 512, registered) -> hibit_fx (pixelize --colors 20)",
+  "stages": "F00-F03 gentle rising emerald-mint mist; F04-F12 ascending fresh mint leaves & warm honey-gold sugar-hearts (no heavy ground ring); F13-F15 warm golden-mint bloom; F16-F21 gentle upward sparkle fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 210,
+  "frameHeight": 224,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 210,
+      "y": 0,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 420,
+      "y": 0,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 630,
+      "y": 0,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 840,
+      "y": 0,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 1050,
+      "y": 0,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 0,
+      "y": 224,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 210,
+      "y": 224,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 420,
+      "y": 224,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 630,
+      "y": 224,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 840,
+      "y": 224,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 1050,
+      "y": 224,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 0,
+      "y": 448,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 210,
+      "y": 448,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 420,
+      "y": 448,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 630,
+      "y": 448,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 840,
+      "y": 448,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 1050,
+      "y": 448,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 0,
+      "y": 672,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 210,
+      "y": 672,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 420,
+      "y": 672,
+      "w": 210,
+      "h": 224
+    },
+    {
+      "x": 630,
+      "y": 672,
+      "w": 210,
+      "h": 224
+    }
+  ]
+}

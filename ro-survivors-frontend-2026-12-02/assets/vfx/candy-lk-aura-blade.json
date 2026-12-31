@@ -1,0 +1,153 @@
+{
+  "skill": "advanced_aura_blade",
+  "name": "靈氣劍",
+  "version": "v2",
+  "duration": 0.733,
+  "anchor": [
+    80,
+    200
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3 sheet, #0000FF) -> generate2dsprite.py process (--mode sheet --rows 2 --cols 3 --pad-to-grid --cell-size 512 --key blue --key-quality dominance --despill-radius 3 --alpha-hygiene both --scale-strategy registered --anchor-mode center) -> hibit_fx.py pixelize (--target-px 200 --axis h --colors 20 --coverage 0.4 --anchor bottom)",
+  "stages": "F00-F02 rising champagne-gold blade spark; F03-F05 phantom energy greatsword forming with pointed tip and crossguard; F06-F13 full luminous phantom aura-sword flanked by golden sword-light slash arcs; F14-F16 sword afterimage thinning; F17-F21 smooth opacity fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 160,
+  "frameHeight": 216,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 160,
+      "y": 0,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 320,
+      "y": 0,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 480,
+      "y": 0,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 640,
+      "y": 0,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 800,
+      "y": 0,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 0,
+      "y": 216,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 160,
+      "y": 216,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 320,
+      "y": 216,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 480,
+      "y": 216,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 640,
+      "y": 216,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 800,
+      "y": 216,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 0,
+      "y": 432,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 160,
+      "y": 432,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 320,
+      "y": 432,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 480,
+      "y": 432,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 640,
+      "y": 432,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 800,
+      "y": 432,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 0,
+      "y": 648,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 160,
+      "y": 648,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 320,
+      "y": 648,
+      "w": 160,
+      "h": 216
+    },
+    {
+      "x": 480,
+      "y": 648,
+      "w": 160,
+      "h": 216
+    }
+  ]
+}

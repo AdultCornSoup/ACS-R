@@ -1,0 +1,140 @@
+{
+  "skill": "advanced_parrying",
+  "name": "雙劍挌擋",
+  "duration": 0.667,
+  "anchor": [
+    105,
+    116
+  ],
+  "loop": false,
+  "artSource": "GenerateImage -> generate2dsprite (--key magenta, cell-size 512, registered) -> hibit_fx (pixelize --colors 20)",
+  "stages": "F00-F05 diagonal silver-gold X-parry blade clash; F06-F13 hollow royal cream-gold filigree guard crest & metallic sugar-spark shock-burst; F14-F19 twinkling glints & smooth opacity fade-out",
+  "fps": 30,
+  "frameCount": 20,
+  "columns": 5,
+  "rows": 4,
+  "frameWidth": 210,
+  "frameHeight": 232,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 210,
+      "y": 0,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 420,
+      "y": 0,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 630,
+      "y": 0,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 840,
+      "y": 0,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 0,
+      "y": 232,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 210,
+      "y": 232,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 420,
+      "y": 232,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 630,
+      "y": 232,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 840,
+      "y": 232,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 0,
+      "y": 464,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 210,
+      "y": 464,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 420,
+      "y": 464,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 630,
+      "y": 464,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 840,
+      "y": 464,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 0,
+      "y": 696,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 210,
+      "y": 696,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 420,
+      "y": 696,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 630,
+      "y": 696,
+      "w": 210,
+      "h": 232
+    },
+    {
+      "x": 840,
+      "y": 696,
+      "w": 210,
+      "h": 232
+    }
+  ]
+}

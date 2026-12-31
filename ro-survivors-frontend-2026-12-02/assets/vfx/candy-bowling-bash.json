@@ -1,0 +1,164 @@
+{
+  "skill": "bowling_bash",
+  "name": "怪物互擊",
+  "duration": 0.8,
+  "anchor": [
+    150,
+    120
+  ],
+  "loop": false,
+  "stages": "F00-F07 hit 1 massive sweeping heavy crescent energy cleave; F08-F17 hit 2 counter cross-cleave with diamond-star flash + forward knockback shockwave (oval shock rings, blast streaks, sparks, ground dust); F18-F23 clean opacity dissipation",
+  "fps": 30,
+  "artSource": "host image generation (GenerateImage) -> generate2dsprite.py process (chroma key, slice, registered) -> hibit_fx.py pixelize (route B, candy palette); frames assembled by translation and uniform opacity fades only, no drawn shapes",
+  "frameCount": 24,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 470,
+  "frameHeight": 230,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 470,
+      "y": 0,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 940,
+      "y": 0,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 1410,
+      "y": 0,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 1880,
+      "y": 0,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 2350,
+      "y": 0,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 0,
+      "y": 230,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 470,
+      "y": 230,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 940,
+      "y": 230,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 1410,
+      "y": 230,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 1880,
+      "y": 230,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 2350,
+      "y": 230,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 0,
+      "y": 460,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 470,
+      "y": 460,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 940,
+      "y": 460,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 1410,
+      "y": 460,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 1880,
+      "y": 460,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 2350,
+      "y": 460,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 0,
+      "y": 690,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 470,
+      "y": 690,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 940,
+      "y": 690,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 1410,
+      "y": 690,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 1880,
+      "y": 690,
+      "w": 470,
+      "h": 230
+    },
+    {
+      "x": 2350,
+      "y": 690,
+      "w": 470,
+      "h": 230
+    }
+  ]
+}
