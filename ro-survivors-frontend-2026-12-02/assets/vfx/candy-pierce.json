@@ -1,0 +1,140 @@
+{
+  "skill": "pierce",
+  "name": "連刺攻擊",
+  "duration": 0.667,
+  "anchor": [
+    40,
+    74
+  ],
+  "loop": false,
+  "stages": "F00-F02 thrust 1 cream-gold needle beam; F03-F05 thrust 2 offset rose-gold beam; F06-F08 thrust 3 staggered gold beam; F09-F14 triple piercing star-burst & shock-rings; F15-F19 smooth opacity fade-out",
+  "fps": 30,
+  "artSource": "host image generation (GenerateImage) -> generate2dsprite.py process (chroma key blue, 2x3 slice, cell-size 512, registered) -> hibit_fx.py pixelize (route B, shared Candy Kingdom royal combat palette); frames assembled by translation and uniform opacity fades only, no drawn shapes",
+  "frameCount": 20,
+  "columns": 5,
+  "rows": 4,
+  "frameWidth": 290,
+  "frameHeight": 148,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 290,
+      "y": 0,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 580,
+      "y": 0,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 870,
+      "y": 0,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 1160,
+      "y": 0,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 0,
+      "y": 148,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 290,
+      "y": 148,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 580,
+      "y": 148,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 870,
+      "y": 148,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 1160,
+      "y": 148,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 0,
+      "y": 296,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 290,
+      "y": 296,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 580,
+      "y": 296,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 870,
+      "y": 296,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 1160,
+      "y": 296,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 0,
+      "y": 444,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 290,
+      "y": 444,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 580,
+      "y": 444,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 870,
+      "y": 444,
+      "w": 290,
+      "h": 148
+    },
+    {
+      "x": 1160,
+      "y": 444,
+      "w": 290,
+      "h": 148
+    }
+  ]
+}

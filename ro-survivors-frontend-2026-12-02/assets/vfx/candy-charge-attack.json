@@ -1,0 +1,152 @@
+{
+  "skill": "charge_attack",
+  "name": "衝鋒攻擊",
+  "duration": 0.733,
+  "anchor": [
+    88,
+    93
+  ],
+  "loop": false,
+  "stages": "F00-F06 forward kinetic mach-cone dash lance surge; F07-F14 heavy frontal stun-crash starburst with shockwave rings & spinning golden dizzy sugar-stars; F15-F21 smooth opacity fade-out",
+  "fps": 30,
+  "artSource": "host image generation (GenerateImage) -> generate2dsprite.py process (chroma key blue, 2x3 slice, cell-size 512, registered) -> hibit_fx.py pixelize (route B, shared Candy Kingdom royal combat palette); frames assembled by translation and uniform opacity fades only, no drawn shapes",
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 370,
+  "frameHeight": 186,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 370,
+      "y": 0,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 740,
+      "y": 0,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 1110,
+      "y": 0,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 1480,
+      "y": 0,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 1850,
+      "y": 0,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 0,
+      "y": 186,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 370,
+      "y": 186,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 740,
+      "y": 186,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 1110,
+      "y": 186,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 1480,
+      "y": 186,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 1850,
+      "y": 186,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 0,
+      "y": 372,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 370,
+      "y": 372,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 740,
+      "y": 372,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 1110,
+      "y": 372,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 1480,
+      "y": 372,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 1850,
+      "y": 372,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 0,
+      "y": 558,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 370,
+      "y": 558,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 740,
+      "y": 558,
+      "w": 370,
+      "h": 186
+    },
+    {
+      "x": 1110,
+      "y": 558,
+      "w": 370,
+      "h": 186
+    }
+  ]
+}

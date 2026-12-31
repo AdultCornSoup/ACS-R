@@ -1,0 +1,164 @@
+{
+  "skill": "brandish_spear",
+  "name": "騎乘攻擊",
+  "duration": 0.8,
+  "anchor": [
+    72,
+    112
+  ],
+  "loop": false,
+  "stages": "F00-F08 stage-1 wide 130-deg caramel-gold & cream frontal fan lance-sweep; F09-F17 stage-2 rose-gold & caramel shock-cleave burst with sugar-crystal wind trails; F18-F23 smooth opacity fade-out",
+  "fps": 30,
+  "artSource": "host image generation (GenerateImage) -> generate2dsprite.py process (chroma key blue, 2x3 slice, cell-size 512, registered) -> hibit_fx.py pixelize (route B, shared Candy Kingdom royal combat palette); frames assembled by translation and uniform opacity fades only, no drawn shapes",
+  "frameCount": 24,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 340,
+  "frameHeight": 224,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 340,
+      "y": 0,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 680,
+      "y": 0,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1020,
+      "y": 0,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1360,
+      "y": 0,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1700,
+      "y": 0,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 0,
+      "y": 224,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 340,
+      "y": 224,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 680,
+      "y": 224,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1020,
+      "y": 224,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1360,
+      "y": 224,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1700,
+      "y": 224,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 0,
+      "y": 448,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 340,
+      "y": 448,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 680,
+      "y": 448,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1020,
+      "y": 448,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1360,
+      "y": 448,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1700,
+      "y": 448,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 0,
+      "y": 672,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 340,
+      "y": 672,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 680,
+      "y": 672,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1020,
+      "y": 672,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1360,
+      "y": 672,
+      "w": 340,
+      "h": 224
+    },
+    {
+      "x": 1700,
+      "y": 672,
+      "w": 340,
+      "h": 224
+    }
+  ]
+}
