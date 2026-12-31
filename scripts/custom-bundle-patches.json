@@ -122,9 +122,9 @@
     },
     {
       "id": "main-20",
-      "find": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this),this.skillToggles=mountSkillToggles(e,this,{enabled:!ec})}update(){this.battleControls?.update();",
-      "replace": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this),this.skillToggles=mountSkillToggles(e,this,{enabled:!ec});this.erdiSkill=mountErdiSkill({game:e,text:S,icon:()=>re.icons.get(ERDI_SKILL.icon)??\"\",kit:{strFx:xt,audio:H}})}update(){this.battleControls?.update();this.erdiSkill?.update();",
-      "marker": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"buffs\").innerHTML=\"\",Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this),this.skillToggles=mountSkillToggles(e,this,{enabled:!ec});this.erdiSkill=mountErdiSkill({game:e,text:S,icon:()=>re.icons.get(ERDI_SKILL.icon)??\"\",kit:{strFx:xt,audio:H}})}update(){this.battleControls?.update();this.erdiSkill?.update();"
+      "find": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"active-buffs\").replaceChildren(),\n  this.updateCardCooldowns = cardHud.createCardCooldownHud(e, Te(\"card-cooldowns\"), {name:jt, image:Ca, text:S, tip:Te(\"skill-tip\")}),\n  Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this),this.skillToggles=mountSkillToggles(e,this,{enabled:!ec})}update(){this.battleControls?.update();",
+      "replace": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"active-buffs\").replaceChildren(),\n  this.updateCardCooldowns = cardHud.createCardCooldownHud(e, Te(\"card-cooldowns\"), {name:jt, image:Ca, text:S, tip:Te(\"skill-tip\")}),\n  Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this),this.skillToggles=mountSkillToggles(e,this,{enabled:!ec});this.erdiSkill=mountErdiSkill({game:e,text:S,icon:()=>re.icons.get(ERDI_SKILL.icon)??\"\",kit:{strFx:xt,audio:H}})}update(){this.battleControls?.update();this.erdiSkill?.update();",
+      "marker": "jC(n,s),Te(\"hud-portrait\").src=n.toDataURL(),n.width=n.height=0,Te(\"zeny-icon\").src=re.icons.get(\"zeny\")??\"\",Te(\"runitems\").innerHTML=\"\",Te(\"toasts\").innerHTML=\"\",Te(\"active-buffs\").replaceChildren(),\n  this.updateCardCooldowns = cardHud.createCardCooldownHud(e, Te(\"card-cooldowns\"), {name:jt, image:Ca, text:S, tip:Te(\"skill-tip\")}),\n  Te(\"timer\").classList.toggle(\"hidden\",e.isStory),ve(\"bank-btn\"),this.minimap=new lR(e),this.dps=new gR(e),this.runStats=new TR(e),t4(e),gt(\"hud\"),this.battleControls=mountStandaloneBattleShortcuts(e,this),this.skillToggles=mountSkillToggles(e,this,{enabled:!ec});this.erdiSkill=mountErdiSkill({game:e,text:S,icon:()=>re.icons.get(ERDI_SKILL.icon)??\"\",kit:{strFx:xt,audio:H}})}update(){this.battleControls?.update();this.erdiSkill?.update();"
     },
     {
       "id": "main-21",
@@ -590,9 +590,9 @@
     },
     {
       "id": "chrono-first-start",
-      "find": "  return{applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:",
-      "replace": "  const chronoBuild=a.job===CHRONO_JOB?chronoRanks(a.talents):null;\n  if(chronoBuild){\n    o.push(stats=>{stats.powerMelee+=.02*chronoBuild.paw_might;stats.powerMagic+=.02*chronoBuild.focus;stats.speedMult+=.01*(chronoBuild.light+chronoBuild.stride)});\n    s.push(...chronoLoadout(a.chronoSlots,a.talents,g?.wtype).map(skill=>({skill,level:1})));\n  }\n  return{chronoRanks:chronoBuild,applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:",
-      "marker": "  const chronoBuild=a.job===CHRONO_JOB?chronoRanks(a.talents):null;\n  if(chronoBuild){\n    o.push(stats=>{stats.powerMelee+=.02*chronoBuild.paw_might;stats.powerMagic+=.02*chronoBuild.focus;stats.speedMult+=.01*(chronoBuild.light+chronoBuild.stride)});\n    s.push(...chronoLoadout(a.chronoSlots,a.talents,g?.wtype).map(skill=>({skill,level:1})));\n  }\n  return{chronoRanks:chronoBuild,applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:"
+      "find": "  return{hasCard:id=>gear.some(({inst}) => inst.cards.includes(id)),\n    applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:",
+      "replace": "  const chronoBuild=a.job===CHRONO_JOB?chronoRanks(a.talents):null;\n  if(chronoBuild){\n    o.push(stats=>{stats.powerMelee+=.02*chronoBuild.paw_might;stats.powerMagic+=.02*chronoBuild.focus;stats.speedMult+=.01*(chronoBuild.light+chronoBuild.stride)});\n    s.push(...chronoLoadout(a.chronoSlots,a.talents,g?.wtype).map(skill=>({skill,level:1})));\n  }\n  return{chronoRanks:chronoBuild,hasCard:id=>gear.some(({inst}) => inst.cards.includes(id)),\n    applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:",
+      "marker": "  const chronoBuild=a.job===CHRONO_JOB?chronoRanks(a.talents):null;\n  if(chronoBuild){\n    o.push(stats=>{stats.powerMelee+=.02*chronoBuild.paw_might;stats.powerMagic+=.02*chronoBuild.focus;stats.speedMult+=.01*(chronoBuild.light+chronoBuild.stride)});\n    s.push(...chronoLoadout(a.chronoSlots,a.talents,g?.wtype).map(skill=>({skill,level:1})));\n  }\n  return{chronoRanks:chronoBuild,hasCard:id=>gear.some(({inst}) => inst.cards.includes(id)),\n    applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:"
     },
     {
       "id": "chrono-first-slow",
@@ -1933,6 +1933,48 @@
       "find": "hitFx:skillFX.legacy(\"venom_knife\")?(e,a)=>skillFX.impact(\"venom_knife\",e,a):undefined",
       "replace": "hitFx:(e,a)=>skillFX.impact(\"venom_knife\",e,a)",
       "marker": "hitFx:(e,a)=>skillFX.impact(\"venom_knife\",e,a)"
+    },
+    {
+      "id": "candy-soul-throw-stone-vfx",
+      "find": "spin:10,view:()=>Ur(\"tex_stone\",.8)",
+      "replace": "spin:skillFX.legacy(\"throw_stone\")?10:0,orient:0,view:()=>skillFX.legacy(\"throw_stone\")?Ur(\"tex_stone\",.8):skillFX.movingView(\"throw_stone\",null,()=>Ur(\"tex_stone\",.8))",
+      "marker": "spin:skillFX.legacy(\"throw_stone\")?10:0,orient:0,view:()=>skillFX.legacy(\"throw_stone\")?Ur(\"tex_stone\",.8):skillFX.movingView(\"throw_stone\",null,()=>Ur(\"tex_stone\",.8))"
+    },
+    {
+      "id": "candy-soul-poison-bomb-vfx",
+      "find": "a.addFx(i6(a,o,s,n)),he.play(\"ef_venomsplasher\"",
+      "replace": "skillFX.legacy(\"poison_bomb\")?a.addFx(i6(a,o,s,n)):skillFX.play(a,\"poison_bomb\",o,s,n),he.play(\"ef_venomsplasher\"",
+      "marker": "skillFX.legacy(\"poison_bomb\")?a.addFx(i6(a,o,s,n)):skillFX.play(a,\"poison_bomb\",o,s,n),he.play(\"ef_venomsplasher\""
+    },
+    {
+      "id": "candy-soul-poison-bomb-view",
+      "find": "},Xa(\"tex_poisonbottle\"))});return e});const JM=420,QM=2,ZM=.5,eC=.5,F9=.18;",
+      "replace": "},skillFX.legacy(\"poison_bomb\")?Xa(\"tex_poisonbottle\"):()=>skillFX.movingView(\"poison_bomb\",null,()=>new Pt(Xa(\"tex_poisonbottle\"))))});return e});const JM=420,QM=2,ZM=.5,eC=.5,F9=.18;",
+      "marker": "},skillFX.legacy(\"poison_bomb\")?Xa(\"tex_poisonbottle\"):()=>skillFX.movingView(\"poison_bomb\",null,()=>new Pt(Xa(\"tex_poisonbottle\"))))});return e});const JM=420,QM=2,ZM=.5,eC=.5,F9=.18;"
+    },
+    {
+      "id": "candy-soul-shadowstep-vfx",
+      "find": "e.addFx(rP(e,x,{x:g,y:b})),he.play(\"ef_hiding\"",
+      "replace": "(skillFX.legacy(\"shadowstep\")?e.addFx(rP(e,x,{x:g,y:b})):skillFX.play(e,\"shadowstep\",g,b,Math.hypot(g-x.x,b-x.y),0,!1,Math.atan2(b-x.y,g-x.x))),he.play(\"ef_hiding\"",
+      "marker": "(skillFX.legacy(\"shadowstep\")?e.addFx(rP(e,x,{x:g,y:b})):skillFX.play(e,\"shadowstep\",g,b,Math.hypot(g-x.x,b-x.y),0,!1,Math.atan2(b-x.y,g-x.x))),he.play(\"ef_hiding\""
+    },
+    {
+      "id": "candy-soul-fan-of-knives-vfx",
+      "find": "fx:(e,a,o,s)=>IT(e,a,o,s,12)",
+      "replace": "fx:(e,a,o,s)=>skillFX.legacy(\"fan_of_knives\")?IT(e,a,o,s,12):(skillFX.play(e,\"fan_of_knives\",a,o,s),null)",
+      "marker": "fx:(e,a,o,s)=>skillFX.legacy(\"fan_of_knives\")?IT(e,a,o,s,12):(skillFX.play(e,\"fan_of_knives\",a,o,s),null)"
+    },
+    {
+      "id": "candy-soul-fan-of-knives-storm-vfx",
+      "find": "t.addFx(IT(t,a.x,a.y,r,20))",
+      "replace": "(skillFX.legacy(\"fan_of_knives\")?t.addFx(IT(t,a.x,a.y,r,20)):skillFX.play(t,\"fan_of_knives\",a.x,a.y,r))",
+      "marker": "(skillFX.legacy(\"fan_of_knives\")?t.addFx(IT(t,a.x,a.y,r,20)):skillFX.play(t,\"fan_of_knives\",a.x,a.y,r))"
+    },
+    {
+      "id": "candy-soul-caltrops-vfx",
+      "find": "fx:(e,a,o,s,n)=>u6(e,a,o,s,n*1.2)",
+      "replace": "fx:(e,a,o,s,n)=>skillFX.legacy(\"caltrops\")?u6(e,a,o,s,n*1.2):(skillFX.play(e,\"caltrops\",a,o,33.6*(n||1),s,!0),null)",
+      "marker": "fx:(e,a,o,s,n)=>skillFX.legacy(\"caltrops\")?u6(e,a,o,s,n*1.2):(skillFX.play(e,\"caltrops\",a,o,33.6*(n||1),s,!0),null)"
     }
   ]
 }
