@@ -26,6 +26,17 @@ import {
   playShadowstep,
   preloadThiefResetVfx,
 } from "./standalone-thief-reset-vfx.js";
+import {
+  createProvokeHitEffect,
+  createShieldBashModel,
+  hasSwordsmanResetVfx,
+  playDemoralizingShout,
+  playEndure,
+  playHpRecovery,
+  playShieldBashHit,
+  playSwordDance,
+  preloadSwordsmanResetVfx,
+} from "./standalone-swordsman-reset-vfx.js";
 
 // Sizes are visual references in sprite pixels. The battle supplies the actual
 // radius for scaling. No timing or target calculation is read back from a clip.
@@ -85,7 +96,7 @@ export const skillAnimations = {
 // Only the drawing callbacks use these references. A moving projectile or
 // orbit owns its view, while a cast, hit or field lives in the game's FX list.
 const composites = {
-  bash: {}, magnum: { size: 120 }, coldbolt: {}, endure: { self: true },
+  bash: {}, magnum: { size: 120 }, coldbolt: {}, endure: { self: true }, sword_dance: {}, shield_bash: {}, provoke: {}, demoralizing_shout: {}, hp_recovery: {},
   soul_strike: {}, napalm: { size: 90 },
   double_strafe: { projectile: "double_strafe_flight" },
   arrow_shower: { projectile: "arrow_shower_flight" },
@@ -178,6 +189,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (quality() === "off") return;
     if (hasAssassinCandy(id) && !legacy(id)) return preloadAssassinCandy(id);
     if (hasThiefResetVfx(id) && !legacy(id)) return preloadThiefResetVfx(id);
+    if (hasSwordsmanResetVfx(id) && !legacy(id)) return preloadSwordsmanResetVfx(id);
     const spec = resolve(id);
     if (!spec) return;
     if (id === "asura_strike" && !legacy(id)) return preloadAsuraStrike();
@@ -335,6 +347,26 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
       playCaltrops(game, Sprite, Container, x, y, radius, duration);
       return;
     }
+    if (id === "sword_dance" && !legacy(id)) {
+      playSwordDance(game, Sprite, Container, x, y, radius, duration);
+      return;
+    }
+    if (id === "endure" && !legacy(id)) {
+      playEndure(game, Sprite, Container, x, y);
+      return;
+    }
+    if (id === "demoralizing_shout" && !legacy(id)) {
+      playDemoralizingShout(game, Sprite, Container, x, y, radius);
+      return;
+    }
+    if (id === "hp_recovery" && !legacy(id)) {
+      playHpRecovery(game, Sprite, Container, x, y, duration);
+      return;
+    }
+    if (id === "shield_bash" && !legacy(id)) {
+      playShieldBashHit(game, Sprite, Container, x, y, radius);
+      return;
+    }
     if (id === "heavens_drive" && duration && legacy(id)) return; // Old art plays per tick.
     const scale = spec.scale ?? radius / spec.size;
     // Consume each screen cue once, even when a long render step skips its frame.
@@ -368,6 +400,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (id === "venom_knife" && !legacy(id)) return createVenomKnifeHitEffect(Sprite, Container, x, y);
     if (id === "envenom" && !legacy(id)) return createEnvenomHitEffect(Sprite, Container, x, y);
     if (id === "throw_stone" && !legacy(id)) return createThrowStoneHitEffect(Sprite, Container, x, y);
+    if (id === "provoke" && !legacy(id)) return createProvokeHitEffect(Sprite, Container, x, y);
     // The old single-stage effects already include the impact.
     if (legacy(id) && !spec.hit && skillAnimations[id].hit) return;
     return clip(spec.hit ?? spec.name, x, y, spec.scale ?? .6);
@@ -613,5 +646,8 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
   }
 
   advanced.legacy = legacy;
-  return { legacy, request, clip, preload, play, impact, follow, waitingTrap, cone, movingView, pitch, arrow, volley, axeView, advanced };
+  function shieldBashModel(game, size, hooks) {
+    return createShieldBashModel(game, Sprite, Container, size, hooks);
+  }
+  return { legacy, request, clip, preload, play, impact, follow, waitingTrap, cone, movingView, shieldBashModel, pitch, arrow, volley, axeView, advanced };
 }
