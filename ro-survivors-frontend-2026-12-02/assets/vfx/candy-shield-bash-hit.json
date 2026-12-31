@@ -1,0 +1,167 @@
+{
+  "skill": "shield_bash",
+  "fps": 30,
+  "duration": 0.5333,
+  "frameCount": 16,
+  "columns": 8,
+  "rows": 2,
+  "frameWidth": 176,
+  "frameHeight": 160,
+  "anchor": [
+    88,
+    80
+  ],
+  "loop": false,
+  "scaleRef": {
+    "radius": 68,
+    "trigger": "launch and end/impact"
+  },
+  "palette": "prismatic rose / ice-blue / lavender crystal candy",
+  "note": "16 frames @30fps. Prismatic star impact flash, bursting faceted candy-crystal shards, translucent crystal shockwave ring, smooth alpha fade.",
+  "frames": [
+    {
+      "index": 0,
+      "name": "F00",
+      "time": 0.0,
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 1,
+      "name": "F01",
+      "time": 0.0333,
+      "x": 176,
+      "y": 0,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 2,
+      "name": "F02",
+      "time": 0.0667,
+      "x": 352,
+      "y": 0,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 3,
+      "name": "F03",
+      "time": 0.1,
+      "x": 528,
+      "y": 0,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 4,
+      "name": "F04",
+      "time": 0.1333,
+      "x": 704,
+      "y": 0,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 5,
+      "name": "F05",
+      "time": 0.1667,
+      "x": 880,
+      "y": 0,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 6,
+      "name": "F06",
+      "time": 0.2,
+      "x": 1056,
+      "y": 0,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 7,
+      "name": "F07",
+      "time": 0.2333,
+      "x": 1232,
+      "y": 0,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 8,
+      "name": "F08",
+      "time": 0.2667,
+      "x": 0,
+      "y": 160,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 9,
+      "name": "F09",
+      "time": 0.3,
+      "x": 176,
+      "y": 160,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 10,
+      "name": "F10",
+      "time": 0.3333,
+      "x": 352,
+      "y": 160,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 11,
+      "name": "F11",
+      "time": 0.3667,
+      "x": 528,
+      "y": 160,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 12,
+      "name": "F12",
+      "time": 0.4,
+      "x": 704,
+      "y": 160,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 13,
+      "name": "F13",
+      "time": 0.4333,
+      "x": 880,
+      "y": 160,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 14,
+      "name": "F14",
+      "time": 0.4667,
+      "x": 1056,
+      "y": 160,
+      "w": 176,
+      "h": 160
+    },
+    {
+      "index": 15,
+      "name": "F15",
+      "time": 0.5,
+      "x": 1232,
+      "y": 160,
+      "w": 176,
+      "h": 160
+    }
+  ]
+}

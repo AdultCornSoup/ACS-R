@@ -1,0 +1,115 @@
+{
+  "skill": "shield_bash",
+  "fps": 30,
+  "duration": 0.3333,
+  "frameCount": 10,
+  "columns": 5,
+  "rows": 2,
+  "frameWidth": 160,
+  "frameHeight": 104,
+  "anchor": [
+    104,
+    52
+  ],
+  "loop": true,
+  "scaleRef": {
+    "speed": 434,
+    "radius": 68,
+    "duration": 0.57,
+    "piercing": true
+  },
+  "palette": "ice-blue + strawberry-rose + pastel-lavender crystal candy, gold/cream rim",
+  "note": "Seamless 10-frame loop @30fps facing +X. Faceted candy crystal heater shield charging right with crystal-sugar wind trails.",
+  "frames": [
+    {
+      "index": 0,
+      "name": "F00",
+      "time": 0.0,
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 104
+    },
+    {
+      "index": 1,
+      "name": "F01",
+      "time": 0.0333,
+      "x": 160,
+      "y": 0,
+      "w": 160,
+      "h": 104
+    },
+    {
+      "index": 2,
+      "name": "F02",
+      "time": 0.0667,
+      "x": 320,
+      "y": 0,
+      "w": 160,
+      "h": 104
+    },
+    {
+      "index": 3,
+      "name": "F03",
+      "time": 0.1,
+      "x": 480,
+      "y": 0,
+      "w": 160,
+      "h": 104
+    },
+    {
+      "index": 4,
+      "name": "F04",
+      "time": 0.1333,
+      "x": 640,
+      "y": 0,
+      "w": 160,
+      "h": 104
+    },
+    {
+      "index": 5,
+      "name": "F05",
+      "time": 0.1667,
+      "x": 0,
+      "y": 104,
+      "w": 160,
+      "h": 104
+    },
+    {
+      "index": 6,
+      "name": "F06",
+      "time": 0.2,
+      "x": 160,
+      "y": 104,
+      "w": 160,
+      "h": 104
+    },
+    {
+      "index": 7,
+      "name": "F07",
+      "time": 0.2333,
+      "x": 320,
+      "y": 104,
+      "w": 160,
+      "h": 104
+    },
+    {
+      "index": 8,
+      "name": "F08",
+      "time": 0.2667,
+      "x": 480,
+      "y": 104,
+      "w": 160,
+      "h": 104
+    },
+    {
+      "index": 9,
+      "name": "F09",
+      "time": 0.3,
+      "x": 640,
+      "y": 104,
+      "w": 160,
+      "h": 104
+    }
+  ]
+}
