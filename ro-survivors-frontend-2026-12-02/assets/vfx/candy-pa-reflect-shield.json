@@ -1,0 +1,140 @@
+{
+  "skill": "advanced_reflect_shield",
+  "name": "反射盾",
+  "duration": 0.667,
+  "anchor": [
+    100,
+    105
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3 sheet) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F01 diamond-prism glint; F02-F03 faceted crystal-mirror kite shield snapping open; F04-F08 peak blazing reflection rays bouncing outward; F09-F12 translucent prism facets fading; F13-F19 smooth opacity sparkle fade-out",
+  "fps": 30,
+  "frameCount": 20,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 200,
+  "frameHeight": 210,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 200,
+      "y": 0,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 400,
+      "y": 0,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 600,
+      "y": 0,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 800,
+      "y": 0,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 1000,
+      "y": 0,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 0,
+      "y": 210,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 200,
+      "y": 210,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 400,
+      "y": 210,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 600,
+      "y": 210,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 800,
+      "y": 210,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 1000,
+      "y": 210,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 0,
+      "y": 420,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 200,
+      "y": 420,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 400,
+      "y": 420,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 600,
+      "y": 420,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 800,
+      "y": 420,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 1000,
+      "y": 420,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 0,
+      "y": 630,
+      "w": 200,
+      "h": 210
+    },
+    {
+      "x": 200,
+      "y": 630,
+      "w": 200,
+      "h": 210
+    }
+  ]
+}

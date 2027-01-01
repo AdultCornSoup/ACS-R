@@ -1,0 +1,153 @@
+{
+  "skill": "spear_quicken",
+  "name": "長矛加速術",
+  "anchor": [
+    95,
+    214
+  ],
+  "stages": "F00-F01 spearhead glint ignites; F02-F06 phantom lance rises with mint-gold ribbons & pastel candy sparkles; F07-F13 full upright glowing phantom lance (spearhead, guard, shaft) wrapped by candy crystals; F14-F21 lance & candy sparkles drift upward and fade smoothly",
+  "fps": 30,
+  "frameCount": 22,
+  "duration": 0.733,
+  "loop": false,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 190,
+  "frameHeight": 290,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 190,
+      "y": 0,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 380,
+      "y": 0,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 570,
+      "y": 0,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 760,
+      "y": 0,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 950,
+      "y": 0,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 0,
+      "y": 290,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 190,
+      "y": 290,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 380,
+      "y": 290,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 570,
+      "y": 290,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 760,
+      "y": 290,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 950,
+      "y": 290,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 0,
+      "y": 580,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 190,
+      "y": 580,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 380,
+      "y": 580,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 570,
+      "y": 580,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 760,
+      "y": 580,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 950,
+      "y": 580,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 0,
+      "y": 870,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 190,
+      "y": 870,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 380,
+      "y": 870,
+      "w": 190,
+      "h": 290
+    },
+    {
+      "x": 570,
+      "y": 870,
+      "w": 190,
+      "h": 290
+    }
+  ],
+  "artSource": "GenerateImage (2x3 sheet) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered, despill) -> hibit_fx (pixelize)",
+  "version": "v2"
+}

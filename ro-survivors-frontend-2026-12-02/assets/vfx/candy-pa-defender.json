@@ -1,0 +1,140 @@
+{
+  "skill": "advanced_defender",
+  "name": "光之盾",
+  "duration": 0.667,
+  "anchor": [
+    98,
+    106
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3 sheet) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F01 golden shield rim ignition; F02-F03 translucent golden-white cross kite shield forming; F04-F07 peak winged angelic shield barrier; F08-F12 warm sunbeam dome shimmer; F13-F19 smooth opacity light-mote fade-out",
+  "fps": 30,
+  "frameCount": 20,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 196,
+  "frameHeight": 212,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 196,
+      "y": 0,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 392,
+      "y": 0,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 588,
+      "y": 0,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 784,
+      "y": 0,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 980,
+      "y": 0,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 0,
+      "y": 212,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 196,
+      "y": 212,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 392,
+      "y": 212,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 588,
+      "y": 212,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 784,
+      "y": 212,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 980,
+      "y": 212,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 0,
+      "y": 424,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 196,
+      "y": 424,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 392,
+      "y": 424,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 588,
+      "y": 424,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 784,
+      "y": 424,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 980,
+      "y": 424,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 0,
+      "y": 636,
+      "w": 196,
+      "h": 212
+    },
+    {
+      "x": 196,
+      "y": 636,
+      "w": 196,
+      "h": 212
+    }
+  ]
+}

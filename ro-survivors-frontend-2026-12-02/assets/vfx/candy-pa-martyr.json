@@ -1,0 +1,152 @@
+{
+  "skill": "advanced_martyr",
+  "name": "捨命攻擊",
+  "duration": 0.733,
+  "anchor": [
+    106,
+    111
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3 sheet) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F01 ruby-gold heart cross spark; F02-F04 erupting crimson-gold cross flames; F05-F08 peak sacrificial holy cross flame detonation with rose petals; F09-F14 blazing ruby shockwave ring & strawberry flame wisps; F15-F21 smooth opacity ember fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 212,
+  "frameHeight": 222,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 212,
+      "y": 0,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 424,
+      "y": 0,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 636,
+      "y": 0,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 848,
+      "y": 0,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 1060,
+      "y": 0,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 0,
+      "y": 222,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 212,
+      "y": 222,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 424,
+      "y": 222,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 636,
+      "y": 222,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 848,
+      "y": 222,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 1060,
+      "y": 222,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 0,
+      "y": 444,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 212,
+      "y": 444,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 424,
+      "y": 444,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 636,
+      "y": 444,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 848,
+      "y": 444,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 1060,
+      "y": 444,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 0,
+      "y": 666,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 212,
+      "y": 666,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 424,
+      "y": 666,
+      "w": 212,
+      "h": 222
+    },
+    {
+      "x": 636,
+      "y": 666,
+      "w": 212,
+      "h": 222
+    }
+  ]
+}

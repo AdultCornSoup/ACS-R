@@ -1,0 +1,164 @@
+{
+  "skill": "grand_cross",
+  "name": "聖十字審判",
+  "duration": 0.8,
+  "anchor": [
+    120,
+    142
+  ],
+  "loop": false,
+  "artSource": "GenerateImage -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 holy cross sigil igniting on ground; F03-F07 expanding golden-cream cross arms & rose-crystal ripples; F08-F12 massive blazing cathedral light-pillar cross detonation; F13-F16 rising golden-rose crystal cross embers; F17-F23 smooth opacity sparkle fade-out",
+  "fps": 30,
+  "frameCount": 24,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 240,
+  "frameHeight": 216,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 240,
+      "y": 0,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 480,
+      "y": 0,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 720,
+      "y": 0,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 960,
+      "y": 0,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 1200,
+      "y": 0,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 0,
+      "y": 216,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 240,
+      "y": 216,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 480,
+      "y": 216,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 720,
+      "y": 216,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 960,
+      "y": 216,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 1200,
+      "y": 216,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 0,
+      "y": 432,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 240,
+      "y": 432,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 480,
+      "y": 432,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 720,
+      "y": 432,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 960,
+      "y": 432,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 1200,
+      "y": 432,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 0,
+      "y": 648,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 240,
+      "y": 648,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 480,
+      "y": 648,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 720,
+      "y": 648,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 960,
+      "y": 648,
+      "w": 240,
+      "h": 216
+    },
+    {
+      "x": 1200,
+      "y": 648,
+      "w": 240,
+      "h": 216
+    }
+  ]
+}
