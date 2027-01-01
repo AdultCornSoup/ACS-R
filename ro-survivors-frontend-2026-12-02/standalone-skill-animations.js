@@ -48,6 +48,17 @@ import {
   playPierce,
   preloadKnightResetVfx,
 } from "./standalone-knight-reset-vfx.js";
+import {
+  createShieldBoomerangProjectileView,
+  hasCrusaderResetVfx,
+  playAutoGuard,
+  playCrusaderAdvanced,
+  playGrandCross,
+  playHolyCross,
+  playShieldCharge,
+  playSpearQuicken,
+  preloadCrusaderResetVfx,
+} from "./standalone-crusader-reset-vfx.js";
 
 // Sizes are visual references in sprite pixels. The battle supplies the actual
 // radius for scaling. No timing or target calculation is read back from a clip.
@@ -114,7 +125,7 @@ const composites = {
   arrow_repel: { projectile: "arrow_repel_flight" },
   heal: {}, ruwach: { orbit: true },
   sand_attack: { size: 100 }, throw_stone: {}, hiding: {}, poison_bomb: {}, shadowstep: {}, fan_of_knives: {}, caltrops: {},
-  shield_boomerang: { name: "mix_shield_flight", projectile: "shield_flight" }, auto_guard: { self: true },
+  shield_boomerang: { name: "mix_shield_flight", projectile: "shield_flight" }, auto_guard: { self: true }, spear_quicken: { self: true },
   grand_cross: { size: 160 }, advanced_reflect_shield: { self: true },
   jupitel_thunder: { projectile: "thunder_flight" }, earth_spike: { hit: "earthhit", quakes: [0] },
   heavens_drive: { size: 110, hit: "earthhit", quakes: [0] }, frost_nova: { size: 120 },
@@ -202,6 +213,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (hasThiefResetVfx(id) && !legacy(id)) return preloadThiefResetVfx(id);
     if (hasSwordsmanResetVfx(id) && !legacy(id)) return preloadSwordsmanResetVfx(id);
     if (hasKnightResetVfx(id) && !legacy(id)) return preloadKnightResetVfx(id);
+    if (hasCrusaderResetVfx(id) && !legacy(id)) return preloadCrusaderResetVfx(id);
     const spec = resolve(id);
     if (!spec) return;
     if (id === "asura_strike" && !legacy(id)) return preloadAsuraStrike();
@@ -403,6 +415,30 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
       playAutoCounter(game, Sprite, Container, x, y, radius);
       return;
     }
+    if (id === "grand_cross" && !legacy(id)) {
+      playGrandCross(game, Sprite, Container, x, y, radius);
+      return;
+    }
+    if (id === "shield_boomerang" && !legacy(id)) {
+      preloadCrusaderResetVfx("shield_boomerang");
+      return;
+    }
+    if (id === "auto_guard" && !legacy(id)) {
+      playAutoGuard(game, Sprite, Container, x, y);
+      return;
+    }
+    if (id === "spear_quicken" && !legacy(id)) {
+      playSpearQuicken(game, Sprite, Container, x, y);
+      return;
+    }
+    if (id === "shield_charge" && !legacy(id)) {
+      playShieldCharge(game, Sprite, Container, x, y, radius);
+      return;
+    }
+    if (id === "holy_cross" && !legacy(id)) {
+      playHolyCross(game, Sprite, Container, x, y, target);
+      return;
+    }
     if (id === "heavens_drive" && duration && legacy(id)) return; // Old art plays per tick.
     const scale = spec.scale ?? radius / spec.size;
     // Consume each screen cue once, even when a long render step skips its frame.
@@ -546,6 +582,9 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (id === "spear_boomerang" && !legacy(id)) {
       return createSpearBoomerangProjectileView(Sprite, Container, fallback);
     }
+    if (id === "shield_boomerang" && !legacy(id)) {
+      return createShieldBoomerangProjectileView(Sprite, Container, fallback);
+    }
     const spec = resolve(id);
     if (id === "venom_knife" && !legacy(id)) {
       return createVenomKnifeProjectileView(Sprite, Container, fallback);
@@ -666,6 +705,10 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (hasKnightResetVfx(id) && !legacy(id)) {
       if (quality() === "off" || !game.fxRoom?.()) return true;
       return playKnightAdvanced(game, Sprite, Container, id, at);
+    }
+    if (hasCrusaderResetVfx(id) && !legacy(id)) {
+      if (quality() === "off" || !game.fxRoom?.()) return true;
+      return playCrusaderAdvanced(game, Sprite, Container, id, at);
     }
     if (!skillAnimations[id]) return false;
     if (event === "reaction") {

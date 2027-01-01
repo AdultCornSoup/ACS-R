@@ -1,0 +1,152 @@
+{
+  "skill": "advanced_gospel",
+  "name": "聖音",
+  "duration": 0.733,
+  "anchor": [
+    102,
+    175
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3 sheet) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F01 mint-gold ground halo ignition; F02-F04 ascending champagne-gold & mint light ribbons lifting music notes & hearts; F05-F08 peak gospel chorus aura with floating golden notes, healing hearts & angel feathers; F09-F14 rising melody & feathers; F15-F21 smooth opacity note & feather fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 204,
+  "frameHeight": 244,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 204,
+      "y": 0,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 408,
+      "y": 0,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 612,
+      "y": 0,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 816,
+      "y": 0,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 1020,
+      "y": 0,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 244,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 204,
+      "y": 244,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 408,
+      "y": 244,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 612,
+      "y": 244,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 816,
+      "y": 244,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 1020,
+      "y": 244,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 488,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 204,
+      "y": 488,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 408,
+      "y": 488,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 612,
+      "y": 488,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 816,
+      "y": 488,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 1020,
+      "y": 488,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 732,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 204,
+      "y": 732,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 408,
+      "y": 732,
+      "w": 204,
+      "h": 244
+    },
+    {
+      "x": 612,
+      "y": 732,
+      "w": 204,
+      "h": 244
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "skill": "shield_boomerang",
+  "name": "迴旋盾擊",
+  "duration": 0.733,
+  "anchor": [
+    90,
+    76
+  ],
+  "loop": false,
+  "artSource": "GenerateImage -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 golden-cream holy shield-disc spin charge; F03-F07 blazing champagne-gold & strawberry-rose orbital boomerang vortex; F08-F10 radiant 4-point holy cross impact flare; F11-F14 rebounding high-speed kinetic spin; F15-F21 smooth opacity trail fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 180,
+  "frameHeight": 152,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 180,
+      "y": 0,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 360,
+      "y": 0,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 540,
+      "y": 0,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 720,
+      "y": 0,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 900,
+      "y": 0,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 0,
+      "y": 152,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 180,
+      "y": 152,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 360,
+      "y": 152,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 540,
+      "y": 152,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 720,
+      "y": 152,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 900,
+      "y": 152,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 0,
+      "y": 304,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 180,
+      "y": 304,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 360,
+      "y": 304,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 540,
+      "y": 304,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 720,
+      "y": 304,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 900,
+      "y": 304,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 0,
+      "y": 456,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 180,
+      "y": 456,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 360,
+      "y": 456,
+      "w": 180,
+      "h": 152
+    },
+    {
+      "x": 540,
+      "y": 456,
+      "w": 180,
+      "h": 152
+    }
+  ]
+}

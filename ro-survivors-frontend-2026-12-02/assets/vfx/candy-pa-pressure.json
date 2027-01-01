@@ -1,0 +1,152 @@
+{
+  "skill": "advanced_pressure",
+  "name": "神之威壓",
+  "duration": 0.733,
+  "anchor": [
+    102,
+    170
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3 sheet) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F01 overhead sacred halo beam opening; F02-F04 descending cathedral-gold cross pillar; F05-F08 peak divine impact with wide ground halo, sunbeams & white angel feathers; F09-F14 expanding halo & drifting feathers; F15-F21 smooth opacity feather & sun-mote fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 204,
+  "frameHeight": 230,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 204,
+      "y": 0,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 408,
+      "y": 0,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 612,
+      "y": 0,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 816,
+      "y": 0,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 1020,
+      "y": 0,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 0,
+      "y": 230,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 204,
+      "y": 230,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 408,
+      "y": 230,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 612,
+      "y": 230,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 816,
+      "y": 230,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 1020,
+      "y": 230,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 0,
+      "y": 460,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 204,
+      "y": 460,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 408,
+      "y": 460,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 612,
+      "y": 460,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 816,
+      "y": 460,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 1020,
+      "y": 460,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 0,
+      "y": 690,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 204,
+      "y": 690,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 408,
+      "y": 690,
+      "w": 204,
+      "h": 230
+    },
+    {
+      "x": 612,
+      "y": 690,
+      "w": 204,
+      "h": 230
+    }
+  ]
+}

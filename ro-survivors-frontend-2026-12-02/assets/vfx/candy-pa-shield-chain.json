@@ -1,0 +1,152 @@
+{
+  "skill": "advanced_shield_chain",
+  "name": "連續盾擊",
+  "duration": 0.733,
+  "anchor": [
+    99,
+    107
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3 sheet) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 lead golden-crystal kite shield launching forward; F03-F05 chained dual shields hitting impact burst; F06-F08 peak 3-shield chained volley slamming strawberry-gold starburst; F09-F14 radiant shield-crest detonation & scattering sparks; F15-F21 smooth opacity glint fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 236,
+  "frameHeight": 214,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 236,
+      "y": 0,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 472,
+      "y": 0,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 708,
+      "y": 0,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 944,
+      "y": 0,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 1180,
+      "y": 0,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 0,
+      "y": 214,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 236,
+      "y": 214,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 472,
+      "y": 214,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 708,
+      "y": 214,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 944,
+      "y": 214,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 1180,
+      "y": 214,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 0,
+      "y": 428,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 236,
+      "y": 428,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 472,
+      "y": 428,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 708,
+      "y": 428,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 944,
+      "y": 428,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 1180,
+      "y": 428,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 0,
+      "y": 642,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 236,
+      "y": 642,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 472,
+      "y": 642,
+      "w": 236,
+      "h": 214
+    },
+    {
+      "x": 708,
+      "y": 642,
+      "w": 236,
+      "h": 214
+    }
+  ]
+}
