@@ -1,95 +1,115 @@
 {
   "skill": "venom_knife_proj",
+  "name": "毒刃（投射物）",
   "fps": 30,
-  "duration": 0.2667,
-  "frameCount": 8,
+  "duration": 0.4,
+  "frameCount": 12,
   "columns": 4,
-  "rows": 2,
-  "frameWidth": 96,
-  "frameHeight": 48,
+  "rows": 3,
+  "frameWidth": 136,
+  "frameHeight": 82,
   "anchor": [
-    66,
-    24
+    92,
+    41
   ],
   "loop": true,
-  "scaleRef": {
-    "speed": 640,
-    "radius": 11,
-    "pierce": 1,
-    "cd": 5
-  },
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
   "frames": [
     {
       "index": 0,
       "name": "F00",
-      "time": 0.0,
       "x": 0,
       "y": 0,
-      "w": 96,
-      "h": 48
+      "w": 136,
+      "h": 82
     },
     {
       "index": 1,
       "name": "F01",
-      "time": 0.0333,
-      "x": 96,
+      "x": 136,
       "y": 0,
-      "w": 96,
-      "h": 48
+      "w": 136,
+      "h": 82
     },
     {
       "index": 2,
       "name": "F02",
-      "time": 0.0667,
-      "x": 192,
+      "x": 272,
       "y": 0,
-      "w": 96,
-      "h": 48
+      "w": 136,
+      "h": 82
     },
     {
       "index": 3,
       "name": "F03",
-      "time": 0.1,
-      "x": 288,
+      "x": 408,
       "y": 0,
-      "w": 96,
-      "h": 48
+      "w": 136,
+      "h": 82
     },
     {
       "index": 4,
       "name": "F04",
-      "time": 0.1333,
       "x": 0,
-      "y": 48,
-      "w": 96,
-      "h": 48
+      "y": 82,
+      "w": 136,
+      "h": 82
     },
     {
       "index": 5,
       "name": "F05",
-      "time": 0.1667,
-      "x": 96,
-      "y": 48,
-      "w": 96,
-      "h": 48
+      "x": 136,
+      "y": 82,
+      "w": 136,
+      "h": 82
     },
     {
       "index": 6,
       "name": "F06",
-      "time": 0.2,
-      "x": 192,
-      "y": 48,
-      "w": 96,
-      "h": 48
+      "x": 272,
+      "y": 82,
+      "w": 136,
+      "h": 82
     },
     {
       "index": 7,
       "name": "F07",
-      "time": 0.2333,
-      "x": 288,
-      "y": 48,
-      "w": 96,
-      "h": 48
+      "x": 408,
+      "y": 82,
+      "w": 136,
+      "h": 82
+    },
+    {
+      "index": 8,
+      "name": "F08",
+      "x": 0,
+      "y": 164,
+      "w": 136,
+      "h": 82
+    },
+    {
+      "index": 9,
+      "name": "F09",
+      "x": 136,
+      "y": 164,
+      "w": 136,
+      "h": 82
+    },
+    {
+      "index": 10,
+      "name": "F10",
+      "x": 272,
+      "y": 164,
+      "w": 136,
+      "h": 82
+    },
+    {
+      "index": 11,
+      "name": "F11",
+      "x": 408,
+      "y": 164,
+      "w": 136,
+      "h": 82
     }
   ]
 }

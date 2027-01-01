@@ -1,0 +1,213 @@
+{
+  "skill": "advanced_soul_rend",
+  "name": "心靈震波",
+  "version": "v4",
+  "fps": 30,
+  "duration": 0.8,
+  "frameCount": 24,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 274,
+  "frameHeight": 230,
+  "anchor": [
+    137,
+    115
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3, #00FF00) -> generate2dsprite (--key green --key-quality dominance, cell-size 512, registered, despill) -> hibit_fx (pixelize)",
+  "stages": "Stage 1 F00-F02 purple-violet crescent slash-wave at launch; F03-F05 morph: crescent condenses into cyan-violet arrow tip with first faint sonic ripple; Stage 2 F06-F09 full flight: spectral cyan-violet-gold energy arrow through 3 concentric oval sonic-boom rings; F10-F11 impact ignition shock-ring; Stage 3 F12-F15 radial cyan-violet & champagne-gold crystal starburst explosion; F16-F23 afterglow sparks & mist with smooth alpha fade-out",
+  "frames": [
+    {
+      "index": 0,
+      "name": "F00",
+      "x": 0,
+      "y": 0,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 1,
+      "name": "F01",
+      "x": 274,
+      "y": 0,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 2,
+      "name": "F02",
+      "x": 548,
+      "y": 0,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 3,
+      "name": "F03",
+      "x": 822,
+      "y": 0,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 4,
+      "name": "F04",
+      "x": 1096,
+      "y": 0,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 5,
+      "name": "F05",
+      "x": 1370,
+      "y": 0,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 6,
+      "name": "F06",
+      "x": 0,
+      "y": 230,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 7,
+      "name": "F07",
+      "x": 274,
+      "y": 230,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 8,
+      "name": "F08",
+      "x": 548,
+      "y": 230,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 9,
+      "name": "F09",
+      "x": 822,
+      "y": 230,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 10,
+      "name": "F10",
+      "x": 1096,
+      "y": 230,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 11,
+      "name": "F11",
+      "x": 1370,
+      "y": 230,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 12,
+      "name": "F12",
+      "x": 0,
+      "y": 460,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 13,
+      "name": "F13",
+      "x": 274,
+      "y": 460,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 14,
+      "name": "F14",
+      "x": 548,
+      "y": 460,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 15,
+      "name": "F15",
+      "x": 822,
+      "y": 460,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 16,
+      "name": "F16",
+      "x": 1096,
+      "y": 460,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 17,
+      "name": "F17",
+      "x": 1370,
+      "y": 460,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 18,
+      "name": "F18",
+      "x": 0,
+      "y": 690,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 19,
+      "name": "F19",
+      "x": 274,
+      "y": 690,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 20,
+      "name": "F20",
+      "x": 548,
+      "y": 690,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 21,
+      "name": "F21",
+      "x": 822,
+      "y": 690,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 22,
+      "name": "F22",
+      "x": 1096,
+      "y": 690,
+      "w": 274,
+      "h": 230
+    },
+    {
+      "index": 23,
+      "name": "F23",
+      "x": 1370,
+      "y": 690,
+      "w": 274,
+      "h": 230
+    }
+  ]
+}
