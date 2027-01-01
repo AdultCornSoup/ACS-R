@@ -145,7 +145,7 @@ def style(base, mask, edge, edge_ok, cfg, seed):
     fur = nd.gaussian_filter(rng.normal(size=mask.shape), (1.15, .45)); fur /= fur.std()
     l2 = c @ LUMA
     flat = np.exp(-(nd.maximum_filter(l2, 3) - nd.minimum_filter(l2, 3)) / 12)
-    c = c * light[..., None] * (1 + .022 * np.clip(fur, -2, 2) * flat)[..., None]
+    c = c * light[..., None] * (1 + cfg.get("fur", .022) * np.clip(fur, -2, 2) * flat)[..., None]
     # Outline.
     ring = outline_of(mask)
     main = hex_rgb(cfg["outline"])

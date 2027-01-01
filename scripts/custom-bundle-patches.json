@@ -791,6 +791,18 @@
       "find": "uiText(\"與技能測試場交談\"), 320, 440, 3,",
       "replace": "uiText(\"與技能測試場交談\"), 320, 440, 1,",
       "marker": "uiText(\"與技能測試場交談\"), 320, 440, 1,"
+    },
+    {
+      "id": "roaming-npc-import",
+      "find": "import { mountPvpBattle } from \"../standalone-pvp.js\";",
+      "replace": "import { mountPvpBattle } from \"../standalone-pvp.js\";\nimport { mountRoamingNpc } from \"../standalone-roaming-npc.js\";",
+      "marker": "import { mountRoamingNpc } from \"../standalone-roaming-npc.js\";"
+    },
+    {
+      "id": "roaming-npc-tower",
+      "find": "null,1,null,l??null,c??null))}));globalThis.__liliMooncakeBridge",
+      "replace": "null,1,null,l??null,c??null))}));mountRoamingNpc({lobby:ce,id:\"tower\",runSheet:re.sheetInfo(\"tower_bear_run\"),cameraYaw:()=>ut.yaw});globalThis.__liliMooncakeBridge",
+      "marker": "mountRoamingNpc({lobby:ce,id:\"tower\",runSheet:re.sheetInfo(\"tower_bear_run\"),cameraYaw:()=>ut.yaw});"
     }
   ],
   "soul_linker": [
