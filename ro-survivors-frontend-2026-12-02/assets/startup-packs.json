@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "manifestHash": "8c9e93bac31321b5d167defcd335e9d7bed2a98f5d0462f1369d8c32968fa3d6",
+  "manifestHash": "8a7a9ad3caef221cdc1f4d98413eb30bc1898a25e187166072e891494d461762",
   "silentMaps": [
     "prt_fild08",
     "prontera",
@@ -507,8 +507,8 @@
         ]
       },
       {
-        "file": "packs/entry-faces-f1967475f9c2ada4.bin",
-        "sha256": "f1967475f9c2ada4be2d458f4cf065d6ef893172b7710b69de0cbabe9115c214",
+        "file": "packs/entry-faces-84b9ba14bdd03804.bin",
+        "sha256": "84b9ba14bdd03804d5682d33fe2d9f3819966980f96f6bb568e09c5ac9b7ec43",
         "keys": [
           "npc_lady2",
           "npc_lantern_girl",
@@ -609,8 +609,8 @@
         ]
       },
       {
-        "file": "packs/entry-faces-cb2a0a8be5498b2f.bin",
-        "sha256": "cb2a0a8be5498b2f291c2105f7b9eb3a5a4a60bb9e952afd5034d07f21b392b7",
+        "file": "packs/entry-faces-1b5eda44044a565e.bin",
+        "sha256": "1b5eda44044a565e41a1fae30facd0c115d33c4f52fb0c80d68deec86c6ef9dc",
         "keys": [
           "t3_caster",
           "t3_totem",
@@ -622,6 +622,7 @@
           "thief_bug",
           "thief_bug_egg",
           "thief_bug_female",
+          "tower_bear_run",
           "turtle_general",
           "vadon",
           "vagabond_wolf",
@@ -1831,23 +1832,23 @@
     }
   },
   "startup": {
-    "entries": 440,
+    "entries": 441,
     "packs": [
       {
         "file": "packs/startup-b924b3ae51ccbeaa.bin",
         "sha256": "b924b3ae51ccbeaac606c605c1b399deb56fe2aeb09d2a3d0d37325a94e8c16e"
       },
       {
-        "file": "packs/startup-ae730c67913b5503.bin",
-        "sha256": "ae730c67913b5503e891f0e5de3b2ca6ca30e7996c7f296fe87064496a2967bb"
+        "file": "packs/startup-8e4493c33ecbc362.bin",
+        "sha256": "8e4493c33ecbc362726c564c0685f274b0af7a80538c65034857383b89e07c2a"
       },
       {
-        "file": "packs/startup-ee25cab96df69ff8.bin",
-        "sha256": "ee25cab96df69ff871c8d2991a9c1a9867172ca1896abdc99accad21b6aec175"
+        "file": "packs/startup-a4233dbd0a19f519.bin",
+        "sha256": "a4233dbd0a19f519e1a44cf519bb531d3dd61389518811a6aff9e5119f004dec"
       },
       {
-        "file": "packs/startup-455ab49a02e97ee5.bin",
-        "sha256": "455ab49a02e97ee548722ffde8ed8be7a5bd2de88b0dd276d367bbe8676e8a02"
+        "file": "packs/startup-b8012f06f9bf0bb0.bin",
+        "sha256": "b8012f06f9bf0bb0ffde996aa15abbba9c4a1445be57bda6850ec90c6492d630"
       }
     ]
   },

@@ -11,7 +11,7 @@
 | 類型 | 內容 |
 |---|---|
 | 可玩角色 | 諾亞 → 兔行者 → 超新星諾亞 |
-| NPC | 兔二弟、力力、[廣場居民](#廣場居民) 13 位（另有 5 位已備好圖，尚未登場） |
+| NPC | 兔二弟、力力、[廣場居民](#廣場居民) 14 位（另有 5 位已備好圖，尚未登場） |
 | 只在設定中出現 | The☆Crystal兔 |
 | 寵物 | 兔二弟 |
 | 敵人（中秋限定） | 月餅怪、流沙月餅怪、中毒特殊月餅、月餅大王 |
@@ -159,13 +159,18 @@
 | 圖書館員 | 貓頭鷹 | 金框單片眼鏡、紅皮書。技能測試場共用這份圖 | `npc_librarian` |
 | 郵差 | 烏鴉 | 斜背郵差包，裝著愛心信 | `npc_postman` |
 | 特殊副本負責人 | 大象 | 粉紅大蝴蝶結 | `npc_dungeon` |
+| 塔之守護者 | 布丁熊 | 頭頂焦糖布丁、鮮奶油和櫻桃，黃色領子，瞇瞇眼。會在崗位附近跑來跑去 | `npc_tower` |
+
+![布丁熊的站姿與跑步](docs/images/candy-npc-tower.png)
 
 **已備好圖，尚未登場**：招魂師（白鴿）、修女（羊）、神父（鹿）、酒館老闆（袋鼠）、園丁鳥居民。等教會、酒館等區域做出來再放。
 
-**還是 RO 外觀**：聖誕老人、塔之守護者。
+**還是 RO 外觀**：聖誕老人。
 
 - 原圖在 [assets-src/candy-npc](assets-src/candy-npc)，由 [build.py](scripts/candy-npc/build.py) 產生圖集，對應關係寫在 [npcs.json](scripts/candy-npc/npcs.json)。
 - **遠征隊長的全套動作**已備好，尚未在遊戲裡使用：站立、走路、備戰、攻擊、受傷、坐下、倒下，圖集是 `expedition_captain`。攻擊是空手短拳，畫四個方向給八個方向共用，倒下只有正面。疤眼在自己的右側，不可左右翻轉。核准的影格在 [assets-src/expedition-captain](assets-src/expedition-captain)，由 [build-captain.py](scripts/candy-npc/build-captain.py) 組成圖集。廣場上的隊長仍用 `npc_knight`。
+- **布丁熊**由 [build-pudding.py](scripts/candy-npc/build-pudding.py) 組成圖集：站姿來自 `assets-src/candy-npc/pudding.webp`，八方向跑步（每方向 8 格、每格 95 毫秒）來自已核准的 [assets-src/pudding-bear](assets-src/pudding-bear)，像素原樣複製。跑步圖另存成 `tower_bear_run`，進廣場才下載，不佔開場下載量。
+- **布丁熊亂跑**的規則在 [standalone-roaming-npc.js](ro-survivors-frontend-2026-12-02/standalone-roaming-npc.js) 開頭的 `TOWER_BEAR`：以原本的位置 (-652, 408) 為中心、半徑 150，連跑 1 到 3 段後休息。玩家靠近或要交談時會停下來看著玩家，選單開著時不動。只在自己的畫面上跑，不經過伺服器，所以每位玩家看到的位置不同。他是目前唯一會隨鏡頭轉換方向圖的廣場居民。
 - 序章婚禮的大臣改用 `npc_minister_guest`，保留原本的人類外觀，免得烏龜出現在 RO 劇情裡。
 
 ### The☆Crystal兔
