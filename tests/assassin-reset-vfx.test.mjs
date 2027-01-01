@@ -7,8 +7,11 @@ import {
   createVenomKnifeHitEffect,
   createVenomKnifeProjectileView,
   hasAssassinResetVfx,
+  playAssassinAdvanced,
   playGrimtooth,
+  playMeteorAssault,
   playSonicBlow,
+  playSoulRend,
   playVenomDust,
   preloadAllAssassinResetVfx,
   preloadAssassinResetVfx,
@@ -25,11 +28,13 @@ function pngSize(buf) {
 }
 
 const EXPECTED_SHEETS = {
-  sonic_blow: { frames: 18, fps: 30, loop: false, fw: 128, fh: 128, w: 768, h: 384 },
-  grimtooth: { frames: 16, fps: 30, loop: false, fw: 264, fh: 112, w: 1056, h: 448 },
-  venom_knife_proj: { frames: 8, fps: 30, loop: true, fw: 96, fh: 48, w: 384, h: 96 },
-  venom_knife_hit: { frames: 10, fps: 30, loop: false, fw: 96, fh: 96, w: 480, h: 192 },
-  venom_dust: { frames: 24, fps: 24, loop: true, fw: 224, fh: 128, w: 1344, h: 512 },
+  sonic_blow: { frames: 22, fps: 30, loop: false, fw: 216, fh: 184, w: 1296, h: 736 },
+  grimtooth: { frames: 22, fps: 30, loop: false, fw: 260, fh: 202, w: 1560, h: 808 },
+  venom_knife_proj: { frames: 12, fps: 30, loop: true, fw: 136, fh: 82, w: 544, h: 246 },
+  venom_knife_hit: { frames: 16, fps: 30, loop: false, fw: 138, fh: 128, w: 552, h: 512 },
+  venom_dust: { frames: 24, fps: 30, loop: true, fw: 236, fh: 198, w: 1416, h: 792 },
+  advanced_meteor_assault: { frames: 24, fps: 30, loop: false, fw: 268, fh: 244, w: 1608, h: 976 },
+  advanced_soul_rend: { frames: 24, fps: 30, loop: false, fw: 274, fh: 230, w: 1644, h: 920 },
 };
 
 const EXPECTED_ICONS = [
@@ -45,8 +50,15 @@ const EXPECTED_ICONS = [
   "as_venomknife.png",
 ];
 
-test("all 5 pre-baked assassin spritesheets and JSON metadata exist with exact dimensions", () => {
-  assert.deepEqual(ASSASSIN_RESET_SKILLS, ["sonic_blow", "grimtooth", "venom_knife", "venom_dust"]);
+test("all 7 pre-baked assassin / assassin cross spritesheets and JSON metadata exist with exact dimensions", () => {
+  assert.deepEqual(ASSASSIN_RESET_SKILLS, [
+    "sonic_blow",
+    "grimtooth",
+    "venom_knife",
+    "venom_dust",
+    "advanced_meteor_assault",
+    "advanced_soul_rend",
+  ]);
   for (const id of ASSASSIN_RESET_SKILLS) assert.ok(hasAssassinResetVfx(id));
   assert.equal(hasAssassinResetVfx("bash"), false);
 
@@ -68,6 +80,21 @@ test("all 5 pre-baked assassin spritesheets and JSON metadata exist with exact d
       assert.ok(f.x >= 0 && f.y >= 0 && f.x + f.w <= w && f.y + f.h <= h, `${id} frame in bounds`);
     }
   }
+
+  // Verify candy-soul-breaker.json is locked v4 (3-stage choreography: slash -> arrow+sonic -> explosion)
+  const soulMeta = JSON.parse(readFileSync(new URL("candy-soul-breaker.json", vfxDir), "utf8"));
+  assert.equal(soulMeta.version, "v4", "candy-soul-breaker.json must be v4");
+  assert.equal(soulMeta.frameCount, 24);
+  assert.equal(soulMeta.frameWidth, 274);
+  assert.equal(soulMeta.frameHeight, 230);
+  assert.ok(typeof soulMeta.stages === "string" && soulMeta.stages.includes("Stage 3"), "v4 stages metadata present");
+});
+
+test("zero CanvasTexture and zero dynamic pixel drawing in standalone-assassin-reset-vfx.js", () => {
+  const src = readFileSync(new URL("../ro-survivors-frontend-2026-12-02/standalone-assassin-reset-vfx.js", import.meta.url), "utf8");
+  assert.equal(src.includes("CanvasTexture"), false, "no CanvasTexture");
+  assert.equal(src.includes("createElement(\"canvas\")"), false, "no dynamic canvas creation");
+  assert.equal(src.includes("getContext(\"2d\")"), false, "no 2D canvas drawing");
 });
 
 test("all 10 assassin 96x96 icons exist in assets/icons and custom-assets/icons without touching Cross Assassin icons", () => {
@@ -85,7 +112,7 @@ test("all 10 assassin 96x96 icons exist in assets/icons and custom-assets/icons 
   assert.ok(existsSync(new URL("asc_meteorassault.png", customIconDir)));
 });
 
-test("assassin reset VFX runtime preloads, renders nearest-neighbor, scales, rotates, and loops cleanly", async () => {
+test("assassin reset VFX runtime preloads, pools meshes, renders nearest-neighbor, scales, rotates, and loops cleanly", async () => {
   const before = {
     document: globalThis.document,
     fetch: globalThis.fetch,
@@ -114,6 +141,8 @@ test("assassin reset VFX runtime preloads, renders nearest-neighbor, scales, rot
 
     await preloadAllAssassinResetVfx();
     await preloadAssassinResetVfx("venom_knife");
+    await preloadAssassinResetVfx("advanced_meteor_assault");
+    await preloadAssassinResetVfx("advanced_soul_rend");
 
     class Vec { constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; } set(x, y, z) { this.x = x; this.y = y; this.z = z; } }
     class Plane { dispose() { this.disposed = true; } }
@@ -131,6 +160,7 @@ test("assassin reset VFX runtime preloads, renders nearest-neighbor, scales, rot
       constructor(tex) {
         this.texture = tex ?? new Texture();
         this.anchor = { set(x, y = x) { this.x = x; this.y = y; } };
+        this.scale = { set(x, y = x) { this.x = x; this.y = y; } };
       }
       destroy() {}
     }
@@ -158,19 +188,23 @@ test("assassin reset VFX runtime preloads, renders nearest-neighbor, scales, rot
     const fxList = [];
     const game = { player: { x: 100, y: 100 }, world3d: world, addFx(e) { fxList.push(e); } };
 
-    // 1. sonic_blow: 18f @ 30fps = 600ms, front renderOrder=20
+    // 1. sonic_blow: 22f @ 30fps = 733.3ms, front renderOrder=20, and verify mesh pooling reuse
     assert.ok(playSonicBlow(game, Sprite, Container, 140, 100));
+    const meshCountAfterFirst = meshes.size;
     const sbFx = fxList.at(-1);
-    assert.equal(sbFx.update(599), false);
-    assert.equal(sbFx.update(2), true);
+    assert.equal(sbFx.update(730), false);
+    assert.equal(sbFx.update(10), true);
+    assert.ok(playSonicBlow(game, Sprite, Container, 150, 100));
+    assert.equal(meshes.size, meshCountAfterFirst, "pooled mesh reused on second sonic_blow");
+    fxList.at(-1).update(800);
 
-    // 2. grimtooth: 16f @ 30fps = 533.3ms, rotated along cone
+    // 2. grimtooth: 22f @ 30fps = 733.3ms, rotated along cone
     assert.ok(playGrimtooth(game, Sprite, Container, 100, 100, Math.PI, 250));
     const gtFx = fxList.at(-1);
-    assert.equal(gtFx.update(530), false);
+    assert.equal(gtFx.update(730), false);
     assert.equal(gtFx.update(10), true);
 
-    // 3. venom_dust: 24f @ 24fps, loops until durationMs=6000, ground renderOrder=1.5 (< 2)
+    // 3. venom_dust: 24f @ 30fps, loops until durationMs=6000, ground renderOrder=1.5 (< 2)
     assert.ok(playVenomDust(game, Sprite, Container, 120, 130, 150, 6000));
     const vdFx = fxList.at(-1);
     const vdMesh = [...meshes].find(m => m.renderOrder === 1.5);
@@ -179,6 +213,22 @@ test("assassin reset VFX runtime preloads, renders nearest-neighbor, scales, rot
     assert.equal(vdFx.update(2999), false);
     assert.equal(vdFx.update(2), true);
 
+    // 4. advanced_meteor_assault: 24f @ 30fps = 800ms
+    assert.ok(playAssassinAdvanced(game, Sprite, Container, "advanced_meteor_assault", { x: 100, y: 100 }, 155));
+    const maFx = fxList.at(-1);
+    assert.equal(maFx.animation, "candy_advanced_meteor_assault");
+    assert.equal(maFx.update(799), false);
+    assert.equal(maFx.update(2), true);
+
+    // 5. advanced_soul_rend (v4): 24f @ 30fps = 800ms, directional
+    assert.ok(playAssassinAdvanced(game, Sprite, Container, "advanced_soul_rend", { x: 180, y: 120 }, 95));
+    const srFx = fxList.at(-1);
+    assert.equal(srFx.animation, "candy_advanced_soul_rend");
+    assert.equal(srFx.update(799), false);
+    assert.equal(srFx.update(2), true);
+    assert.equal(playSoulRend(game, Sprite, Container, null), false);
+    assert.ok(playMeteorAssault(game, Sprite, Container, 100, 100, 155));
+
     // All world3d textures use THREE.NearestFilter = 1003
     for (const m of maps) {
       assert.equal(m.minFilter, 1003);
@@ -186,7 +236,7 @@ test("assassin reset VFX runtime preloads, renders nearest-neighbor, scales, rot
       assert.equal(m.generateMipmaps, false);
     }
 
-    // 4. venom_knife projectile + hit (PixiJS nearest-neighbor)
+    // 6. venom_knife projectile + hit (PixiJS nearest-neighbor)
     const projView = createVenomKnifeProjectileView(Sprite, Container);
     assert.equal(projView.children.length, 1);
     assert.equal(projView.children[0].texture.source.scaleMode, "nearest");
@@ -196,7 +246,7 @@ test("assassin reset VFX runtime preloads, renders nearest-neighbor, scales, rot
     const hitFx = createVenomKnifeHitEffect(Sprite, Container, 200, 150);
     assert.ok(hitFx);
     assert.equal(hitFx.view.children[0].texture.source.scaleMode, "nearest");
-    assert.equal(hitFx.update(330), false);
+    assert.equal(hitFx.update(530), false);
     assert.equal(hitFx.update(10), true);
   } finally {
     for (const [k, v] of Object.entries(before)) {
@@ -205,9 +255,18 @@ test("assassin reset VFX runtime preloads, renders nearest-neighbor, scales, rot
   }
 });
 
-test("standalone-skill-animations.js and soul_linker bundle wire all 4 assassin reset skills", () => {
+test("standalone-skill-animations.js and soul_linker bundle wire all 6 assassin / assassin cross reset skills", () => {
   const animSrc = readFileSync(new URL("../ro-survivors-frontend-2026-12-02/standalone-skill-animations.js", import.meta.url), "utf8");
-  for (const sym of ["hasAssassinResetVfx", "preloadAssassinResetVfx", "playSonicBlow", "playGrimtooth", "playVenomDust", "createVenomKnifeProjectileView", "createVenomKnifeHitEffect"]) {
+  for (const sym of [
+    "hasAssassinResetVfx",
+    "preloadAssassinResetVfx",
+    "playAssassinAdvanced",
+    "playSonicBlow",
+    "playGrimtooth",
+    "playVenomDust",
+    "createVenomKnifeProjectileView",
+    "createVenomKnifeHitEffect",
+  ]) {
     assert.ok(animSrc.includes(sym), `standalone-skill-animations.js uses ${sym}`);
   }
   const bundleSrc = readFileSync(new URL("../ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js", import.meta.url), "utf8");

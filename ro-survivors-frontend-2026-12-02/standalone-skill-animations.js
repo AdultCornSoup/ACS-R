@@ -10,6 +10,7 @@ import {
   playGrimtooth,
   playSonicBlow,
   playVenomDust,
+  playAssassinAdvanced,
   preloadAssassinResetVfx,
 } from "./standalone-assassin-reset-vfx.js";
 import {
@@ -209,6 +210,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
 
   function preload(id) {
     if (quality() === "off") return;
+    if (hasAssassinResetVfx(id) && !legacy(id)) return preloadAssassinResetVfx(id);
     if (hasAssassinCandy(id) && !legacy(id)) return preloadAssassinCandy(id);
     if (hasThiefResetVfx(id) && !legacy(id)) return preloadThiefResetVfx(id);
     if (hasSwordsmanResetVfx(id) && !legacy(id)) return preloadSwordsmanResetVfx(id);
@@ -698,6 +700,10 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
   }
 
   function advanced(game, id, at, radius, duration, roll, event) {
+    if (hasAssassinResetVfx(id) && !legacy(id)) {
+      if (quality() === "off" || !game.fxRoom?.()) return true;
+      return playAssassinAdvanced(game, Sprite, Container, id, at, radius);
+    }
     if (hasAssassinCandy(id) && !legacy(id)) {
       if (quality() === "off" || !game.fxRoom?.()) return true;
       return playAssassinCandy(game, Container, Sprite, id, at);

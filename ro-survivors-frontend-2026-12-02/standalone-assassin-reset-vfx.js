@@ -1,5 +1,8 @@
-// Candy Kingdom Assassin-line pre-baked spritesheet VFX (Batch B: sonic_blow, grimtooth, venom_knife, venom_dust).
-// Preloaded transparent PNG + JSON spritesheets, nearest-neighbor scaling, pooled world3d billboards & PixiJS sprite frames.
+// Candy Kingdom Assassin / Assassin Cross pre-baked hi-bit spritesheet VFX v2
+// (6 skills, 7 sheet pairs: sonic_blow, grimtooth, venom_knife [proj+hit], venom_dust,
+//  advanced_meteor_assault, advanced_soul_rend [v4 3-stage choreography]).
+// Preloaded transparent PNG + JSON spritesheets, nearest-neighbor scaling,
+// object-pooled world3d billboards & PixiJS sprite frames, zero dynamic canvas textures.
 import { fetchAsset } from "./standalone-asset-timeout.js";
 
 const SHEET_DIR = "assets/vfx/";
@@ -9,6 +12,8 @@ export const ASSASSIN_RESET_SKILLS = Object.freeze([
   "grimtooth",
   "venom_knife",
   "venom_dust",
+  "advanced_meteor_assault",
+  "advanced_soul_rend",
 ]);
 
 export const ASSASSIN_RESET_SHEETS = Object.freeze({
@@ -16,7 +21,7 @@ export const ASSASSIN_RESET_SHEETS = Object.freeze({
     json: "candy-sonic-blow.json",
     png: "candy-sonic-blow.png",
     renderOrder: 20,
-    baseScale: 1.15,
+    baseScale: 0.85,
     loop: false,
   },
   grimtooth: {
@@ -40,8 +45,24 @@ export const ASSASSIN_RESET_SHEETS = Object.freeze({
     json: "candy-venom-dust.json",
     png: "candy-venom-dust.png",
     renderOrder: 1.5, // terrain=0, water=1, back/ground=1.5, characters/enemies=2..3, front=20
-    baseRadius: 92,
+    baseRadius: 100,
     loop: true,
+  },
+  advanced_meteor_assault: {
+    json: "candy-meteor-assault.json",
+    png: "candy-meteor-assault.png",
+    renderOrder: 20,
+    baseRadius: 155,
+    baseScale: 1.08,
+    loop: false,
+  },
+  advanced_soul_rend: {
+    json: "candy-soul-breaker.json",
+    png: "candy-soul-breaker.png",
+    renderOrder: 20,
+    baseRadius: 95,
+    baseScale: 0.96,
+    loop: false,
   },
 });
 
@@ -113,10 +134,10 @@ function preloadSheet(sheetId) {
       image,
       texW: image.naturalWidth || (meta.columns ? meta.columns * frameW : frameW),
       texH: image.naturalHeight || (meta.rows ? meta.rows * frameH : frameH),
-      fps: meta.fps || 30,
-      frameCount: meta.frameCount || frames.length,
       frameW,
       frameH,
+      fps: meta.fps ?? 30,
+      frameCount: frames.length,
       anchorX,
       anchorY,
       loop: meta.loop ?? cfg.loop,
@@ -364,6 +385,55 @@ export function playVenomDust(game, Sprite, Container, x, y, radius, durationMs)
   });
 }
 
+function directionToTarget(game, at) {
+  const p = game?.player;
+  if (!p) return 0;
+  const a = game.screenPos?.(p.x, p.y);
+  const b = game.screenPos?.(at.x, at.y);
+  const dx = b && a ? b.x - a.x : at.x - p.x;
+  const dy = b && a ? b.y - a.y : (at.y - p.y) * 0.75;
+  return Math.hypot(dx, dy) > 0.001
+    ? Math.atan2(dy, dx)
+    : Math.atan2((p.facingY || 0) * 0.75, p.facingX || 1);
+}
+
+export function playMeteorAssault(game, Sprite, Container, x, y, radius) {
+  const cfg = ASSASSIN_RESET_SHEETS.advanced_meteor_assault;
+  const r = Number.isFinite(radius) && radius > 0 ? radius : cfg.baseRadius;
+  const scale = Math.max(0.85, Math.min(1.65, (r / cfg.baseRadius) * cfg.baseScale));
+  return playWorldSheet(game, Sprite, Container, "advanced_meteor_assault", x, y, {
+    scale,
+    loop: false,
+  });
+}
+
+export function playSoulRend(game, Sprite, Container, at, radius) {
+  if (!Number.isFinite(at?.x) || !Number.isFinite(at?.y)) return false;
+  const cfg = ASSASSIN_RESET_SHEETS.advanced_soul_rend;
+  const r = Number.isFinite(radius) && radius > 0 ? radius : cfg.baseRadius;
+  const scale = Math.max(0.85, Math.min(1.5, (r / cfg.baseRadius) * cfg.baseScale));
+  const screenAngle = directionToTarget(game, at);
+  const flipY = Math.cos(screenAngle) < 0;
+  return playWorldSheet(game, Sprite, Container, "advanced_soul_rend", at.x, at.y, {
+    scale,
+    flipX: false,
+    flipY,
+    angle: screenAngle,
+    loop: false,
+  });
+}
+
+export function playAssassinAdvanced(game, Sprite, Container, id, at, radius) {
+  if (!Number.isFinite(at?.x) || !Number.isFinite(at?.y)) return false;
+  if (id === "advanced_meteor_assault") {
+    return playMeteorAssault(game, Sprite, Container, at.x, at.y, radius);
+  }
+  if (id === "advanced_soul_rend") {
+    return playSoulRend(game, Sprite, Container, at, radius);
+  }
+  return false;
+}
+
 function getPixiFrames(Sprite, sheetId) {
   const asset = assets[sheetId];
   if (!asset || !Sprite) return null;
@@ -405,7 +475,7 @@ export function createVenomKnifeProjectileView(Sprite, Container, fallback) {
       pack.asset.anchorX / pack.asset.frameW,
       pack.asset.anchorY / pack.asset.frameH,
     );
-    sprite.scale?.set?.(0.68);
+    sprite.scale?.set?.(0.52);
     view.addChild(sprite);
     shown = 0;
     if (placeholder) {
@@ -448,7 +518,7 @@ export function createVenomKnifeHitEffect(Sprite, Container, x, y) {
     pack.asset.anchorX / pack.asset.frameW,
     pack.asset.anchorY / pack.asset.frameH,
   );
-  sprite.scale?.set?.(0.85);
+  sprite.scale?.set?.(0.64);
   view.addChild(sprite);
   let elapsed = 0;
   let shown = 0;
