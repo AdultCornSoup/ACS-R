@@ -1,0 +1,153 @@
+{
+  "skill": "advanced_reject_sword",
+  "roId": "ST_REJECTSWORD",
+  "name": "霸王魂",
+  "duration": 0.733,
+  "anchor": [
+    115,
+    122
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 twin amethyst-gold phantom blades appearing; F03-F05 sharp X-parry blade clash; F06-F08 peak royal-violet & champagne-gold counter shockwave barrier (open airy center); F09-F11 expanding faceted parry ring; F12-F14 dispersing blade trails & gold stars; F15-F21 smooth opacity lilac-gold fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 230,
+  "frameHeight": 244,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 230,
+      "y": 0,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 460,
+      "y": 0,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 690,
+      "y": 0,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 920,
+      "y": 0,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 1150,
+      "y": 0,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 244,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 230,
+      "y": 244,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 460,
+      "y": 244,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 690,
+      "y": 244,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 920,
+      "y": 244,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 1150,
+      "y": 244,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 488,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 230,
+      "y": 488,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 460,
+      "y": 488,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 690,
+      "y": 488,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 920,
+      "y": 488,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 1150,
+      "y": 488,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 732,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 230,
+      "y": 732,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 460,
+      "y": 732,
+      "w": 230,
+      "h": 244
+    },
+    {
+      "x": 690,
+      "y": 732,
+      "w": 230,
+      "h": 244
+    }
+  ]
+}

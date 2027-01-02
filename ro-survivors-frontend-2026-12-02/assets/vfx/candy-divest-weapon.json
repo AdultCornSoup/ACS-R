@@ -1,0 +1,152 @@
+{
+  "skill": "divest_weapon",
+  "name": "卸除武器",
+  "duration": 0.733,
+  "anchor": [
+    112,
+    122
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 plum-violet shadow-chain lock-on; F03-F05 snapping electric-pink tension sparks; F06-F08 peak disarm X-slash & champagne-gold flash; F09-F11 shattering golden weapon shards & violet break-ring; F12-F14 scattering chain links & sparkling fragments; F15-F21 smooth opacity lavender-gold dust fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 224,
+  "frameHeight": 244,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 224,
+      "y": 0,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 448,
+      "y": 0,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 672,
+      "y": 0,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 896,
+      "y": 0,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 1120,
+      "y": 0,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 244,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 224,
+      "y": 244,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 448,
+      "y": 244,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 672,
+      "y": 244,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 896,
+      "y": 244,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 1120,
+      "y": 244,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 488,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 224,
+      "y": 488,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 448,
+      "y": 488,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 672,
+      "y": 488,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 896,
+      "y": 488,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 1120,
+      "y": 488,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 732,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 224,
+      "y": 732,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 448,
+      "y": 732,
+      "w": 224,
+      "h": 244
+    },
+    {
+      "x": 672,
+      "y": 732,
+      "w": 224,
+      "h": 244
+    }
+  ]
+}

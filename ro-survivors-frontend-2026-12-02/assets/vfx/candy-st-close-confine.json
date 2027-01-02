@@ -1,0 +1,153 @@
+{
+  "skill": "advanced_close_confine",
+  "roId": "RG_CLOSECONFINE",
+  "name": "緊密的約束",
+  "duration": 0.733,
+  "anchor": [
+    116,
+    121
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 plum-violet shadow-ribbon coil; F03-F05 interlocking amethyst chains cinching; F06-F08 peak lock-shut cage burst with golden-pink lock flashes; F09-F11 pulsing bound cage & stun-sparks; F12-F14 shattering crystal links; F15-F21 smooth opacity lavender-gold fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 232,
+  "frameHeight": 242,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 232,
+      "y": 0,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 464,
+      "y": 0,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 696,
+      "y": 0,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 928,
+      "y": 0,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 1160,
+      "y": 0,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 0,
+      "y": 242,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 232,
+      "y": 242,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 464,
+      "y": 242,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 696,
+      "y": 242,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 928,
+      "y": 242,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 1160,
+      "y": 242,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 0,
+      "y": 484,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 232,
+      "y": 484,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 464,
+      "y": 484,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 696,
+      "y": 484,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 928,
+      "y": 484,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 1160,
+      "y": 484,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 0,
+      "y": 726,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 232,
+      "y": 726,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 464,
+      "y": 726,
+      "w": 232,
+      "h": 242
+    },
+    {
+      "x": 696,
+      "y": 726,
+      "w": 232,
+      "h": 242
+    }
+  ]
+}

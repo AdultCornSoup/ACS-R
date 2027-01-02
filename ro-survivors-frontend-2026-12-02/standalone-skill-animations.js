@@ -60,6 +60,17 @@ import {
   playSpearQuicken,
   preloadCrusaderResetVfx,
 } from "./standalone-crusader-reset-vfx.js";
+import {
+  hasRogueResetVfx,
+  playBackStab,
+  playDivestWeapon,
+  playGraffiti,
+  playIntimidate,
+  playRaid,
+  playRogueAdvanced,
+  playStealCoin,
+  preloadRogueResetVfx,
+} from "./standalone-rogue-reset-vfx.js";
 
 // Sizes are visual references in sprite pixels. The battle supplies the actual
 // radius for scaling. No timing or target calculation is read back from a clip.
@@ -138,7 +149,7 @@ const composites = {
   call_spirits: { orbit: true }, finger_offensive: { projectile: "finger_flight" },
   combo_finish: { size: 88 }, asura_strike: { self: true, hit: "mix_asura_hit" },
   grimtooth: { size: 100 }, enchant_poison: { self: true }, cloaking: {},
-  venom_knife: { name: "mix_knife_flight", projectile: "knife_flight" }, back_stab: {}, intimidate: {}, raid: { size: 100 },
+  venom_knife: { name: "mix_knife_flight", projectile: "knife_flight" }, back_stab: {}, intimidate: {}, raid: { size: 100 }, graffiti: { size: 110 },
   acid_terror: { projectile: "acid_flight" }, demonstration: { size: 100, projectile: "fire_flight" },
   potion_pitcher: { projectile: "potion_flight" }, chemical_protection: { self: true },
   tornado_kick: { size: 100 }, heel_drop: {}, roundhouse: { size: 100 },
@@ -216,6 +227,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (hasSwordsmanResetVfx(id) && !legacy(id)) return preloadSwordsmanResetVfx(id);
     if (hasKnightResetVfx(id) && !legacy(id)) return preloadKnightResetVfx(id);
     if (hasCrusaderResetVfx(id) && !legacy(id)) return preloadCrusaderResetVfx(id);
+    if (hasRogueResetVfx(id) && !legacy(id)) return preloadRogueResetVfx(id);
     const spec = resolve(id);
     if (!spec) return;
     if (id === "asura_strike" && !legacy(id)) return preloadAsuraStrike();
@@ -439,6 +451,30 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     }
     if (id === "holy_cross" && !legacy(id)) {
       playHolyCross(game, Sprite, Container, x, y, target);
+      return;
+    }
+    if (id === "back_stab" && !legacy(id)) {
+      playBackStab(game, Sprite, Container, x, y);
+      return;
+    }
+    if (id === "raid" && !legacy(id)) {
+      playRaid(game, Sprite, Container, x, y, radius);
+      return;
+    }
+    if (id === "divest_weapon" && !legacy(id)) {
+      playDivestWeapon(game, Sprite, Container, x, y, target);
+      return;
+    }
+    if (id === "intimidate" && !legacy(id)) {
+      playIntimidate(game, Sprite, Container, x, y);
+      return;
+    }
+    if (id === "steal_coin" && !legacy(id)) {
+      playStealCoin(game, Sprite, Container, x, y, target);
+      return;
+    }
+    if (id === "graffiti" && !legacy(id)) {
+      playGraffiti(game, Sprite, Container, x, y, radius);
       return;
     }
     if (id === "heavens_drive" && duration && legacy(id)) return; // Old art plays per tick.
@@ -715,6 +751,10 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (hasCrusaderResetVfx(id) && !legacy(id)) {
       if (quality() === "off" || !game.fxRoom?.()) return true;
       return playCrusaderAdvanced(game, Sprite, Container, id, at);
+    }
+    if (hasRogueResetVfx(id) && !legacy(id)) {
+      if (quality() === "off" || !game.fxRoom?.()) return true;
+      return playRogueAdvanced(game, Sprite, Container, id, at, radius);
     }
     if (!skillAnimations[id]) return false;
     if (event === "reaction") {

@@ -1,0 +1,152 @@
+{
+  "skill": "intimidate",
+  "name": "脅持",
+  "duration": 0.733,
+  "anchor": [
+    118,
+    119
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 dark-berry spectral shadow-claw snatch; F03-F05 gripping crimson-violet energy clench; F06-F08 peak explosive kinetic shockwave slam starburst; F09-F11 expanding impact ripples & golden-pink stun-stars; F12-F14 shattering kinetic rings & orbiting stun-stars; F15-F21 smooth opacity berry-gold sparkle fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 236,
+  "frameHeight": 238,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 236,
+      "y": 0,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 472,
+      "y": 0,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 708,
+      "y": 0,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 944,
+      "y": 0,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 1180,
+      "y": 0,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 0,
+      "y": 238,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 236,
+      "y": 238,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 472,
+      "y": 238,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 708,
+      "y": 238,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 944,
+      "y": 238,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 1180,
+      "y": 238,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 0,
+      "y": 476,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 236,
+      "y": 476,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 472,
+      "y": 476,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 708,
+      "y": 476,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 944,
+      "y": 476,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 1180,
+      "y": 476,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 0,
+      "y": 714,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 236,
+      "y": 714,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 472,
+      "y": 714,
+      "w": 236,
+      "h": 238
+    },
+    {
+      "x": 708,
+      "y": 714,
+      "w": 236,
+      "h": 238
+    }
+  ]
+}

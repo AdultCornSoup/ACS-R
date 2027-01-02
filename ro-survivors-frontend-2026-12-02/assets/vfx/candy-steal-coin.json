@@ -1,0 +1,152 @@
+{
+  "skill": "steal_coin",
+  "name": "搶奪",
+  "duration": 0.733,
+  "anchor": [
+    108,
+    123
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 plum-violet phantom crescent flick-slash; F03-F05 electric-pink & gold pop flash; F06-F08 fountain of gleaming golden caramel-coins & sugar-stars bursting upward; F09-F11 cascading golden coin & candy-star shower; F12-F14 scattering coin gleams & magenta ribbons; F15-F21 smooth opacity golden-pink fairy dust fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 216,
+  "frameHeight": 246,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 216,
+      "y": 0,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 432,
+      "y": 0,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 648,
+      "y": 0,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 864,
+      "y": 0,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 1080,
+      "y": 0,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 0,
+      "y": 246,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 216,
+      "y": 246,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 432,
+      "y": 246,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 648,
+      "y": 246,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 864,
+      "y": 246,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 1080,
+      "y": 246,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 0,
+      "y": 492,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 216,
+      "y": 492,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 432,
+      "y": 492,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 648,
+      "y": 492,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 864,
+      "y": 492,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 1080,
+      "y": 492,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 0,
+      "y": 738,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 216,
+      "y": 738,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 432,
+      "y": 738,
+      "w": 216,
+      "h": 246
+    },
+    {
+      "x": 648,
+      "y": 738,
+      "w": 216,
+      "h": 246
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "skill": "raid",
+  "name": "潛擊",
+  "duration": 0.8,
+  "anchor": [
+    120,
+    122
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 coiling plum-violet shadow ring; F03-F05 spinning electric violet-magenta & mint-glint twin blade vortex; F06-F09 peak 360-degree blinding starburst AOE shockwave; F10-F12 expanding lavender-berry whirlwind ring; F13-F16 drifting shadow-berry smoke clouds; F17-F23 smooth opacity sparkle dust fade-out",
+  "fps": 30,
+  "frameCount": 24,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 240,
+  "frameHeight": 244,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 240,
+      "y": 0,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 480,
+      "y": 0,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 720,
+      "y": 0,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 960,
+      "y": 0,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 1200,
+      "y": 0,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 244,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 240,
+      "y": 244,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 480,
+      "y": 244,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 720,
+      "y": 244,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 960,
+      "y": 244,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 1200,
+      "y": 244,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 488,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 240,
+      "y": 488,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 480,
+      "y": 488,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 720,
+      "y": 488,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 960,
+      "y": 488,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 1200,
+      "y": 488,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 0,
+      "y": 732,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 240,
+      "y": 732,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 480,
+      "y": 732,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 720,
+      "y": 732,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 960,
+      "y": 732,
+      "w": 240,
+      "h": 244
+    },
+    {
+      "x": 1200,
+      "y": 732,
+      "w": 240,
+      "h": 244
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "skill": "advanced_full_strip",
+  "roId": "ST_FULLSTRIP",
+  "name": "所有卸除",
+  "duration": 0.733,
+  "anchor": [
+    118,
+    123
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 4-way plum-magenta shadow-whip lock-on; F03-F05 criss-crossing magenta-gold strip slashes; F06-F08 peak explosive shatter of golden armor-crest sigil & vulnerability ring; F09-F11 expanding berry-gold debuff ring & flying shards; F12-F14 scattering splinters; F15-F21 smooth opacity lavender-gold fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 236,
+  "frameHeight": 246,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 236,
+      "y": 0,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 472,
+      "y": 0,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 708,
+      "y": 0,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 944,
+      "y": 0,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 1180,
+      "y": 0,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 0,
+      "y": 246,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 236,
+      "y": 246,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 472,
+      "y": 246,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 708,
+      "y": 246,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 944,
+      "y": 246,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 1180,
+      "y": 246,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 0,
+      "y": 492,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 236,
+      "y": 492,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 472,
+      "y": 492,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 708,
+      "y": 492,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 944,
+      "y": 492,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 1180,
+      "y": 492,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 0,
+      "y": 738,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 236,
+      "y": 738,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 472,
+      "y": 738,
+      "w": 236,
+      "h": 246
+    },
+    {
+      "x": 708,
+      "y": 738,
+      "w": 236,
+      "h": 246
+    }
+  ]
+}

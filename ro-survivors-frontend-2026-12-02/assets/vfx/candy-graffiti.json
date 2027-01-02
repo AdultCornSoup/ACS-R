@@ -1,0 +1,164 @@
+{
+  "skill": "graffiti",
+  "name": "塗鴉",
+  "duration": 0.8,
+  "anchor": [
+    120,
+    121
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 neon strawberry-pink & violet spray-paint swirl puff; F03-F05 expanding pastel-neon icing splatter ring; F06-F12 vivid pulsing Candy Kingdom graffiti zone (strawberry, violet, lemon-gold, mint-green stars around open center); F13-F16 shimmering paint-mist & floating star motes; F17-F23 smooth opacity starry icing fade-out",
+  "fps": 30,
+  "frameCount": 24,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 240,
+  "frameHeight": 242,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 240,
+      "y": 0,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 480,
+      "y": 0,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 720,
+      "y": 0,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 960,
+      "y": 0,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 1200,
+      "y": 0,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 0,
+      "y": 242,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 240,
+      "y": 242,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 480,
+      "y": 242,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 720,
+      "y": 242,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 960,
+      "y": 242,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 1200,
+      "y": 242,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 0,
+      "y": 484,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 240,
+      "y": 484,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 480,
+      "y": 484,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 720,
+      "y": 484,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 960,
+      "y": 484,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 1200,
+      "y": 484,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 0,
+      "y": 726,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 240,
+      "y": 726,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 480,
+      "y": 726,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 720,
+      "y": 726,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 960,
+      "y": 726,
+      "w": 240,
+      "h": 242
+    },
+    {
+      "x": 1200,
+      "y": 726,
+      "w": 240,
+      "h": 242
+    }
+  ]
+}
