@@ -1,0 +1,153 @@
+{
+  "skill": "advanced_chase_walk",
+  "roId": "ST_CHASEWALK",
+  "name": "暗影追蹤",
+  "duration": 0.733,
+  "anchor": [
+    112,
+    119
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 swirling dark-berry & lilac-mint shadow-mist curl + phantom footprint glint; F03-F05 rising stealth wind-wisps; F06-F08 peak translucent phantom veil swirl (airy center); F09-F11 gliding mint-lilac wind-trails & footprint sparkles; F12-F14 airy dissolving mist curls; F15-F21 smooth opacity stealth vapor fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 224,
+  "frameHeight": 238,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 224,
+      "y": 0,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 448,
+      "y": 0,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 672,
+      "y": 0,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 896,
+      "y": 0,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 1120,
+      "y": 0,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 0,
+      "y": 238,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 224,
+      "y": 238,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 448,
+      "y": 238,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 672,
+      "y": 238,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 896,
+      "y": 238,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 1120,
+      "y": 238,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 0,
+      "y": 476,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 224,
+      "y": 476,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 448,
+      "y": 476,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 672,
+      "y": 476,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 896,
+      "y": 476,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 1120,
+      "y": 476,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 0,
+      "y": 714,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 224,
+      "y": 714,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 448,
+      "y": 714,
+      "w": 224,
+      "h": 238
+    },
+    {
+      "x": 672,
+      "y": 714,
+      "w": 224,
+      "h": 238
+    }
+  ]
+}

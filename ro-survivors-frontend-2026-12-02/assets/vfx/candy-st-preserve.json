@@ -1,0 +1,153 @@
+{
+  "skill": "advanced_preserve",
+  "roId": "ST_PRESERVE",
+  "name": "自由保護",
+  "duration": 0.733,
+  "anchor": [
+    114,
+    111
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 twin luminous amethyst & mint-aqua mirror-crests appearing; F03-F05 resonating violet-aqua copy-runes; F06-F08 peak arcane prism echo burst with golden-pink starlight; F09-F11 expanding crystalline mirror ripples; F12-F14 dissolving prism facets & rune motes; F15-F21 smooth opacity aqua-lilac fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 228,
+  "frameHeight": 222,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 228,
+      "y": 0,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 456,
+      "y": 0,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 684,
+      "y": 0,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 912,
+      "y": 0,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 1140,
+      "y": 0,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 0,
+      "y": 222,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 228,
+      "y": 222,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 456,
+      "y": 222,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 684,
+      "y": 222,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 912,
+      "y": 222,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 1140,
+      "y": 222,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 0,
+      "y": 444,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 228,
+      "y": 444,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 456,
+      "y": 444,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 684,
+      "y": 444,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 912,
+      "y": 444,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 1140,
+      "y": 444,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 0,
+      "y": 666,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 228,
+      "y": 666,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 456,
+      "y": 666,
+      "w": 228,
+      "h": 222
+    },
+    {
+      "x": 684,
+      "y": 666,
+      "w": 228,
+      "h": 222
+    }
+  ]
+}

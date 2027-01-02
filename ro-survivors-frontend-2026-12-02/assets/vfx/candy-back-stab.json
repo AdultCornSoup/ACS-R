@@ -1,0 +1,152 @@
+{
+  "skill": "back_stab",
+  "name": "背刺",
+  "duration": 0.733,
+  "anchor": [
+    108,
+    119
+  ],
+  "loop": false,
+  "artSource": "GenerateImage (2x3) -> generate2dsprite (--key blue --key-quality dominance, cell-size 512, registered) -> hibit_fx (pixelize)",
+  "stages": "F00-F02 plum-violet shadow ribbon coiling behind target; F03-F05 gleaming violet-crystal phantom dagger diagonal thrust; F06-F08 peak electric berry-magenta & champagne-gold X-flash burst; F09-F11 twin sweeping crescent slash arcs; F12-F15 dissipating shadow wisps & sugar sparks; F16-F21 smooth opacity sparkle fade-out",
+  "fps": 30,
+  "frameCount": 22,
+  "columns": 6,
+  "rows": 4,
+  "frameWidth": 216,
+  "frameHeight": 238,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 216,
+      "y": 0,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 432,
+      "y": 0,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 648,
+      "y": 0,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 864,
+      "y": 0,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 1080,
+      "y": 0,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 0,
+      "y": 238,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 216,
+      "y": 238,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 432,
+      "y": 238,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 648,
+      "y": 238,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 864,
+      "y": 238,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 1080,
+      "y": 238,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 0,
+      "y": 476,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 216,
+      "y": 476,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 432,
+      "y": 476,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 648,
+      "y": 476,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 864,
+      "y": 476,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 1080,
+      "y": 476,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 0,
+      "y": 714,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 216,
+      "y": 714,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 432,
+      "y": 714,
+      "w": 216,
+      "h": 238
+    },
+    {
+      "x": 648,
+      "y": 714,
+      "w": 216,
+      "h": 238
+    }
+  ]
+}
